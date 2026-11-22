@@ -27,12 +27,12 @@ const { images } = Astro.props;
             class="skeleton"
             onload="this.closest('.skeleton')?.classList.remove('skeleton')"
           />
-          <p class="text-xs">{image}</p>
+          <!-- <p class="text-xs">{image}</p> -->
         </div>
       ))
     }
   </div>
-  <label>Фотки можно перетащить сюда</label>
+  <!-- <label>Фотки можно перетащить сюда</label> -->
 </div>
 
 <style>
@@ -41,6 +41,13 @@ const { images } = Astro.props;
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
+    border: var(--border-width) solid var(--border);
+    padding: var(--spacing-2xs);
+    border-radius: var(--radius-md);
+    & img {
+        border-radius: var(--radius-sm);
+
+    }
   }
 </style>
 
