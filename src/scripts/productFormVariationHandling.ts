@@ -50,9 +50,7 @@ addVariationButton.onclick = () => {
 
 variationsBlock.addEventListener("click", (event) => {
   const target = event.target as HTMLElement;
-  const deleteButton = target.closest<HTMLButtonElement>(
-    '[data-action="delete-variation"]',
-  );
+  const deleteButton = target.closest<HTMLButtonElement>("#delete-variation");
 
   if (!deleteButton) return;
 

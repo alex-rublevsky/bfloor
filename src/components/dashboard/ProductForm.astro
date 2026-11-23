@@ -398,32 +398,33 @@ considering that this is a native form? -->
           <div class="variation">
             <input type="hidden" name="variation-id" />
 
-            <Input
-              name="variation-squareMetersPerPack"
-              label="Площадь упаковки м²"
-              value={null}
-              type="number"
-              step=".001"
-            />
-            <Button
-              class="aspect-square"
-              data-action="delete-variation"
-              variant="tertiary"><Icon name="x" title="Удалить" /></Button
-            >
-
-            <Input
-              name="variation-price"
-              label="Цена"
-              value={null}
-              required
-              type="number"
-            />
-            <Input
-              name="variation-discountedPrice"
-              label="Цена со скидкой"
-              value={null}
-              type="number"
-            />
+            <div class="variationInputsRow">
+              <Input
+                name="variation-price"
+                label="Цена"
+                value={null}
+                required
+                type="number"
+              />
+              <Input
+                name="variation-discountedPrice"
+                label="Цена со скидкой"
+                value={null}
+                type="number"
+              />
+            </div>
+            <div class="variationInputsRow">
+              <Input
+                name="variation-squareMetersPerPack"
+                label="Площадь упаковки м²"
+                value={null}
+                type="number"
+                step=".001"
+              />
+              <!-- class="aspect-square" -->
+              <!-- <Icon name="x" title="Удалить" /> -->
+              <Button id="delete-variation" variant="tertiary">Удалить </Button>
+            </div>
 
             <div id="variation-attributes"></div>
           </div>
@@ -499,9 +500,25 @@ considering that this is a native form? -->
     gap: var(--spacing-xs);
   }
   .variation {
-    border: var(--border-width) solid var(--muted);
+    flex: 1 1 25rem;
+    max-width: 30rem;
+    display: grid;
+    gap: var(--spacing-3xs);
+    border: var(--border-width) solid var(--border);
     padding: var(--spacing-2xs);
     border-radius: var(--radius-md);
+    /*& #deleteVariation {
+      width: fit-content;
+    }*/
+    & .variationInputsRow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: auto;
+      gap: var(--spacing-3xs);
+    }
+    /*& input {
+      width: fit-content;
+    }*/
   }
 </style>
 
