@@ -17,12 +17,17 @@ const initialVariations = JSON.parse(productForm.dataset.variations ?? "[]");
 
 if (initialVariations) {
   for (const variation of initialVariations) {
+    let allAttributes = [];
     createVariation(variation);
+    //allAttributes.add variation.attributes
   }
 }
 
 function createVariation(variation?: any) {
   const newVariation = variationTemplate.content.cloneNode(true) as HTMLElement;
+  const idField = newVariation.querySelector<HTMLInputElement>(
+    `input[name="variation-price"]`,
+  );
   const priceField = newVariation.querySelector<HTMLInputElement>(
     `input[name="variation-price"]`,
   );
@@ -33,15 +38,32 @@ function createVariation(variation?: any) {
     `input[name="variation-squareMetersPerPack"]`,
   );
 
-  if (!priceField || !discountPriceField || !squareMetersPerPackField) {
+  if (
+    !idField ||
+    !priceField ||
+    !discountPriceField ||
+    !squareMetersPerPackField
+  ) {
     throw new Error("Не были найдены поля вариаций");
   }
 
-  priceField.value = variation.price;
-  discountPriceField.value = variation.discountedPrice;
-  squareMetersPerPackField.value = variation.squareMetersPerPack;
+  if (variation) {
+    idField.value = variation.id;
+    priceField.value = variation.price;
+    discountPriceField.value = variation.discountedPrice;
+    squareMetersPerPackField.value = variation.squareMetersPerPack;
+    populateVariationAttributes(variation.attributes, newVariation);
+  }
 
   variationsBlock.append(newVariation);
+}
+
+function populateVariationAttributes(variationAttibutes: any, variation: any) {
+  const attributesElement = variation.querySelector("#variation-attributes");
+  variationAttibutes.forEach((attribute: any) => {
+    attributesElement.append(String(attribute.attributeName));
+    attributesElement.append(String(attribute.valueName));
+  });
 }
 
 addVariationButton.onclick = () => {
@@ -57,11 +79,11 @@ variationsBlock.addEventListener("click", (event) => {
   deleteButton.closest(".variation")?.remove();
 });
 
-function getSelectedVariationAttributes() {
-  const variationAttributesListBox = document.getElementById(
-    "variationAttributesListBox",
-  ) as HTMLSelectElement;
-  return Array.from(variationAttributesListBox.selectedOptions).map(
-    (option) => option.value,
-  );
-}
+// function getAllActiveVariationAttributes() {
+//   const variationAttributesListBox = document.getElementById(
+//     "variationAttributesListBox",
+//   ) as HTMLSelectElement;
+//   return Array.from(variationAttributesListBox.selectedOptions).map(
+//     (option) => option.value,
+//   );
+// }
