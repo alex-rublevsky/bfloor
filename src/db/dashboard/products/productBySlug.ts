@@ -22,12 +22,51 @@ export async function getProductBySlug(
           storeLocationId: true,
         },
       },
+      variations: {
+        columns: {
+          id: true,
+          price: true,
+          discountedPrice: true,
+          squareMetersPerPack: true,
+        },
+        with: {
+          variationAttributeValues: {
+            columns: { attributeValueId: true, attributeId: true },
+            with: {
+              attribute: {
+                columns: {
+                  name: true,
+                },
+              },
+              attributeValue: {
+                columns: {
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+      },
     },
   });
   if (!row) return null;
+  const variations = row.variations.map(
+    ({ variationAttributeValues, ...variation }) => ({
+      ...variation,
+      attributes: variationAttributeValues.map(
+        ({ attributeId, attributeValueId, attribute, attributeValue }) => ({
+          attributeId,
+          attributeValueId,
+          attributeName: attribute.name,
+          valueName: attributeValue.name,
+        }),
+      ),
+    }),
+  );
 
   return {
     ...row,
+    variations,
     storeLocationIds: row.storeLocations.map(
       ({ storeLocationId }) => storeLocationId,
     ),

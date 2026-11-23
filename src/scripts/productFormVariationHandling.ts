@@ -1,17 +1,63 @@
 // import type { ProductFormVariation } from "@/db/dashboard/products/types";
 import { productForm } from "./productHandling";
-const variationsBlock = document.getElementById(
-  "variationsBlock",
+const variationsBlock = productForm.querySelector(
+  "#variationsBlock",
 ) as HTMLElement;
-const addVariationButton = document.getElementById(
-  "addVariationButton",
+const addVariationButton = productForm.querySelector(
+  "#addVariationButton",
 ) as HTMLButtonElement;
-const variationTemplate = document.getElementById(
-  "variationEntry",
+const variationTemplate = productForm.querySelector(
+  "#variationEntry",
 ) as HTMLTemplateElement;
-// const attributeTemplate = document.getElementById(
-//   "variation-attribute-template",
-// ) as HTMLTemplateElement;
+const attributeTemplate = productForm.querySelector(
+  "#variation-attribute-template",
+) as HTMLTemplateElement;
+
+const initialVariations = JSON.parse(productForm.dataset.variations ?? "[]");
+
+if (initialVariations) {
+  for (const variation of initialVariations) {
+    createVariation(variation);
+  }
+}
+
+function createVariation(variation?: any) {
+  const newVariation = variationTemplate.content.cloneNode(true) as HTMLElement;
+  const priceField = newVariation.querySelector<HTMLInputElement>(
+    `input[name="variation-price"]`,
+  );
+  const discountPriceField = newVariation.querySelector<HTMLInputElement>(
+    `input[name="variation-discountedPrice"]`,
+  );
+  const squareMetersPerPackField = newVariation.querySelector<HTMLInputElement>(
+    `input[name="variation-squareMetersPerPack"]`,
+  );
+
+  if (!priceField || !discountPriceField || !squareMetersPerPackField) {
+    throw new Error("Не были найдены поля вариаций");
+  }
+
+  priceField.value = variation.price;
+  discountPriceField.value = variation.discountedPrice;
+  squareMetersPerPackField.value = variation.squareMetersPerPack;
+
+  variationsBlock.append(newVariation);
+}
+
+addVariationButton.onclick = () => {
+  createVariation();
+};
+
+variationsBlock.addEventListener("click", (event) => {
+  const target = event.target as HTMLElement;
+  const deleteButton = target.closest<HTMLButtonElement>(
+    '[data-action="delete-variation"]',
+  );
+
+  if (!deleteButton) return;
+
+  deleteButton.closest(".variation")?.remove();
+});
 
 function getSelectedVariationAttributes() {
   const variationAttributesListBox = document.getElementById(
@@ -21,45 +67,3 @@ function getSelectedVariationAttributes() {
     (option) => option.value,
   );
 }
-
-function createVariation(variation?: any) {
-  variationsBlock.append(variationTemplate.content.cloneNode(true));
-}
-
-// const initialSelectedVariationAttributes = getSelectedVariationAttributes();
-// const allVariations = document.querySelectorAll<HTMLElement>("#variation");
-
-const initialVariations = JSON.parse(productForm.dataset.variations ?? "[]");
-
-// as ProductFormVariation[]
-
-if (initialVariations) {
-  for (const variation of initialVariations) {
-    createVariation(variation);
-  }
-  //   initialVariations.forEach( (initialVariation as any) =>
-  //     variationsBlock.append(variationTemplate.content.cloneNode(true))
-  //
-  //   );
-}
-//TODO: populate variations with attributes
-// if (allVariations && initialSelectedVariationAttributes) {
-//   initialSelectedVariationAttributes.forEach((attribute) =>
-//     allVariations.forEach((variation) => variation.append(attribute)),
-//   );
-// }
-
-addVariationButton.onclick = () => {
-  createVariation();
-};
-
-variationsBlock.onclick = (event) => {
-  const target = event.target as HTMLElement;
-  const deleteButton = target.closest<HTMLButtonElement>(
-    '[data-action="delete-variation"]',
-  );
-
-  if (!deleteButton) return;
-
-  deleteButton.closest(".variation")?.remove();
-};

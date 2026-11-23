@@ -80,6 +80,8 @@ const selectedCollectionId = product.collectionId
   ? String(product.collectionId)
   : "";
 
+const variations = product.variations ?? [];
+
 const images = product.images ?? [];
 
 const updatedAtFormatter = new Intl.DateTimeFormat("ru-RU", {
@@ -137,6 +139,7 @@ considering that this is a native form? -->
     data-mode={creating ? "create" : "edit"}
     data-return-to={returnTo}
     data-category-policies={JSON.stringify(categoryPolicies)}
+    data-variations={JSON.stringify(variations)}
     data-collections-by-brand={JSON.stringify(collectionsByBrand)}
     action={actionUrl(
       creating ? actions.product.createProduct : actions.product.updateProduct,
@@ -371,7 +374,7 @@ considering that this is a native form? -->
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset id="variationsBlock">
         <!-- TODO: update all names, labels, errors, etc. for all variation fields -->
         <!-- TODO: fix the button to center the icon when the slot is empty -->
         <legend class="flex items-center gap-2xs"
@@ -383,63 +386,53 @@ considering that this is a native form? -->
         >
         <SelectListBox
           name="attributesForVariations"
-          id="attributesForVariations"
+          id="variationAttributesListBox"
           label="Отличительные атрибуты"
           options={attributesWithValues.map((attribute) => ({
             value: String(attribute.id),
             label: attribute.name,
           }))}
         />
-        <div class="flex flex-wrap gap-md">
-          <div id="listOfVariations"></div>
-          <template id="variationEntry">
-            <div class="inputRowWrapper variation">
-              <div>
-                <Input
-                  name="squareMetersPerPack"
-                  label="Площадь упаковки м²"
-                  value={product.squareMetersPerPack ?? null}
-                  aria-describedby="error-squareMetersPerPack"
-                  error={inputErrors.squareMetersPerPack}
-                  type="number"
-                  step=".01"
-                />
-                <Button
-                  class="aspect-square"
-                  data-action="delete-variation"
-                  variant="tertiary"><Icon name="x" title="Удалить" /></Button
-                >
-              </div>
-              <div>
-                <Input
-                  name="price"
-                  label="Цена"
-                  value={product.price}
-                  aria-describedby="error-price"
-                  required
-                  error={inputErrors.price}
-                  type="number"
-                />
-                <Input
-                  name="discountedPrice"
-                  label="Цена со скидкой"
-                  value={product.discountedPrice ?? ""}
-                  aria-describedby="error-discountedPrice"
-                  error={inputErrors.discountedPrice}
-                  type="number"
-                />
-              </div>
-            </div>
-          </template>
 
-          <template id="variation-attribute-template">
-            <div class="variation-attribute" data-variation-attribute>
-              <label data-attribute-label></label>
+        <template id="variationEntry">
+          <div class="variation">
+            <input type="hidden" name="variation-id" />
 
-              <select data-attribute-select data-attribute-id></select>
-            </div>
-          </template>
-        </div>
+            <Input
+              name="variation-squareMetersPerPack"
+              label="Площадь упаковки м²"
+              value={null}
+              type="number"
+              step=".001"
+            />
+            <Button
+              class="aspect-square"
+              data-action="delete-variation"
+              variant="tertiary"><Icon name="x" title="Удалить" /></Button
+            >
+
+            <Input
+              name="variation-price"
+              label="Цена"
+              value={null}
+              required
+              type="number"
+            />
+            <Input
+              name="variation-discountedPrice"
+              label="Цена со скидкой"
+              value={null}
+              type="number"
+            />
+
+            <div id="variation-attributes"></div>
+          </div>
+        </template>
+        <template id="variation-attribute-template">
+          <div id="variation-attribute">
+            <Select name="" label="" options={[]} value="" />
+          </div>
+        </template>
       </fieldset>
     </div>
     <div class="fixed bottom-2xs right-2xs flex gap-2xs">
@@ -499,6 +492,12 @@ considering that this is a native form? -->
     }
   }
 
+  #variationsBlock {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+  }
   .variation {
     border: var(--border-width) solid var(--muted);
     padding: var(--spacing-2xs);
@@ -509,4 +508,4 @@ considering that this is a native form? -->
 <script src="@/scripts/productHandling"></script>
 
 <!-- TODO: for data-category-policies and data-collections-by-brandfor instead use a compact JSON script block.  -->
-<script src="@/scripts/variationHandling.ts"></script>
+<script src="@/scripts/productFormVariationHandling.ts"></script>

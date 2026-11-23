@@ -4,6 +4,7 @@ import type {
   StoreLocation,
   AttributeValue,
   Attribute,
+  Variation,
 } from "@/db/schema";
 
 type StoreLocationId = StoreLocation["storeLocationId"];
@@ -13,9 +14,21 @@ export type AttributeSelection = {
   attributeValueId: AttributeValue["id"];
 };
 
+export type ProductFormVariation = Pick<
+  Variation,
+  "id" | "price" | "discountedPrice" | "squareMetersPerPack"
+> & {
+  attributes: {
+    attributeId: Attribute["id"];
+    attributeValueId: AttributeValue["id"];
+    attributeName: Attribute["name"];
+    valueName: AttributeValue["name"];
+  }[];
+};
 export type ProductFormData = Partial<Product> & {
   storeLocationIds?: StoreLocationId[];
   attributeValueIds?: AttributeValue["id"][];
+  variations?: ProductFormVariation[];
 };
 
 type ProductRelations = {
