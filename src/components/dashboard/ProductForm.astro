@@ -336,7 +336,7 @@ considering that this is a native form? -->
           content={product.description ?? ""}
         />
       </div>
-      <div class="py-md">
+      <div>
         <Input
           as="textarea"
           name="dimensions"
@@ -489,6 +489,10 @@ considering that this is a native form? -->
     @container (max-width: 55rem) {
       grid-template-columns: 1fr;
     }
+  }
+
+  fieldset {
+    margin-top: var(--spacing-md);
   }
 
   #variationsBlock {
