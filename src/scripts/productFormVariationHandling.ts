@@ -12,14 +12,25 @@ const variationTemplate = productForm.querySelector(
 const attributeTemplate = productForm.querySelector(
   "#variation-attribute-template",
 ) as HTMLTemplateElement;
+const attributeList = productForm.querySelector<HTMLSelectElement>(
+  "#variationAttributesListBox",
+)!;
 
 const initialVariations = JSON.parse(productForm.dataset.variations ?? "[]");
 
+const initiallySelectedAttributeIds = new Set(
+  initialVariations.flatMap((variation: any) =>
+    variation.attributes.map((attribute: any) => attribute.attributeId),
+  ),
+);
+
+for (const option of Array.from(attributeList.options)) {
+  option.selected = initiallySelectedAttributeIds.has(Number(option.value));
+}
+
 if (initialVariations) {
   for (const variation of initialVariations) {
-    let allAttributes = [];
     createVariation(variation);
-    //allAttributes.add variation.attributes
   }
 }
 
