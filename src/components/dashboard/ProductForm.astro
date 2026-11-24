@@ -500,27 +500,34 @@ considering that this is a native form? -->
     flex-direction: row;
     flex-wrap: wrap;
     gap: var(--spacing-xs);
-  }
-  .variation {
-    flex: 1 1 25rem;
-    max-width: 30rem;
-    display: grid;
-    gap: var(--spacing-3xs);
-    border: var(--border-width) solid var(--border);
-    padding: var(--spacing-2xs);
-    border-radius: var(--radius-md);
-    /*& #deleteVariation {
-      width: fit-content;
-    }*/
-    & .variationInputsRow {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      width: auto;
-      gap: var(--spacing-3xs);
+    background-color: color-mix(in oklch, var(--muted) 30%, var(--background));
+    & legend {
+      border-radius: var(--radius-sm);
+      padding: var(--spacing-3xs);
+      background-color: color-mix(
+        in oklch,
+        var(--muted) 30%,
+        var(--background)
+      );
     }
-    /*& input {
-      width: fit-content;
-    }*/
+
+    & .variation {
+      background-color: var(--background);
+      flex: 1 1 25rem;
+      max-width: 35rem;
+      display: grid;
+      gap: var(--spacing-3xs);
+      border: var(--border-width) solid var(--border);
+      padding: var(--spacing-2xs);
+      border-radius: var(--radius-md);
+
+      & .variationInputsRow {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: auto;
+        gap: var(--spacing-3xs);
+      }
+    }
   }
 </style>
 
