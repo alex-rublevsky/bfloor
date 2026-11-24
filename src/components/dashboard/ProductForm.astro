@@ -140,6 +140,7 @@ considering that this is a native form? -->
     data-return-to={returnTo}
     data-category-policies={JSON.stringify(categoryPolicies)}
     data-variations={JSON.stringify(variations)}
+    data-variation-attributes={JSON.stringify(attributesWithValues)}
     data-collections-by-brand={JSON.stringify(collectionsByBrand)}
     action={actionUrl(
       creating ? actions.product.createProduct : actions.product.updateProduct,
@@ -382,6 +383,7 @@ considering that this is a native form? -->
             ><Icon name="plus" title="Добавить" /></Button
           ></legend
         >
+
         <SelectListBox
           name="attributesForVariations"
           id="variationAttributesListBox"
@@ -391,6 +393,8 @@ considering that this is a native form? -->
             label: attribute.name,
           }))}
         />
+
+        <div id="variationList"></div>
 
         <template id="variationEntry">
           <div class="variation">
@@ -427,9 +431,14 @@ considering that this is a native form? -->
             <div id="variation-attributes"></div>
           </div>
         </template>
+        <!-- TODO: add styling for unfilled and filled selects -->
         <template id="variation-attribute-template">
           <div id="variation-attribute">
-            <Select name="" label="" options={[]} value="" />
+            <label></label>
+            <select required>
+              <option value="">Выбрать</option>
+            </select>
+            <!-- <Select name="" label="" options={[]} value="" /> -->
           </div>
         </template>
       </fieldset>
@@ -509,6 +518,10 @@ considering that this is a native form? -->
         var(--muted) 30%,
         var(--background)
       );
+    }
+
+    & #variationList {
+      display: contents;
     }
 
     & .variation {
