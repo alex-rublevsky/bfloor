@@ -39,21 +39,19 @@
 
     gap: var(--spacing-lg);
 
-    & a {
-      font-size: inherit;
-    }
     & p {
       font-size: var(--text-xs);
       width: 45ch;
-      /*margin-inline: auto;*/
+      & a {
+        font-size: inherit;
+      }
+      &:nth-child(2) {
+        font-size: var(--text-sm);
+      }
     }
     & p:first-child {
       color: var(--foreground-muted);
       padding-bottom: var(--spacing-3xs);
-
-      /*@media (width < 768px) {
-        text-align: center;
-      }*/
     }
     & dl {
       display: grid;
