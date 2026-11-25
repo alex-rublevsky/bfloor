@@ -1,4 +1,4 @@
-// import type { ProductFormVariation } from "@/db/dashboard/products/types";
+import type { ProductFormVariation } from "@/db/dashboard/products/types";
 type AttributeDefinition = {
   id: number;
   name: string;
@@ -7,6 +7,7 @@ type AttributeDefinition = {
     name: string;
   }[];
 };
+
 import { productForm } from "./productHandling";
 const listOfVariations =
   productForm.querySelector<HTMLElement>("#variationList")!;
@@ -32,7 +33,9 @@ const definitionById = new Map(
   attributeDefinitions.map((definition) => [definition.id, definition]),
 );
 
-const initialVariations = JSON.parse(productForm.dataset.variations ?? "[]");
+const initialVariations = JSON.parse(
+  productForm.dataset.variations ?? "[]",
+) as ProductFormVariation[];
 
 const initiallySelectedAttributeIds = new Set(
   initialVariations.flatMap((variation: any) =>
