@@ -1,11 +1,8 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { Image } from "astro:assets";
+import CTASection from "@/components/shared/CTASection.astro";
 export const prerender = true;
-import { BASE_IMAGE_URL, SITE_TITLE } from "@/constants";
-import Button from "@/components/shared/Button.astro";
-import Checkbox from "@/components/shared/Checkbox.astro";
-import Input from "@/components/shared/Input.astro";
+import { SITE_TITLE } from "@/constants";
 ---
 
 <!-- TODO: дописать описание -->
@@ -233,29 +230,7 @@ import Input from "@/components/shared/Input.astro";
         корректируется с учетом технологических особенностей и характеристик
         конкретного напольного покрытия.
       </p>
-      <section id="cta">
-        <!-- <Image
-          src={BASE_IMAGE_URL + "other/ukladka.jpg"}
-          height={1000}
-          width={1333}
-          alt="Фото процесса укладки"
-          class="skeleton"
-          onload="this.closest('.skeleton')?.classList.remove('skeleton')"
-        /> -->
-        <div>
-          <h2>Позвоните нам или оставьте заявку</h2>
-          <p class="max-w-[60ch]">
-            Наши специалисты проконсультируют вас, осуществят <a
-              href="/delivery">доставку</a
-            > по Приморскому краю и уложат любое покрытие из нашего ассортимента
-          </p>
-          <p class="text-md pt-sm">
-            Позвонить: <a class="text-md" href="tel:+79025559405"
-              >8 902 555 9405</a
-            ><span class="text-foreground-muted italic"> Роман</span>
-          </p>
-        </div>
-      </section>
+      <CTASection />
 
       <!-- <table>
         <caption>Требования к основанию</caption>
@@ -381,26 +356,6 @@ import Input from "@/components/shared/Input.astro";
       grid-template-columns: 1fr 1fr;
       gap: var(--spacing-xs);
       align-items: start;
-    }
-  }
-  #cta {
-    display: grid;
-    gap: var(--spacing-sm);
-
-    & div {
-      justify-content: start;
-      align-content: center;
-    }
-
-    & img {
-      border-radius: var(--radius-sm);
-      max-height: 50vh;
-      width: auto;
-      justify-self: end;
-    }
-
-    @media (width >= 768px) {
-      grid-template-columns: auto auto;
     }
   }
 </style>
