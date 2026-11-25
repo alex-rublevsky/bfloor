@@ -26,8 +26,6 @@ const attributeList = productForm.querySelector<HTMLSelectElement>(
 const attributeDefinitions = JSON.parse(
   productForm.dataset.variationAttributes ?? "[]",
 ) as AttributeDefinition[];
-const allVariations =
-  listOfVariations.querySelectorAll<HTMLElement>(".variation");
 
 const definitionById = new Map(
   attributeDefinitions.map((definition) => [definition.id, definition]),
@@ -52,19 +50,20 @@ for (const [index, variation] of initialVariations.entries()) {
 }
 
 function addVariation(variation?: any, index?: number) {
-  const newVariation = variationTemplate.content.cloneNode(
+  const fragment = variationTemplate.content.cloneNode(
     true,
   ) as DocumentFragment;
-  const idField = newVariation.querySelector<HTMLInputElement>(
+
+  const idField = fragment.querySelector<HTMLInputElement>(
+    `input[name="variation-id"]`,
+  );
+  const priceField = fragment.querySelector<HTMLInputElement>(
     `input[name="variation-price"]`,
   );
-  const priceField = newVariation.querySelector<HTMLInputElement>(
-    `input[name="variation-price"]`,
-  );
-  const discountPriceField = newVariation.querySelector<HTMLInputElement>(
+  const discountPriceField = fragment.querySelector<HTMLInputElement>(
     `input[name="variation-discountedPrice"]`,
   );
-  const squareMetersPerPackField = newVariation.querySelector<HTMLInputElement>(
+  const squareMetersPerPackField = fragment.querySelector<HTMLInputElement>(
     `input[name="variation-squareMetersPerPack"]`,
   );
 
@@ -76,65 +75,96 @@ function addVariation(variation?: any, index?: number) {
   ) {
     throw new Error("Не были найдены поля вариаций");
   }
-  index ??= allVariations.length;
+
+  const variationIndex = index ?? listOfVariations.children.length;
 
   if (variation) {
     idField.value = variation.id;
     priceField.value = variation.price;
     discountPriceField.value = variation.discountedPrice;
     squareMetersPerPackField.value = variation.squareMetersPerPack;
-    populateVariationAttributes(variation.attributes, newVariation, index);
     // newVariation.append(String(index));
   }
 
-  listOfVariations.append(newVariation);
+  renderAttributesForVariation(fragment, variation, variationIndex);
+  listOfVariations.append(fragment);
 }
 
-function populateVariationAttributes(
-  variationAttibutes: any,
-  variation: any,
+function renderAttributesForVariation(
+  variationElement: ParentNode,
+  variationData: ProductFormVariation | undefined,
   variationIndex: number,
 ) {
-  const attributesElement = variation.querySelector(
+  const attributesElement = variationElement.querySelector(
     "#variation-attributes",
   ) as HTMLElement;
-  // const oldValues = getAttributeValues(variation);
-  attributesElement.replaceChildren();
 
-  variationAttibutes.forEach((attribute: any) => {
-    const select = createAttributeControl(
-      variationIndex,
+  // TODO: is this check needed, considering "as HTMLElement" above?
+  //   if (!attributesElement) {
+  //     throw new Error("Не найден контейнер атрибутов вариации");
+  //   }
+
+  const existingValueByAttributeId = new Map(
+    (variationData?.attributes ?? []).map((attribute) => [
       attribute.attributeId,
-      attribute.attributeValueId,
-    );
-    if (select) attributesElement.append(select);
-  });
+      String(attribute.attributeValueId),
+    ]),
+  );
+
+  const controls = getSelectedAttributeIds().map((attributeId) =>
+    createAttributeControl(
+      variationIndex,
+      attributeId,
+      existingValueByAttributeId.get(attributeId) ?? "",
+    ),
+  );
+
+  // variationAttibutes.forEach((attribute: any) => {
+  //   const select = createAttributeControl(
+  //     variationIndex,
+  //     attribute.attributeId,
+  //     attribute.attributeValueId,
+  //   );
+  //   if (select) attributesElement.append(select);
+  // });
+
+  attributesElement.replaceChildren(...controls);
 }
 
 function createAttributeControl(
   variationIndex: number,
   attributeId: number,
   attributeValueId = "",
-): DocumentFragment | null {
+): HTMLElement {
   const definition = definitionById.get(attributeId);
-  if (!definition) return null;
+
+  if (!definition) {
+    throw new Error(`Не найден атрибут с ID ${attributeId}`);
+  }
 
   const fragment = attributeTemplate.content.cloneNode(
     true,
   ) as DocumentFragment;
 
-  const select = fragment.querySelector("select") as HTMLSelectElement;
-  const label = fragment.querySelector("label") as HTMLLabelElement;
+  const wrapper = fragment.querySelector<HTMLElement>("#variation-attribute");
+  const select = fragment.querySelector<HTMLSelectElement>("select");
+  const label = fragment.querySelector<HTMLLabelElement>("label");
 
-  if (!label || !select) return null;
+  if (!wrapper || !label || !select) {
+    throw new Error("Шаблон атрибута вариации неполный");
+  }
 
   const selectId = `variation-${variationIndex}-attribute-${attributeId}`;
 
+  // TODO: is this dataset attribute id needed? what's the use?
+  wrapper.dataset.attributeId = String(attributeId);
   label.textContent = definition.name;
   label.htmlFor = selectId;
 
   select.id = selectId;
-  //  select.name =
+  select.name = `variation-${variationIndex}-attribute-${attributeId}`;
+  // TODO: is this dataset attribute id needed? what's the use?
+  select.dataset.attributeId = String(attributeId);
 
   for (const value of definition.attributeValues) {
     select.add(new Option(value.name, String(value.id)));
@@ -142,7 +172,7 @@ function createAttributeControl(
 
   select.value = attributeValueId;
 
-  return fragment;
+  return wrapper;
 }
 
 function getSelectedAttributeIds(): number[] {
@@ -151,7 +181,39 @@ function getSelectedAttributeIds(): number[] {
   );
 }
 
-function renderAttributesForAllVariations() {}
+function renderAttributesForAllVariations() {
+  const selectedAttributeIds = getSelectedAttributeIds();
+
+  for (const [variationIndex, variationElement] of Array.from(
+    listOfVariations.children,
+  ).entries()) {
+    const currentValues = new Map(
+      Array.from(
+        variationElement.querySelectorAll<HTMLSelectElement>(
+          "select[data-attribute-id]",
+        ),
+      ).map((select) => [Number(select.dataset.attributeId), select.value]),
+    );
+
+    //TODO: should this attributesElement come before setting currentValues to continue if there is no attributesElement in the first place?
+    // moreover, if there is no attributesElement, it most must mean there is an issue, since there is no scenario where it would be missing... (i think..?)
+    const attributesElement = variationElement.querySelector<HTMLElement>(
+      "#variation-attributes",
+    );
+
+    if (!attributesElement) continue;
+
+    const controls = selectedAttributeIds.map((attributeId) =>
+      createAttributeControl(
+        variationIndex,
+        attributeId,
+        currentValues.get(attributeId) ?? "",
+      ),
+    );
+
+    attributesElement.replaceChildren(...controls);
+  }
+}
 
 addVariationButton.onclick = () => {
   addVariation();
