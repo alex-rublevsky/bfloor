@@ -268,7 +268,8 @@ function syncVariationPayload() {
   });
 
   variationsField.value = JSON.stringify(variations);
-  // console.log(JSON.stringify(variations));
+  //this input event is registered by the submit button which updates its label
+  variationsField.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
 addVariationButton.onclick = () => {

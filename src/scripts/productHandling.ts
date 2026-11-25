@@ -134,18 +134,24 @@ function updateSubmitButton() {
   if (!submitButton) return;
 
   const unchanged = getFormState() === initialFormState;
-  submitButton.disabled = unchanged || mediaBlocked;
+  const variationValidity = getVariationValidity();
+  // const canSubmit = !unchanged && !mediaBlocked;
+  const canSubmit = !unchanged && !mediaBlocked && variationValidity.valid;
+
+  submitButton.disabled = !canSubmit;
+  // TODO: what is this submitButton.title?
   submitButton.title = mediaBlocked
     ? "Дождитесь завершения загрузки или удалите фото с ошибкой"
     : "";
   const submitText = submitButton.querySelector(".submit-text");
   if (submitText) {
-    submitText.textContent =
-      mode === "edit"
+    submitText.textContent = variationValidity.valid
+      ? mode === "edit"
         ? unchanged && !mediaBlocked
           ? "Нет изменений"
           : "Сохранить"
-        : "Добавить";
+        : "Добавить"
+      : variationValidity.message;
   }
 }
 
@@ -354,4 +360,50 @@ if (deleteButton) {
       deleteButton.setAttribute("aria-busy", "false");
     }
   });
+}
+
+function getVariationValidity() {
+  const attributeList = productForm.querySelector<HTMLSelectElement>(
+    "#variationAttributesListBox",
+  );
+  const variations = Array.from(
+    productForm.querySelectorAll<HTMLElement>("#variationList .variation"),
+  );
+
+  const somePriceIsUnset = Array.from(
+    productForm.querySelectorAll<HTMLInputElement>(
+      `input[name="variation-price"]`,
+    ),
+  ).some((input) => !input.value);
+
+  if (somePriceIsUnset) {
+    return { valid: false, message: "Дозаполните цены вариаций" };
+  }
+
+  if (!attributeList || variations.length === 0) {
+    return { valid: true, message: "" };
+  }
+
+  const selectedAttributeIds = Array.from(
+    attributeList.selectedOptions,
+    (option) => option.value,
+  );
+
+  for (const [variationIndex, variation] of variations.entries()) {
+    for (const attributeId of selectedAttributeIds) {
+      const select = variation.querySelector<HTMLSelectElement>(
+        `select[data-attribute-id="${CSS.escape(attributeId)}"]`,
+      );
+
+      // TODO: show variation number on the actual variation
+      if (!select || !select.value) {
+        return {
+          valid: false,
+          message: `Заполните все атрибуты вариации №${variationIndex + 1}`,
+        };
+      }
+    }
+  }
+
+  return { valid: true, message: "" };
 }
