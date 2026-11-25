@@ -23,6 +23,9 @@ const attributeTemplate = productForm.querySelector(
 const attributeList = productForm.querySelector<HTMLSelectElement>(
   "#variationAttributesListBox",
 )!;
+const variationsField = productForm.querySelector<HTMLInputElement>(
+  'input[name="variations"]',
+);
 const attributeDefinitions = JSON.parse(
   productForm.dataset.variationAttributes ?? "[]",
 ) as AttributeDefinition[];
@@ -215,8 +218,62 @@ function renderAttributesForAllVariations() {
   }
 }
 
+function syncVariationPayload() {
+  if (!variationsField) {
+    throw new Error("Не найдены скрытые поля вариаций");
+  }
+
+  const attributeIds = getSelectedAttributeIds();
+
+  const variations = Array.from(
+    listOfVariations.querySelectorAll<HTMLElement>(".variation"),
+  ).map((variationElement) => {
+    const id = variationElement.querySelector<HTMLInputElement>(
+      'input[name="variation-id"]',
+    )?.value;
+
+    const price =
+      variationElement.querySelector<HTMLInputElement>(
+        'input[name="variation-price"]',
+      )?.value ?? "";
+
+    const discountedPrice =
+      variationElement.querySelector<HTMLInputElement>(
+        'input[name="variation-discountedPrice"]',
+      )?.value ?? "";
+
+    const squareMetersPerPack =
+      variationElement.querySelector<HTMLInputElement>(
+        'input[name="variation-squareMetersPerPack"]',
+      )?.value ?? "";
+
+    const attributes = attributeIds.map((attributeId) => {
+      const select = variationElement.querySelector<HTMLSelectElement>(
+        `select[data-attribute-id="${CSS.escape(String(attributeId))}"]`,
+      );
+
+      return {
+        attributeId,
+        attributeValueId: select?.value,
+      };
+    });
+
+    return {
+      id,
+      price,
+      discountedPrice,
+      squareMetersPerPack,
+      attributes,
+    };
+  });
+
+  variationsField.value = JSON.stringify(variations);
+  // console.log(JSON.stringify(variations));
+}
+
 addVariationButton.onclick = () => {
   addVariation();
+  syncVariationPayload();
 };
 
 listOfVariations.addEventListener("click", (event) => {
@@ -226,6 +283,15 @@ listOfVariations.addEventListener("click", (event) => {
   if (!deleteButton) return;
 
   deleteButton.closest(".variation")?.remove();
+  syncVariationPayload();
 });
 
-attributeList.addEventListener("change", renderAttributesForAllVariations);
+attributeList.addEventListener("change", () => {
+  renderAttributesForAllVariations();
+  syncVariationPayload();
+});
+
+listOfVariations.addEventListener("input", syncVariationPayload);
+listOfVariations.addEventListener("change", syncVariationPayload);
+
+productForm.addEventListener("submit", syncVariationPayload);
