@@ -342,19 +342,32 @@ const bulkUpdateInput = z
       "Ошибка типа запроса для группового изменения товара",
     ),
     ids: z.array(id("товара")).min(1, "Выберите хотя бы один товар"),
-    price: z
-      .number(`Цена должна быть числом`)
-      .positive(
-        `Благотворительностью не занимаемся, нулевую цену не указываем!`,
-      )
-      .nullable(),
-    discountedPrice: z
-      .number(`Скидочная цена должна быть числом`)
-      .nonnegative(`Скидочная цена не может быть отрицательной`)
-      .nullable(),
+
+    price: z.preprocess(
+      (value) => (value === null || value === "" ? undefined : value),
+      z.coerce
+        .number(`Цена должна быть числом`)
+        .positive(
+          `Благотворительностью не занимаемся, нулевую цену не указываем!`,
+        )
+        .optional(),
+    ),
+    discountedPrice: z.preprocess(
+      (value) => (value === null || value === "" ? undefined : value),
+      z.coerce
+        .number(`Скидочная цена должна быть числом`)
+        .nonnegative(`Скидочная цена не может быть отрицательной`)
+        .optional(),
+    ),
+
+    storeLocationIds: z.array(storeLocationId).optional(),
   })
   .superRefine((input, ctx) => {
-    if (input.price === undefined && input.discountedPrice === undefined) {
+    if (
+      input.price === undefined &&
+      input.discountedPrice === undefined &&
+      !input.storeLocationIds?.length
+    ) {
       ctx.addIssue({
         code: "custom",
         path: ["price"],
@@ -374,7 +387,16 @@ export const product = {
       const changes: {
         price?: number | null;
         discountedPrice?: number | null;
-      } = {};
+        storeLocationIds?: number[];
+      } = {
+        ...(input.price !== undefined ? { price: input.price } : {}),
+        ...(input.discountedPrice !== undefined
+          ? { discountedPrice: input.discountedPrice }
+          : {}),
+        ...(input.storeLocationIds?.length
+          ? { storeLocationIds: input.storeLocationIds }
+          : {}),
+      };
 
       // if (input.price === 0) {
       //   throw new ActionError({
@@ -384,22 +406,9 @@ export const product = {
       //   });
       // }
 
-      if (input.price !== undefined) {
-        changes.price = input.price;
-      }
-
       if (input.discountedPrice !== undefined) {
-        changes.discountedPrice = input.discountedPrice;
-
-        validateDiscount(changes.price ?? null, changes.discountedPrice);
+        validateDiscount(changes.price ?? null, input.discountedPrice);
       }
-
-      //       if (Object.keys(changes).length === 0 && !input.applyStoreLocations) {
-      //         throw new ActionError({
-      //           code: "BAD_REQUEST",
-      //           message: "Выберите поля для изменения",
-      //         });
-      //       }
 
       if (input.mode === "preview") {
         return {

@@ -11,33 +11,33 @@ export async function bulkUpdateProducts(input: {
   changes: {
     price?: number | null;
     discountedPrice?: number | null;
+    storeLocationIds?: number[];
   };
 }) {
   return await db.transaction(async (tx) => {
-    if (Object.keys(input.changes).length > 0) {
+    const { storeLocationIds, ...productChanges } = input.changes;
+    if (Object.keys(productChanges).length > 0) {
       await tx
         .update(products)
-        .set(input.changes)
+        .set(productChanges)
         .where(inArray(products.id, input.ids));
     }
 
-    // if (input.storeLocationIds !== undefined) {
-    //   await tx
-    //     .delete(storeLocations)
-    //     .where(inArray(storeLocations.productId, input.ids));
-    //   if (input.storeLocationIds.length > 0) {
-    //     await tx
-    //       .insert(storeLocations)
-    //       .values(
-    //         input.ids.flatMap((productId) =>
-    //           input.storeLocationIds!.map((storeLocationId) => ({
-    //             productId,
-    //             storeLocationId,
-    //           })),
-    //         ),
-    //       );
-    //   }
-    // }
+    if (storeLocationIds !== undefined) {
+      await tx
+        .delete(storeLocations)
+        .where(inArray(storeLocations.productId, input.ids));
+      if (storeLocationIds.length > 0) {
+        await tx.insert(storeLocations).values(
+          input.ids.flatMap((productId) =>
+            storeLocationIds.map((storeLocationId) => ({
+              productId,
+              storeLocationId,
+            })),
+          ),
+        );
+      }
+    }
   });
 }
 

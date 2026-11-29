@@ -4,6 +4,8 @@ import ProductFeed from "@/components/dashboard/ProductFeed.astro";
 import ProductFiltering from "@/components/dashboard/ProductFiltering.astro";
 import Button from "@/components/shared/Button.astro";
 import Input from "@/components/shared/Input.astro";
+import Checkbox from "@/components/shared/Checkbox.astro";
+import { STORE_LOCATIONS } from "@/lib/storeLocations";
 import { getDashboardProductCount } from "@/db/dashboard/products/allProductsByCategory";
 import {
   getBrandsWithCollections,
@@ -94,7 +96,21 @@ TODO: add readonly input state styling — gray out
         />
         <!-- TODO: add description and important note via markdown component -->
         <!-- TODO: add attribute changes -->
-        <!-- TODO: add store location changes -->
+        <fieldset class="storeLocationFields">
+          <legend>Наличие в магазинах</legend>
+          <div id="store-location-options">
+            {
+              STORE_LOCATIONS.map((location) => (
+                <Checkbox name="storeLocationIds" value={String(location.id)}>
+                  {location.address}
+                </Checkbox>
+              ))
+            }
+          </div>
+          <p id="store-location-overwrite-note" hidden>
+            Все значения магазинов будут удалены и перезаписаны на выбранные
+          </p>
+        </fieldset>
         <!-- TODO: add isActive changes -->
       </div>
 
@@ -151,6 +167,19 @@ TODO: add readonly input state styling — gray out
     gap: var(--spacing-3xs);
     justify-content: end;
     padding-top: var(--spacing-xs);
+  }
+  .storeLocationFields {
+    grid-column: span 2;
+    #store-location-options {
+      display: flex;
+      gap: var(--spacing-xs);
+    }
+    & p {
+      color: var(--accent);
+      font-size: var(--text-sm);
+      max-width: 35ch;
+      padding-top: var(--spacing-3xs);
+    }
   }
 
   @media (width >= 768) {
@@ -313,6 +342,17 @@ TODO: add readonly input state styling — gray out
     "#countOfProductsToEdit",
   );
   const bulkModalFieldNames = ["price", "discountedPrice"];
+  const storeLocationCheckboxes = [
+    ...form.querySelectorAll<HTMLInputElement>(
+      'input[name="storeLocationIds"]',
+    ),
+  ];
+  const storeLocationOptions = form.querySelector<HTMLElement>(
+    "#store-location-options",
+  );
+  const storeLocationOverwriteNote = form.querySelector<HTMLElement>(
+    "#store-location-overwrite-note",
+  );
   let initialState = "";
   let confirming = false;
   let hasSelectedProductWithVariations = false;
@@ -339,26 +379,14 @@ TODO: add readonly input state styling — gray out
 
     const mode = confirming ? "apply" : "preview";
 
-    if (!confirming) {
-      const allFieldsEmpty = [...new FormData(form).entries()]
-        .filter(([name]) => name !== "ids")
-        .every(([, value]) => value.toString().trim() === "");
-
-      if (allFieldsEmpty) {
-        showFormError("Укажите хотя бы одно значение для изменения");
-        return;
-      }
-    }
-
     form.setAttribute("data-busy", "");
     submitButton?.setAttribute("disabled", "");
     submitButton?.setAttribute("aria-busy", "true");
 
     try {
-      console.log("running server action");
-      const result = await actions.product.bulkUpdateProducts(
-        createRequestData(mode),
-      );
+      const requestData = createRequestData(mode);
+
+      const result = await actions.product.bulkUpdateProducts(requestData);
 
       if (result.error) {
         if (isInputError(result.error)) {
@@ -371,17 +399,8 @@ TODO: add readonly input state styling — gray out
       }
 
       if (mode === "preview") {
-        if (
-          Object.entries(result.data.changes!).filter(
-            ([, value]) => value !== null,
-          ).length > 0
-        ) {
-          showConfirmation(result.data.changes, result.data.count!);
-          confirming = true;
-        } else {
-          showFormError("Укажите хотя бы одно значение для изменения");
-        }
 
+        showConfirmation(result.data.changes!, result.data.count!);
         return;
       }
 
@@ -414,8 +433,9 @@ TODO: add readonly input state styling — gray out
     console.log(changes);
 
     const fieldLabels = Object.entries(changes)
-      .filter(([, value]) => value !== null)
+      .filter(([name, value]) => name === "storeLocationIds" || value !== null)
       .map(([name]) => {
+        if (name === "storeLocationIds") return "Наличие в магазинах";
         const label = form.querySelector<HTMLLabelElement>(
           `label[for="input-${CSS.escape(name)}"]`,
         );
@@ -434,6 +454,19 @@ TODO: add readonly input state styling — gray out
     for (const name of bulkModalFieldNames) {
       const field = form.elements.namedItem(name);
       if (field instanceof HTMLInputElement) field.readOnly = true;
+    }
+
+    if (changes.storeLocationIds !== undefined) {
+      storeLocationCheckboxes.forEach((checkbox) => (checkbox.disabled = true));
+      storeLocationOptions?.append(
+        ...changes.storeLocationIds.map((id: number) => {
+          const hidden = document.createElement("input");
+          hidden.type = "hidden";
+          hidden.name = "storeLocationIds";
+          hidden.value = String(id);
+          return hidden;
+        }),
+      );
     }
 
     // TODO: if (hasSelectedProductWithVariations) show the info block about variations
@@ -498,6 +531,13 @@ TODO: add readonly input state styling — gray out
 
     if (!submitButton || form.hasAttribute("data-busy")) return;
 
+    const hasSelectedLocations = storeLocationCheckboxes.some(
+      (checkbox) => checkbox.checked,
+    );
+    if (storeLocationOverwriteNote) {
+      storeLocationOverwriteNote.hidden = !hasSelectedLocations;
+    }
+
     const unchanged = getState() === initialState;
     submitButton.disabled = unchanged;
 
@@ -529,6 +569,12 @@ TODO: add readonly input state styling — gray out
       const field = form.elements.namedItem(name);
       if (field instanceof HTMLInputElement) field.readOnly = false;
     }
+    storeLocationCheckboxes.forEach((checkbox) => (checkbox.disabled = false));
+    storeLocationOptions
+      ?.querySelectorAll<HTMLInputElement>(
+        'input[type="hidden"][name="storeLocationIds"]',
+      )
+      .forEach((input) => input.remove());
 
     // const idInput = form.elements.namedItem("id") as HTMLInputElement;
     // idInput.value = "";
