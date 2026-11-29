@@ -8,19 +8,30 @@ interface Props {
   brandId: number | null;
   collectionId: number | null;
   page: number;
+  pageSize: number;
   totalCount: number;
 }
-const { categoryId, brandId, collectionId, page, totalCount } = Astro.props;
+const { categoryId, brandId, collectionId, page, pageSize, totalCount } =
+  Astro.props;
 
 const filters = { brandId, collectionId };
-const products = await getAllProductsByCategory(categoryId, page, filters);
-const pageSize = 50;
+const products = await getAllProductsByCategory(
+  categoryId,
+  page,
+  filters,
+  pageSize,
+);
 const totalPages = Math.ceil(totalCount / pageSize);
 const currentPage = Math.min(page, Math.max(1, totalPages));
 const pageProducts =
   currentPage === page
     ? products
-    : await getAllProductsByCategory(categoryId, currentPage, filters);
+    : await getAllProductsByCategory(
+        categoryId,
+        currentPage,
+        filters,
+        pageSize,
+      );
 const pageUrl = (pageNumber: number) => {
   const url = new URL(Astro.url);
   if (pageNumber === 1) url.searchParams.delete("page");

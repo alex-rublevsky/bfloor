@@ -8,10 +8,11 @@ interface Props {
   brandId: string;
   collectionId: string;
   count: number;
+  pageSize: string;
   brandsWithCollections: BrandWithCollections[];
 }
 
-const { categoryId, brandId, collectionId, count, brandsWithCollections } =
+const { categoryId, brandId, collectionId, count, pageSize, brandsWithCollections } =
   Astro.props;
 
 const categories = await getAllCategories();
@@ -57,6 +58,16 @@ const selectedCollectionId = collectionBelongsToBrand ? collectionId : "";
       label: collection.name,
     })) ?? []}
     disabled={!selectedBrandId}
+  />
+  <Select
+    name="pageSize"
+    label="Товаров на странице"
+    value={pageSize}
+    options={[
+      ...(count >= 50 ? [{ value: "50", label: "50" }] : []),
+      ...(count >= 100 ? [{ value: "100", label: "100" }] : []),
+      { value: "all", label: `Все (${count})` },
+    ]}
   />
   <p class="productCount" aria-live="polite">
     {count}
@@ -124,6 +135,14 @@ const selectedCollectionId = collectionBelongsToBrand ? collectionId : "";
   collectionSelect.addEventListener("change", () =>
     setFilter("collectionId", collectionSelect.value),
   );
+  const pageSizeSelect =
+    filters.querySelector<HTMLSelectElement>("#select-pageSize")!;
+  pageSizeSelect.addEventListener("change", () => {
+    const url = new URL(location.href);
+    url.searchParams.set("pageSize", pageSizeSelect.value);
+    url.searchParams.delete("page");
+    window.location.replace(url);
+  });
 
   function setFilter(key: string, value: string, clearKeys: string[] = []) {
     const url = new URL(location.href);
@@ -136,6 +155,7 @@ const selectedCollectionId = collectionBelongsToBrand ? collectionId : "";
     }
 
     url.searchParams.delete("page");
+    url.searchParams.delete("pageSize");
 
     window.location.replace(url);
   }

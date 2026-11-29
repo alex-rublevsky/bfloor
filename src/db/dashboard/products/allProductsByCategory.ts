@@ -16,7 +16,7 @@ interface ProductFilters {
   collectionId?: number | null;
 }
 
-const PAGE_SIZE = 50;
+const DEFAULT_PAGE_SIZE = 50;
 
 // TODO: would it be more efficient to get the count in the getAllProductsByCategory function to reduce db calls from 2 to 1?
 export async function getDashboardProductCount(
@@ -44,9 +44,11 @@ export async function getAllProductsByCategory(
   categoryId: number | null,
   page: number,
   filters: ProductFilters = {},
+  pageSize = DEFAULT_PAGE_SIZE,
 ): Promise<DashboardProductCardData[]> {
   const safePage = Math.max(1, Math.floor(page));
-  const offset = (safePage - 1) * PAGE_SIZE;
+  const safePageSize = Math.max(1, Math.floor(pageSize));
+  const offset = (safePage - 1) * safePageSize;
   const rows = await db.query.products.findMany({
     where: {
       categoryId: categoryId || undefined,
@@ -68,7 +70,7 @@ export async function getAllProductsByCategory(
       },
     },
     orderBy: (product) => [asc(product.id)],
-    limit: PAGE_SIZE,
+    limit: safePageSize,
     offset,
   });
 
