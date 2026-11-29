@@ -16,7 +16,9 @@ const collectionId = Number(Astro.url.searchParams.get("collectionId")) || null;
 const brandsWithCollections = categoryId
   ? await getBrandsWithCollectionsByCategory(categoryId)
   : await getBrandsWithCollections();
-const selectedBrand = brandsWithCollections.find((brand) => brand.id === brandId);
+const selectedBrand = brandsWithCollections.find(
+  (brand) => brand.id === brandId,
+);
 const selectedBrandId = selectedBrand?.id ?? null;
 const selectedCollectionId = selectedBrand?.collections.some(
   (collection) => collection.id === collectionId,
