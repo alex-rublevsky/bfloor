@@ -168,6 +168,18 @@ TODO: add readonly input state styling — gray out
   document.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
 
+    const selectAllButton = event.target.closest("[data-selection-all]");
+    if (selectAllButton) {
+      document
+        .querySelectorAll<HTMLInputElement>(`${productCheckbox}:not(:disabled)`)
+        .forEach((checkbox) => {
+          checkbox.checked = true;
+        });
+
+      updateSelectionUI();
+      return;
+    }
+
     const cancelButton = event.target.closest("[data-selection-cancel]");
     if (cancelButton) {
       clearSelection();
