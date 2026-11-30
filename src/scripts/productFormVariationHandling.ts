@@ -166,6 +166,7 @@ function createAttributeControl(
 
   select.id = selectId;
   select.name = `variation-${variationIndex}-attribute-${attributeId}`;
+  select.required = true;
   // TODO: is this dataset attribute id needed? what's the use?
   select.dataset.attributeId = String(attributeId);
 
