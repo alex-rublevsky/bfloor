@@ -526,6 +526,7 @@ considering that this is a native form? -->
     }
 
     & .variation {
+      position: relative;
       background-color: var(--background);
       flex: 1 1 25rem;
       max-width: 35rem;
@@ -534,6 +535,33 @@ considering that this is a native form? -->
       border: var(--border-width) solid var(--border);
       padding: var(--spacing-2xs);
       border-radius: var(--radius-md);
+      counter-increment: variation;
+
+      &::after {
+        content: counter(variation);
+        box-sizing: content-box;
+        min-inline-size: 1lh;
+
+        position: absolute;
+        inset: 0 auto auto 0;
+        translate: -50% -50%;
+
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        padding: 0.05rem;
+
+        background-color: color-mix(
+          in oklch,
+          var(--muted) 60%,
+          var(--background)
+        );
+        color: color-mix(in oklch, var(--secondary) 60%, var(--foreground));
+        border-radius: 100%;
+        font-variant-numeric: tabular-nums;
+        font-size: var(--text-sm);
+        border: var(--border-width) solid var(--border);
+      }
 
       & .variationInputsRow,
       #variation-attributes {
