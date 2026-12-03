@@ -1,9 +1,19 @@
 import { db } from "@/db/index";
-import { products, storeLocations, productAttributeValues } from "@/db/schema";
+import {
+  products,
+  storeLocations,
+  productAttributeValues,
+  variations as variationsTable,
+  variationAttributeValues,
+} from "@/db/schema";
 import type {
   CreateProductInput,
+  ProductVariationInput,
   ProductWithRelations,
 } from "@/db/dashboard/products/types";
+
+import type { LibSQLTransaction } from "drizzle-orm/libsql";
+import { relations } from "@/db/relations";
 
 export async function createProduct(
   product: CreateProductInput,
@@ -50,10 +60,45 @@ export async function createProduct(
       await tx.insert(productAttributeValues).values(attributeRows);
     }
 
+    if (product.variations.length > 0) {
+      await insertVariations(tx, insertedProduct.id, product.variations);
+    }
+
     return {
       ...insertedProduct,
       storeLocationIds: product.storeLocationIds,
       productAttributeValues: product.productAttributeValues,
+      variations: product.variations,
     };
   });
+}
+
+export async function insertVariations(
+  tx: LibSQLTransaction<typeof relations>,
+  productId: number,
+  submittedVariations: ProductVariationInput[],
+) {
+  for (const variation of submittedVariations) {
+    const [inserted] = await tx
+      .insert(variationsTable)
+      .values({
+        productId,
+        price: variation.price,
+        discountedPrice: variation.discountedPrice,
+        squareMetersPerPack: variation.squareMetersPerPack,
+      })
+      .returning({ id: variationsTable.id });
+
+    if (!inserted) {
+      throw new Error("Variation was not created");
+    }
+
+    await tx.insert(variationAttributeValues).values(
+      variation.attributes.map(({ attributeId, attributeValueId }) => ({
+        variationId: inserted.id,
+        attributeId,
+        attributeValueId,
+      })),
+    );
+  }
 }

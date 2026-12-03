@@ -1,10 +1,16 @@
 import { db } from "@/db/index";
-import { products, storeLocations, productAttributeValues } from "@/db/schema";
+import {
+  products,
+  storeLocations,
+  productAttributeValues,
+  variations,
+} from "@/db/schema";
 import { eq, inArray } from "drizzle-orm";
 import type {
   ProductWithRelations,
   UpdateProductInput,
 } from "@/db/dashboard/products/types";
+import { insertVariations } from "./createProduct";
 
 export async function bulkUpdateProducts(input: {
   ids: number[];
@@ -100,10 +106,17 @@ export async function updateProduct(
       await tx.insert(productAttributeValues).values(attributeRows);
     }
 
+    await tx.delete(variations).where(eq(variations.productId, product.id));
+
+    if (product.variations.length > 0) {
+      await insertVariations(tx, updatedProduct.id, product.variations);
+    }
+
     return {
       ...updatedProduct,
       storeLocationIds: product.storeLocationIds,
       productAttributeValues: product.productAttributeValues,
+      variations: product.variations,
     };
   });
 }
