@@ -9,13 +9,7 @@ import {
 import { db } from "@/db";
 import { attributes, categories, products } from "@/db/schema";
 import { and, eq, inArray, ne, or } from "drizzle-orm";
-import {
-  cleanNameAndValidateSlug,
-  description,
-  id,
-  name,
-  slug,
-} from "./helpers";
+import { description, id, name, slug } from "./helpers";
 
 async function validateCategoryUniqueness(
   name: string,
@@ -79,7 +73,8 @@ export const category = {
     handler: async (input, { locals }) => {
       requireAdmin(locals);
 
-      const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
+      // const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
+      const cleanName = input.name.replace(/\s+/g, " ");
 
       await validateCategoryUniqueness(cleanName, input.slug);
 
@@ -149,7 +144,8 @@ export const category = {
         });
       }
 
-      const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
+      // const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
+      const cleanName = input.name.replace(/\s+/g, " ");
 
       await validateCategoryUniqueness(cleanName, input.slug, input.id);
 
