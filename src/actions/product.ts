@@ -188,27 +188,26 @@ async function resolveCategoryAndAllowedAttributeValues(
   );
 }
 
-async function validateDiscount(
+//used in bulk price updates
+function validateDiscount(
   price: number | null,
   discountedPrice: number | null,
 ) {
-  if (price && discountedPrice) {
-    if (price < discountedPrice) {
-      throw new ActionError({
-        code: "BAD_REQUEST",
-        message: "Скидочная цена должна быть меньше основной",
-      });
-    }
-    return;
-  } else if (!price && discountedPrice) {
+  if (discountedPrice === null) return;
+  if (price === null) {
     throw new ActionError({
       code: "BAD_REQUEST",
       message: "Скидочная цена не может быть установлена без основной",
     });
-  } else {
-    return;
+  }
+  if (discountedPrice >= price) {
+    throw new ActionError({
+      code: "BAD_REQUEST",
+      message: "Скидочная цена должна быть меньше основной",
+    });
   }
 }
+
 async function validateSKU(
   sku: string | null,
   collectionId: number | null,
