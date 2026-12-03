@@ -4,6 +4,7 @@ export type {
   UpdateProductInput,
   DeleteProductInput,
   ProductFormData,
+  ProductVariationInput,
 } from "./types";
 
 export { getAllProductsByCategory } from "./allProductsByCategory";

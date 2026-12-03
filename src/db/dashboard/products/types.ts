@@ -31,9 +31,21 @@ export type ProductFormData = Partial<Product> & {
   variations?: ProductFormVariation[];
 };
 
+export type ProductVariationInput = {
+  id: number | null;
+  price: number;
+  discountedPrice: number | null;
+  squareMetersPerPack: number | null;
+  attributes: {
+    attributeId: number;
+    attributeValueId: number;
+  }[];
+};
+
 type ProductRelations = {
   storeLocationIds: StoreLocationId[];
   productAttributeValues: AttributeSelection[];
+  variations: ProductVariationInput[];
 };
 
 export type ProductWithRelations = Product & ProductRelations;
