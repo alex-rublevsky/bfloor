@@ -24,6 +24,18 @@ const attributeSelects = productForm.querySelectorAll<HTMLSelectElement>(
   "select[data-attribute-id]",
 );
 
+const variationAttributeList = productForm.querySelector<HTMLSelectElement>(
+  "#variationAttributesListBox",
+);
+
+const generalPriceInput = productForm.querySelector<HTMLInputElement>(
+  'input[name="price"]',
+);
+
+const generalDiscountedPriceInput = productForm.querySelector<HTMLInputElement>(
+  'input[name="discountedPrice"]',
+);
+
 const brandSelect = productForm.elements.namedItem(
   "brandId",
 ) as HTMLSelectElement;
@@ -69,33 +81,73 @@ function syncCollectionOptions() {
     : "";
 }
 
-function syncAttributeVisibility() {
+function syncAttributeState() {
   const categoryId = categorySelect.value;
-
   const hiddenIds = new Set(
     categoryId ? (categoryPolicies[categoryId] ?? []) : [],
   );
 
-  for (const select of attributeSelects) {
-    const attributeId = Number(select.dataset.attributeId);
-    const hidden = hiddenIds.has(attributeId);
-    const wrapper = select.closest<HTMLElement>(".select-wrapper");
+  const selectedVariationAttributeIds = new Set(
+    Array.from(variationAttributeList?.selectedOptions ?? [], (option) =>
+      Number(option.value),
+    ),
+  );
 
-    if (hidden) {
-      select.disabled = true;
-      wrapper?.setAttribute("hidden", "");
-      select.dataset.hiddenByCategory = "true";
-    } else {
-      select.disabled = false;
-      wrapper?.removeAttribute("hidden");
-      select.dataset.hiddenByCategory = "false";
-    }
+  // Category policies apply to both general attributes and the variation
+  // attribute picker. Hidden options are retained in the DOM so a category
+  // change can make them available again.
+  for (const option of Array.from(variationAttributeList?.options ?? [])) {
+    const hiddenByCategory = hiddenIds.has(Number(option.value));
+    option.hidden = hiddenByCategory;
+    if (hiddenByCategory) option.selected = false;
   }
 
-  // TODO: grey out and deselect all value in the general attribute that has been picked in the variations. keep synced
+  for (const select of attributeSelects) {
+    const attributeId = Number(select.dataset.attributeId);
+    const hiddenByCategory = hiddenIds.has(attributeId);
+    const controlledByVariation =
+      selectedVariationAttributeIds.has(attributeId);
+    const wrapper = select.closest<HTMLElement>(".select-wrapper");
+
+    if (controlledByVariation) {
+      for (const option of Array.from(select.options)) {
+        option.selected = false;
+      }
+    }
+
+    select.dataset.hiddenByCategory = String(hiddenByCategory);
+    select.disabled = hiddenByCategory || controlledByVariation;
+    wrapper?.toggleAttribute("hidden", hiddenByCategory);
+  }
 }
 
-syncAttributeVisibility();
+function syncGeneralPriceState() {
+  const hasVariations =
+    productForm.querySelector("#variationList .variation") !== null;
+
+  for (const input of [generalPriceInput, generalDiscountedPriceInput]) {
+    //TODO: this should perhaps give error, since price and discount fields can't be missing...?
+    if (!input) continue;
+
+    if (hasVariations) {
+      input.value = "";
+    }
+
+    input.disabled = hasVariations;
+  }
+}
+
+function syncVariationDependentFields() {
+  syncAttributeState();
+  syncGeneralPriceState();
+}
+
+productForm.addEventListener("product-form-variations-changed", () => {
+  syncVariationDependentFields();
+});
+
+syncVariationDependentFields();
+
 function getFormState() {
   //TODO: This has several edge cases:
   // - checkbox order matters;
@@ -128,10 +180,15 @@ function getFormState() {
   );
 }
 
-const initialFormState = getFormState();
+let initialFormState: string | undefined;
 
 function updateSubmitButton() {
   if (!submitButton) return;
+
+  if (initialFormState === undefined) {
+    submitButton.disabled = true;
+    return;
+  }
 
   const unchanged = getFormState() === initialFormState;
   const variationValidity = getVariationValidity();
@@ -142,7 +199,8 @@ function updateSubmitButton() {
   // TODO: what is this submitButton.title?
   submitButton.title = mediaBlocked
     ? "Дождитесь завершения загрузки или удалите фото с ошибкой"
-    : "";
+    : variationValidity.message;
+
   const submitText = submitButton.querySelector(".submit-text");
   if (submitText) {
     submitText.textContent = variationValidity.valid
@@ -154,6 +212,11 @@ function updateSubmitButton() {
       : variationValidity.message;
   }
 }
+
+productForm.addEventListener("product-form-ready", () => {
+  initialFormState = getFormState();
+  updateSubmitButton();
+});
 
 // Auto-generate slug from name
 const nameInput = productForm.querySelector<HTMLInputElement>('[name="name"]');
@@ -294,7 +357,7 @@ function restoreDraft() {
   }
 
   syncCollectionOptions();
-  syncAttributeVisibility();
+  syncVariationDependentFields();
   updateSubmitButton();
 }
 
@@ -304,7 +367,10 @@ productForm.addEventListener("input", () => {
 });
 productForm.addEventListener("change", (event) => {
   if (event.target === categorySelect) {
-    syncAttributeVisibility();
+    syncAttributeState();
+    productForm.dispatchEvent(
+      new Event("product-form-category-attributes-changed"),
+    );
   }
   if (event.target === brandSelect) {
     syncCollectionOptions();
@@ -319,6 +385,7 @@ productForm.addEventListener("change", (event) => {
 //   mediaBlocked = state.uploading || state.hasError;
 //   updateSubmitButton();
 // });
+// TODO: perhaps make this to be the case only for errored actions? i.e. for e.g. a page refresh not to be affected by this
 window.addEventListener("pageshow", restoreDraft);
 
 //event listeners
@@ -363,9 +430,6 @@ if (deleteButton) {
 }
 
 function getVariationValidity() {
-  const attributeList = productForm.querySelector<HTMLSelectElement>(
-    "#variationAttributesListBox",
-  );
   const variations = Array.from(
     productForm.querySelectorAll<HTMLElement>("#variationList .variation"),
   );
@@ -380,14 +444,21 @@ function getVariationValidity() {
     return { valid: false, message: "Дозаполните цены вариаций" };
   }
 
-  if (!attributeList || variations.length === 0) {
+  if (!variationAttributeList || variations.length === 0) {
     return { valid: true, message: "" };
   }
 
   const selectedAttributeIds = Array.from(
-    attributeList.selectedOptions,
+    variationAttributeList.selectedOptions,
     (option) => option.value,
   );
+
+  if (selectedAttributeIds.length === 0) {
+    return {
+      valid: false,
+      message: "Для вариаций выберите хотя бы один отличительный атрибут",
+    };
+  }
 
   for (const [variationIndex, variation] of variations.entries()) {
     for (const attributeId of selectedAttributeIds) {

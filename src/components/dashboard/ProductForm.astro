@@ -384,8 +384,9 @@ considering that this is a native form? -->
           ></legend
         >
 
+        <input type="hidden" name="variationAttributeIds" value="[]" />
         <SelectListBox
-          name="variationAttributeIds"
+          name="variationAttributeIds-ui"
           id="variationAttributesListBox"
           label="Отличительные атрибуты"
           options={attributesWithValues.map((attribute) => ({

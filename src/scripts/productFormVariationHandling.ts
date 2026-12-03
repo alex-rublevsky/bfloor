@@ -26,6 +26,9 @@ const attributeList = productForm.querySelector<HTMLSelectElement>(
 const variationsField = productForm.querySelector<HTMLInputElement>(
   'input[name="variations"]',
 );
+const variationAttributeIdsField = productForm.querySelector<HTMLInputElement>(
+  'input[name="variationAttributeIds"]',
+);
 const attributeDefinitions = JSON.parse(
   productForm.dataset.variationAttributes ?? "[]",
 ) as AttributeDefinition[];
@@ -45,12 +48,24 @@ const initiallySelectedAttributeIds = new Set(
 );
 
 for (const option of Array.from(attributeList.options)) {
-  option.selected = initiallySelectedAttributeIds.has(Number(option.value));
+  option.selected =
+    !option.hidden && initiallySelectedAttributeIds.has(Number(option.value));
 }
 
 for (const [index, variation] of initialVariations.entries()) {
   addVariation(variation, index);
 }
+
+if (
+  getSelectedAttributeIds().length > 0 &&
+  listOfVariations.querySelector(".variation") === null
+) {
+  addVariation();
+}
+
+syncVariationPayload();
+notifyVariationStateChanged();
+productForm.dispatchEvent(new Event("product-form-ready"));
 
 function addVariation(variation?: any, index?: number) {
   const fragment = variationTemplate.content.cloneNode(
@@ -185,6 +200,12 @@ function getSelectedAttributeIds(): number[] {
   );
 }
 
+function clearSelectedAttributes() {
+  for (const option of Array.from(attributeList.options)) {
+    option.selected = false;
+  }
+}
+
 function renderAttributesForAllVariations() {
   const selectedAttributeIds = getSelectedAttributeIds();
 
@@ -225,6 +246,10 @@ function syncVariationPayload() {
   }
 
   const attributeIds = getSelectedAttributeIds();
+  if (!variationAttributeIdsField) {
+    throw new Error("Не найдено скрытое поле отличительных атрибутов");
+  }
+  variationAttributeIdsField.value = JSON.stringify(attributeIds);
 
   const variations = Array.from(
     listOfVariations.querySelectorAll<HTMLElement>(".variation"),
@@ -276,6 +301,7 @@ function syncVariationPayload() {
 addVariationButton.onclick = () => {
   addVariation();
   syncVariationPayload();
+  notifyVariationStateChanged();
 };
 
 listOfVariations.addEventListener("click", (event) => {
@@ -285,13 +311,43 @@ listOfVariations.addEventListener("click", (event) => {
   if (!deleteButton) return;
 
   deleteButton.closest(".variation")?.remove();
+
+  if (listOfVariations.querySelector(".variation") === null) {
+    clearSelectedAttributes();
+    renderAttributesForAllVariations();
+  }
+
   syncVariationPayload();
+  notifyVariationStateChanged();
 });
 
 attributeList.addEventListener("change", () => {
+  if (
+    getSelectedAttributeIds().length > 0 &&
+    listOfVariations.querySelector(".variation") === null
+  ) {
+    addVariation();
+  }
+
   renderAttributesForAllVariations();
   syncVariationPayload();
+  notifyVariationStateChanged();
 });
+
+productForm.addEventListener(
+  "product-form-category-attributes-changed",
+  () => {
+    renderAttributesForAllVariations();
+    syncVariationPayload();
+    notifyVariationStateChanged();
+  },
+);
+
+function notifyVariationStateChanged() {
+  productForm.dispatchEvent(
+    new Event("product-form-variations-changed", { bubbles: true }),
+  );
+}
 
 listOfVariations.addEventListener("input", syncVariationPayload);
 listOfVariations.addEventListener("change", syncVariationPayload);
