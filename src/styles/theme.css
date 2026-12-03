@@ -161,7 +161,7 @@
   /*TODO: standardize border widths in calculations.*/
   --border-width-thick: clamp(0.15rem, 0.2vw, 0.2rem);
 
-  select option {
+  select:not(:disabled) option {
     cursor: pointer;
     white-space: wrap;
 
