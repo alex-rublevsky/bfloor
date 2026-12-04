@@ -15,6 +15,7 @@ import { UNITS_OF_MEASUREMENT } from "@/lib/units";
 import SelectListBox from "@/components/shared/SelectListBox.astro";
 import MarkdownEditor from "./MarkdownEditor.astro";
 import { getDashboardReturnTo } from "@/lib/dashboardReturnTo";
+import ErrorBlock from "@/components/shared/ErrorBlock.astro";
 
 interface Props {
   product?: ProductFormData;
@@ -158,13 +159,6 @@ considering that this is a native form? -->
         )
       }
     </div>
-    {
-      (
-        <p id="form-error" role="alert" hidden={!formError}>
-          {formError}
-        </p>
-      )
-    }
 
     <div>
       <div class="images-and-general-wrapper">
@@ -449,7 +443,9 @@ considering that this is a native form? -->
         </template>
       </fieldset>
     </div>
-    <div class="fixed bottom-2xs right-2xs flex gap-2xs z-10">
+    <div class="fixed bottom-2xs right-2xs flex gap-2xs z-10 items-center">
+      <ErrorBlock error={formError} hidden={!formError} />
+
       <Button id="submit-button" type="submit" disabled>
         <span class="submit-text"
           >{creating ? "Добавить" : "Нет изменений"}</span

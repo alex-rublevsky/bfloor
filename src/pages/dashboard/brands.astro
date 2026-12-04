@@ -8,6 +8,7 @@ import Button from "@/components/shared/Button.astro";
 import { Icon } from "astro-icon/components";
 import Input from "@/components/shared/Input.astro";
 import Select from "@/components/shared/Select.astro";
+import ErrorBlock from "@/components/shared/ErrorBlock.astro";
 
 const brandsWithCollections = await getBrandsWithCollections();
 ---
@@ -105,7 +106,6 @@ const brandsWithCollections = await getBrandsWithCollections();
 
       <div class="flex gap-md">
         <h2 class="text-md" id="modal-title"></h2>
-        <p id="form-error" role="alert" hidden></p>
 
         <Button
           command="close"
@@ -117,6 +117,8 @@ const brandsWithCollections = await getBrandsWithCollections();
           <Icon name="x" aria-hidden="true" />
         </Button>
       </div>
+      <ErrorBlock error={undefined} hidden />
+
       <Input
         name="name"
         aria-describedby="error-name"
@@ -208,7 +210,9 @@ const brandsWithCollections = await getBrandsWithCollections();
     throw new Error("Entity modal markup is missing");
   }
 
-  const formError = form.querySelector<HTMLElement>("#form-error");
+  const formErrorBlock = form.querySelector<HTMLElement>(".errorBlock");
+  const formErrorMessage =
+    formErrorBlock?.querySelector<HTMLElement>("#form-error");
   function getFieldErrorElement(fieldName: string) {
     if (!form) return null;
     return form.querySelector<HTMLElement>(`#error-${fieldName}`);
@@ -218,9 +222,9 @@ const brandsWithCollections = await getBrandsWithCollections();
     return form.elements.namedItem(fieldName);
   }
   function clearErrors() {
-    if (formError) {
-      formError.textContent = "";
-      formError.hidden = true;
+    if (formErrorBlock && formErrorMessage) {
+      formErrorMessage.textContent = "";
+      formErrorBlock.hidden = true;
     }
     for (const fieldName of ["name", "slug", "countryId", "brandId"]) {
       const field = getFieldElement(fieldName);
@@ -272,9 +276,10 @@ const brandsWithCollections = await getBrandsWithCollections();
   }
 
   function showFormError(message: string) {
-    if (!formError) return;
-    formError.textContent = message;
-    formError.hidden = false;
+    if (!formErrorBlock || !formErrorMessage) return;
+
+    formErrorMessage.textContent = message;
+    formErrorBlock.hidden = false;
   }
 
   const title = document.querySelector<HTMLElement>("#modal-title");

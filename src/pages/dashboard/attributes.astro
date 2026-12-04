@@ -4,6 +4,7 @@ import { getAllAttributesWithValues } from "@/db/dashboard/attributes/";
 import Button from "@/components/shared/Button.astro";
 import { Icon } from "astro-icon/components";
 import Input from "@/components/shared/Input.astro";
+import ErrorBlock from "@/components/shared/ErrorBlock.astro";
 
 const attributesWithValues = await getAllAttributesWithValues();
 ---
@@ -85,7 +86,6 @@ const attributesWithValues = await getAllAttributesWithValues();
 
         <div class="flex gap-md">
           <h2 class="text-md" id="modal-title"></h2>
-          <p id="form-error" role="alert" hidden></p>
 
           <Button
             command="close"
@@ -97,6 +97,7 @@ const attributesWithValues = await getAllAttributesWithValues();
             <Icon name="x" aria-hidden="true" />
           </Button>
         </div>
+        <ErrorBlock error={undefined} hidden />
         <Input
           name="name"
           aria-describedby="error-name"
@@ -169,7 +170,10 @@ const attributesWithValues = await getAllAttributesWithValues();
     throw new Error("Entity modal markup is missing");
   }
 
-  const formError = form.querySelector<HTMLElement>("#form-error");
+  const formErrorBlock = form.querySelector<HTMLElement>(".errorBlock");
+  const formErrorMessage =
+    formErrorBlock?.querySelector<HTMLElement>("#error-message");
+
   function getFieldErrorElement(fieldName: string) {
     if (!form) return null;
     return form.querySelector<HTMLElement>(`#error-${fieldName}`);
@@ -179,19 +183,17 @@ const attributesWithValues = await getAllAttributesWithValues();
     return form.elements.namedItem(fieldName);
   }
   function clearErrors() {
-    if (formError) {
-      formError.textContent = "";
-      formError.hidden = true;
+    if (formErrorBlock && formErrorMessage) {
+      formErrorMessage.textContent = "";
+      formErrorBlock.hidden = true;
     }
+
     for (const fieldName of ["name", "slug"]) {
       const field = getFieldElement(fieldName);
       const errorElement = getFieldErrorElement(fieldName);
 
       if (field instanceof HTMLInputElement) {
         field.removeAttribute("aria-invalid");
-
-        //TODO: should this be removed? gotta universalize Input and Select
-        // in terms of the .has-error class, etc.
         const wrapper = field.closest(".input-wrapper, .select-wrapper");
         wrapper?.classList.remove("has-error");
       }
@@ -227,9 +229,10 @@ const attributesWithValues = await getAllAttributesWithValues();
   }
 
   function showFormError(message: string) {
-    if (!formError) return;
-    formError.textContent = message;
-    formError.hidden = false;
+    if (!formErrorBlock || !formErrorMessage) return;
+
+    formErrorMessage.textContent = message;
+    formErrorBlock.hidden = false;
   }
 
   const title = document.querySelector<HTMLElement>("#modal-title");

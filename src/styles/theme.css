@@ -313,14 +313,6 @@ legend {
   font-weight: 300;
 }
 
-[id*="error"] {
-  display: block;
-  margin-top: var(--spacing-3xs);
-  line-height: 1.2;
-  font-size: var(--step--1);
-  color: var(--destructive);
-}
-
 @layer base {
   body {
     accent-color: var(--accent);

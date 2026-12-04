@@ -1,0 +1,35 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  error: string | undefined;
+  hidden: boolean;
+}
+
+const { error, hidden = false } = Astro.props;
+---
+
+<div class="errorBlock" hidden={hidden}>
+  <Icon class="size-8" name="warning" title="Ошибка" />
+  <p id="error-message" role="alert">
+    {error}
+  </p>
+</div>
+
+<style>
+  .errorBlock {
+    color: var(--destructive);
+    border: var(--border-width) solid var(--destructive);
+    background-color: var(--destructive-foreground);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-3xs) var(--spacing-2xs);
+    width: fit-content;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--spacing-3xs);
+    & p {
+      font-size: var(--text-sm);
+    }
+  }
+</style>
