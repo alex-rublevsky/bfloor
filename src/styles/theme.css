@@ -511,7 +511,6 @@ blockquote {
 .formInputsBlock {
   display: grid;
   gap: var(--spacing-2xs);
-  container-type: inline-size;
 }
 .inputRowWrapper {
   display: grid;
