@@ -292,13 +292,25 @@ dialog {
     backdrop-filter: blur(0.2rem);
     /*cursor: pointer;*/
   }
-}
-
-.dialogInputsBlock {
-  display: grid;
-  gap: var(--spacing-2xs);
-  grid-template-columns: 1fr 1fr;
-  align-items: start;
+  & form {
+    display: grid;
+    gap: var(--spacing-sm);
+  }
+  & .dialogTitleCloseButtonRow {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: var(--spacing-xs);
+    /*& h2 {
+        padding-bottom: 0;
+    }*/
+  }
+  & .dialogInputsBlock {
+    display: grid;
+    gap: var(--spacing-xs) var(--spacing-2xs);
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
 }
 
 fieldset {

@@ -62,20 +62,20 @@ const attributes = await getAllAttributes();
     <form>
       <input type="hidden" name="id" />
 
-      <div class="titleCloseButtonRow">
+      <div class="dialogTitleCloseButtonRow">
         <h2 class="text-md" id="modal-title"></h2>
 
         <Button
           command="close"
           commandfor="category-dialog"
           variant="tertiary"
-          class="aspect-square"
-          aria-label="Закрыть">
+          aria-label="Закрыть"
+          size="sm"
+          class="aspect-square">
           <!-- TODO: for all other icon buttons set aria hidden to true and aria label on the button itself -->
-          <Icon name="x" aria-hidden="true" />
+          <Icon name="x" title="Закрыть" aria-hidden="true" />
         </Button>
       </div>
-      <ErrorBlock error={undefined} hidden />
 
       <div class="dialogInputsBlock">
         <div>
@@ -113,6 +113,7 @@ const attributes = await getAllAttributes();
           }))}
         />
       </div>
+      <ErrorBlock error={undefined} hidden />
 
       <div class="flex gap-2xs">
         <Button id="submit-button" type="submit">
@@ -160,20 +161,9 @@ const attributes = await getAllAttributes();
     }
   }
 
-  form {
-    display: grid;
-    gap: var(--spacing-2xs);
-  }
-
-  .titleCloseButtonRow {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
-
   .dialogInputsBlock div:first-child {
     display: grid;
-    gap: var(--spacing-2xs);
+    gap: var(--spacing-xs);
   }
 </style>
 

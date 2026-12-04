@@ -84,7 +84,7 @@ const attributesWithValues = await getAllAttributesWithValues();
         <input type="hidden" name="id" />
         <input type="hidden" name="attributeId" />
 
-        <div class="flex gap-md">
+        <div class="dialogTitleCloseButtonRow">
           <h2 class="text-md" id="modal-title"></h2>
 
           <Button
@@ -92,28 +92,32 @@ const attributesWithValues = await getAllAttributesWithValues();
             commandfor="attribute-dialog"
             variant="tertiary"
             class="aspect-square"
+            size="sm"
             aria-label="Закрыть">
             <!-- TODO: for all other icon buttons set aria hidden to true and aria label on the button itself -->
-            <Icon name="x" aria-hidden="true" />
+            <Icon name="x" title="Закрыть" aria-hidden="true" />
           </Button>
         </div>
+        <div class="dialogInputsBlock">
+          <Input
+            name="name"
+            aria-describedby="error-name"
+            label="Название"
+            value={""}
+            required
+            autofocus
+          />
+          <Input
+            name="slug"
+            aria-describedby="error-slug"
+            label="Ярлык"
+            value={""}
+            readonly={true}
+            required
+          />
+        </div>
+
         <ErrorBlock error={undefined} hidden />
-        <Input
-          name="name"
-          aria-describedby="error-name"
-          label="Название"
-          value={""}
-          required
-          autofocus
-        />
-        <Input
-          name="slug"
-          aria-describedby="error-slug"
-          label="Ярлык"
-          value={""}
-          readonly={true}
-          required
-        />
         <div class="flex gap-2xs">
           <Button id="submit-button" type="submit">
             <span class="submit-button-text"></span>

@@ -104,7 +104,7 @@ const brandsWithCollections = await getBrandsWithCollections();
     <form>
       <input type="hidden" name="id" />
 
-      <div class="flex gap-md">
+      <div class="dialogTitleCloseButtonRow">
         <h2 class="text-md" id="modal-title"></h2>
 
         <Button
@@ -112,55 +112,58 @@ const brandsWithCollections = await getBrandsWithCollections();
           commandfor="brand-dialog"
           variant="tertiary"
           class="aspect-square"
+          size="sm"
           aria-label="Закрыть">
           <!-- TODO: for all other icon buttons set aria hidden to true and aria label on the button itself -->
-          <Icon name="x" aria-hidden="true" />
+          <Icon name="x" title="Закрыть" aria-hidden="true" />
         </Button>
       </div>
-      <ErrorBlock error={undefined} hidden />
 
-      <Input
-        name="name"
-        aria-describedby="error-name"
-        label="Название"
-        value={""}
-        required
-        autofocus
-      />
-      <Input
-        name="slug"
-        aria-describedby="error-slug"
-        label="Ярлык"
-        value={""}
-        readonly={true}
-        required
-      />
-      <!-- TODO: integrate the country select fully -->
-      <Select
-        name="countryId"
-        label="Страна"
-        placeholder="Выбрать"
-        value={""}
-        options={COUNTRIES.map((country) => ({
-          value: String(country.id),
-          label: country.name,
-        }))}
-        aria-describedby="error-countryId"
-      />
-      <!-- error={inputErrors.country} -->
-      <div data-brand-field hidden>
-        <!-- Only needed when editing/creating collections -->
-        <!-- TODO: is this brand options from brandsWithCollections appropriate? -->
-        <Select
-          name="brandId"
-          label="Производитель"
-          placeholder="Выбрать"
-          options={brandsWithCollections.map((brand) => ({
-            value: String(brand.id),
-            label: brand.name,
-          }))}
+      <div class="dialogInputsBlock">
+        <Input
+          name="name"
+          aria-describedby="error-name"
+          label="Название"
+          value={""}
+          required
+          autofocus
         />
+        <Input
+          name="slug"
+          aria-describedby="error-slug"
+          label="Ярлык"
+          value={""}
+          readonly={true}
+          required
+        />
+        <!-- TODO: integrate the country select fully -->
+        <Select
+          name="countryId"
+          label="Страна"
+          placeholder="Выбрать"
+          value={""}
+          options={COUNTRIES.map((country) => ({
+            value: String(country.id),
+            label: country.name,
+          }))}
+          aria-describedby="error-countryId"
+        />
+        <!-- error={inputErrors.country} -->
+        <div data-brand-field hidden>
+          <!-- Only needed when editing/creating collections -->
+          <!-- TODO: is this brand options from brandsWithCollections appropriate? -->
+          <Select
+            name="brandId"
+            label="Производитель"
+            placeholder="Выбрать"
+            options={brandsWithCollections.map((brand) => ({
+              value: String(brand.id),
+              label: brand.name,
+            }))}
+          />
+        </div>
       </div>
+      <ErrorBlock error={undefined} hidden />
       <div class="flex gap-2xs">
         <Button id="submit-button" type="submit">
           <!-- disabled={!creating} -->
@@ -212,7 +215,7 @@ const brandsWithCollections = await getBrandsWithCollections();
 
   const formErrorBlock = form.querySelector<HTMLElement>(".errorBlock");
   const formErrorMessage =
-    formErrorBlock?.querySelector<HTMLElement>("#form-error");
+    formErrorBlock?.querySelector<HTMLElement>("#error-message");
   function getFieldErrorElement(fieldName: string) {
     if (!form) return null;
     return form.querySelector<HTMLElement>(`#error-${fieldName}`);
