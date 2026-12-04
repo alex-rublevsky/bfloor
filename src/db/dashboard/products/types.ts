@@ -32,7 +32,6 @@ export type ProductFormData = Partial<Product> & {
 };
 
 export type ProductVariationInput = {
-  id: number | null;
   price: number;
   discountedPrice: number | null;
   squareMetersPerPack: number | null;
