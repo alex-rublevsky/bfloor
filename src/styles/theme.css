@@ -161,12 +161,13 @@
   /*TODO: standardize border widths in calculations.*/
   --border-width-thick: clamp(0.15rem, 0.2vw, 0.2rem);
 
+  select option {
+    white-space: wrap;
+    line-height: 111%;
+  }
+
   select:not(:disabled) option {
     cursor: pointer;
-    white-space: wrap;
-
-    /*width: min-content;*/
-    line-height: 111%;
   }
 
   option {
