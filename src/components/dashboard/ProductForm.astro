@@ -427,8 +427,11 @@ considering that this is a native form? -->
               />
               <!-- class="aspect-square" -->
               <!-- <Icon name="x" title="Удалить" /> -->
-              <Button id="delete-variation" size="sm" variant="tertiary"
-                >Удалить
+              <Button
+                id="delete-variation"
+                size="sm"
+                variant="destructiveInverted"
+                ><Icon name="trash" title="Удалить" />
               </Button>
             </div>
 
@@ -512,7 +515,7 @@ considering that this is a native form? -->
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: var(--spacing-xs);
+    gap: var(--spacing-md);
     background-color: color-mix(in oklch, var(--muted) 30%, var(--background));
     & legend {
       border-radius: var(--radius-sm);
@@ -572,6 +575,13 @@ considering that this is a native form? -->
         grid-template-columns: 1fr 1fr;
         width: auto;
         gap: var(--spacing-3xs);
+      }
+
+      & .variationInputsRow #delete-variation {
+        position: absolute;
+        inset: 0 0 auto auto;
+        translate: 50% -50%;
+        padding: 0.1rem;
       }
     }
   }

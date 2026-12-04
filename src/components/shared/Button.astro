@@ -3,7 +3,13 @@ import { Icon } from "astro-icon/components";
 import type { HTMLAttributes } from "astro/types";
 
 type Variant =
-  "primary" | "secondary" | "tertiary" | "ghost" | "destructive" | "editorTool";
+  | "primary"
+  | "secondary"
+  | "tertiary"
+  | "ghost"
+  | "destructive"
+  | "destructiveInverted"
+  | "editorTool";
 
 type Size = "sm" | "default" | "lg" | "pagination";
 
@@ -41,6 +47,7 @@ const variantClasses: Record<Variant, string> = {
   tertiary: "tertiary",
   ghost: "ghost",
   destructive: "destructive",
+  destructiveInverted: "destructiveInverted",
   editorTool: "editorTool",
 };
 
@@ -215,6 +222,15 @@ const composedClass = `${variantClass ? ` ${variantClass}` : ""}${sizeClass ? ` 
         transparent
       );
       color: var(--destructive);
+    }
+  }
+  .destructiveInverted {
+    background-color: var(--destructive-foreground);
+    color: var(--destructive);
+    border: var(--border-width) solid var(--destructive);
+    &:hover {
+      background-color: var(--destructive);
+      color: var(--destructive-foreground);
     }
   }
   .editorTool {
