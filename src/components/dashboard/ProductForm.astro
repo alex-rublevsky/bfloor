@@ -402,7 +402,7 @@ considering that this is a native form? -->
           <div class="variation">
             <input type="hidden" name="variation-id" />
 
-            <div class="variationInputsRow">
+            <div class="variationInputs">
               <Input
                 name="variation-price"
                 label="Цена"
@@ -416,8 +416,7 @@ considering that this is a native form? -->
                 value={null}
                 type="number"
               />
-            </div>
-            <div class="variationInputsRow">
+
               <Input
                 name="variation-squareMetersPerPack"
                 label="Площадь упаковки м²"
@@ -440,13 +439,13 @@ considering that this is a native form? -->
         </template>
         <!-- TODO: add styling for unfilled and filled selects -->
         <template id="variation-attribute-template">
-          <div id="variation-attribute">
-            <label></label>
-            <select required>
-              <option value="">Выбрать</option>
-            </select>
-            <!-- <Select name="" label="" options={[]} value="" /> -->
-          </div>
+          <Select
+            name="variation-attribute"
+            label="Атрибут"
+            placeholder="Выбрать"
+            options={[]}
+            required
+          />
         </template>
       </fieldset>
     </div>
@@ -568,16 +567,19 @@ considering that this is a native form? -->
         font-size: var(--text-sm);
         border: var(--border-width) solid var(--border);
       }
+      .variationInputs {
+        margin-bottom: var(--spacing-2xs);
+      }
 
-      & .variationInputsRow,
+      & .variationInputs,
       #variation-attributes {
         display: grid;
         grid-template-columns: 1fr 1fr;
         width: auto;
-        gap: var(--spacing-3xs);
+        gap: var(--spacing-2xs);
       }
 
-      & .variationInputsRow #delete-variation {
+      & .variationInputs #delete-variation {
         position: absolute;
         inset: 0 0 auto auto;
         translate: 50% -50%;

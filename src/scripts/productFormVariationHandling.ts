@@ -118,7 +118,6 @@ function restoreVariationsFromPayload() {
     parsedVariations = JSON.parse(variationsField.value || "[]");
     parsedAttributeIds = JSON.parse(variationAttributeIdsField.value || "[]");
   } catch {
-
     return;
   }
 
@@ -147,7 +146,8 @@ function restoreVariationsFromPayload() {
           definitionById.has(
             Number((attribute as { attributeId?: unknown }).attributeId),
           ) &&
-          (attribute as { attributeValueId?: unknown }).attributeValueId != null,
+          (attribute as { attributeValueId?: unknown }).attributeValueId !=
+            null,
       ),
   );
 
@@ -157,8 +157,7 @@ function restoreVariationsFromPayload() {
   // Restore the picker before constructing controls for each variation.
   const selectedIds = new Set(parsedAttributeIds.map(Number));
   for (const option of Array.from(attributeList.options)) {
-    option.selected =
-      !option.hidden && selectedIds.has(Number(option.value));
+    option.selected = !option.hidden && selectedIds.has(Number(option.value));
   }
 
   listOfVariations.replaceChildren();
@@ -234,7 +233,7 @@ function createAttributeControl(
     true,
   ) as DocumentFragment;
 
-  const wrapper = fragment.querySelector<HTMLElement>("#variation-attribute");
+  const wrapper = fragment.querySelector<HTMLElement>(".select-wrapper");
   const select = fragment.querySelector<HTMLSelectElement>("select");
   const label = fragment.querySelector<HTMLLabelElement>("label");
 
@@ -244,7 +243,6 @@ function createAttributeControl(
 
   const selectId = `variation-${variationIndex}-attribute-${attributeId}`;
 
-  // TODO: is this dataset attribute id needed? what's the use?
   wrapper.dataset.attributeId = String(attributeId);
   label.textContent = definition.name;
   label.htmlFor = selectId;
@@ -252,7 +250,6 @@ function createAttributeControl(
   select.id = selectId;
   select.name = `variation-${variationIndex}-attribute-${attributeId}`;
   select.required = true;
-  // TODO: is this dataset attribute id needed? what's the use?
   select.dataset.attributeId = String(attributeId);
 
   for (const value of definition.attributeValues) {
@@ -404,14 +401,11 @@ attributeList.addEventListener("change", () => {
   notifyVariationStateChanged();
 });
 
-productForm.addEventListener(
-  "product-form-category-attributes-changed",
-  () => {
-    renderAttributesForAllVariations();
-    syncVariationPayload();
-    notifyVariationStateChanged();
-  },
-);
+productForm.addEventListener("product-form-category-attributes-changed", () => {
+  renderAttributesForAllVariations();
+  syncVariationPayload();
+  notifyVariationStateChanged();
+});
 
 function notifyVariationStateChanged() {
   productForm.dispatchEvent(
