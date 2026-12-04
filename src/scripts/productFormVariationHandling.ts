@@ -108,6 +108,76 @@ function addVariation(variation?: any, index?: number) {
   listOfVariations.append(fragment);
 }
 
+function restoreVariationsFromPayload() {
+  if (!variationsField || !variationAttributeIdsField) return;
+
+  let parsedVariations: unknown;
+  let parsedAttributeIds: unknown;
+
+  try {
+    parsedVariations = JSON.parse(variationsField.value || "[]");
+    parsedAttributeIds = JSON.parse(variationAttributeIdsField.value || "[]");
+  } catch {
+
+    return;
+  }
+
+  if (
+    !Array.isArray(parsedVariations) ||
+    !Array.isArray(parsedAttributeIds) ||
+    !parsedAttributeIds.every(
+      (id) => Number.isInteger(Number(id)) && definitionById.has(Number(id)),
+    )
+  ) {
+    return;
+  }
+
+  const restoredVariations = parsedVariations.filter(
+    (variation): variation is Record<string, unknown> =>
+      typeof variation === "object" &&
+      variation !== null &&
+      Array.isArray((variation as { attributes?: unknown }).attributes) &&
+      (variation as { attributes: unknown[] }).attributes.every(
+        (attribute) =>
+          typeof attribute === "object" &&
+          attribute !== null &&
+          Number.isInteger(
+            Number((attribute as { attributeId?: unknown }).attributeId),
+          ) &&
+          definitionById.has(
+            Number((attribute as { attributeId?: unknown }).attributeId),
+          ) &&
+          (attribute as { attributeValueId?: unknown }).attributeValueId != null,
+      ),
+  );
+
+  // Do not partially apply a corrupt draft by silently dropping a card.
+  if (restoredVariations.length !== parsedVariations.length) return;
+
+  // Restore the picker before constructing controls for each variation.
+  const selectedIds = new Set(parsedAttributeIds.map(Number));
+  for (const option of Array.from(attributeList.options)) {
+    option.selected =
+      !option.hidden && selectedIds.has(Number(option.value));
+  }
+
+  listOfVariations.replaceChildren();
+
+  for (const [index, variation] of restoredVariations.entries()) {
+    // Draft payloads intentionally contain only the fields needed to rebuild
+    // the UI; display names are resolved from attributeDefinitions.
+    addVariation(variation as unknown as ProductFormVariation, index);
+  }
+
+  syncVariationPayload();
+  notifyVariationStateChanged();
+}
+
+productForm.addEventListener(
+  "product-form-restore-variations",
+  restoreVariationsFromPayload,
+);
+
 function renderAttributesForVariation(
   variationElement: ParentNode,
   variationData: ProductFormVariation | undefined,

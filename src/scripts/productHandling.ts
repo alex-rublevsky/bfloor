@@ -246,14 +246,6 @@ function trySaveDraft(key: string, state: Record<string, string[]>) {
   }
 }
 function saveDraft() {
-  // TODO: analyzse this potential issue. is it relevant or important?
-  // Disabled hidden selects are absent from FormData, so after a category change:
-  // 1. an attribute is selected;
-  // 2. the category is changed so that attribute becomes hidden;
-  // 3. the draft is saved;
-  // 4. the hidden select is omitted from session storage;
-  // 5. the page is restored;
-  // 6. the value may be lost from the draft.
   const state: Record<string, string[]> = {};
   for (const [name, value] of new FormData(productForm)) {
     // Files cannot be restored from sessionStorage.
@@ -262,6 +254,17 @@ function saveDraft() {
     state[name] ??= [];
     state[name].push(value);
   }
+
+  for (const select of productForm.querySelectorAll<HTMLSelectElement>(
+    "select[data-attribute-id]:disabled",
+  )) {
+    if (!select.name) continue;
+
+    for (const option of Array.from(select.selectedOptions)) {
+      (state[select.name] ??= []).push(option.value);
+    }
+  }
+
   trySaveDraft(formStorageKey, state);
 }
 
@@ -358,7 +361,9 @@ function restoreDraft() {
   }
 
   syncCollectionOptions();
-  syncVariationDependentFields();
+  syncAttributeState();
+
+  productForm.dispatchEvent(new Event("product-form-restore-variations"));
   updateSubmitButton();
 }
 
