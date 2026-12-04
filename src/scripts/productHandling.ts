@@ -129,11 +129,12 @@ function syncGeneralPriceState() {
     //TODO: this should perhaps give error, since price and discount fields can't be missing...?
     if (!input) continue;
 
+    input.disabled = hasVariations;
+    input.required = !hasVariations && input === generalPriceInput;
+
     if (hasVariations) {
       input.value = "";
     }
-
-    input.disabled = hasVariations;
   }
 }
 
