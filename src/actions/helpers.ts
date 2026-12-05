@@ -44,7 +44,7 @@ export const description = z
   .nullable();
 
 export const nullableNumber = (field: string) =>
-  z
+  z.coerce
     .number(`${field} должно быть числом`)
     .nonnegative(`${field} не может быть отрицательным числом`)
     .transform((value) => (value === 0 ? null : value))

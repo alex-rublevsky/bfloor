@@ -17,6 +17,7 @@ import { STORE_LOCATIONS } from "@/lib/storeLocations";
 import { UNITS_OF_MEASUREMENT } from "@/lib/units";
 import { db } from "@/db";
 import {
+  attributes,
   attributeValues,
   brands,
   categories,
@@ -33,6 +34,502 @@ import {
   nullableNumber,
   slug,
 } from "./helpers";
+
+type UnitOfMeasurement = (typeof UNITS_OF_MEASUREMENT)[number]["id"];
+const unitOfMeasurementIds = UNITS_OF_MEASUREMENT.map(({ id }) => id) as [
+  UnitOfMeasurement,
+  ...UnitOfMeasurement[],
+];
+const unitOfMeasurement = z.enum(
+  unitOfMeasurementIds,
+  "Единица измерения указана некорректно",
+);
+
+const storeLocationId = z
+  .int("ID магазина должно быть целым числом")
+  .nonnegative("ID магазина не может быть отрицательным числом")
+  .refine(
+    (id) => STORE_LOCATIONS.some((location) => location.id === id),
+    "Выбран несуществующий магазин",
+  );
+
+//TODO: how exactly does the superRefine work?
+const storeLocationIds = z
+  .array(storeLocationId, "Список магазинов должен быть массивом")
+  .min(1, "Необходимо выбрать хотя бы один магазин")
+  .superRefine((ids, ctx) => {
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Нельзя выбрать один и тот же магазин несколько раз",
+      });
+    }
+  });
+
+const sku = z
+  .string()
+  .trim()
+  .normalize()
+  .toUpperCase()
+  .transform((value) => (value === "" ? null : value))
+  .nullable();
+
+const attributeValueIds = z
+  .array(
+    z
+      .int("ID значения атрибута должно быть целым числом")
+      .positive("ID значения атрибута должен быть больше нуля"),
+    "Список значений атрибутов должен быть массивом",
+  )
+  .refine((items) => new Set(items).size === items.length, {
+    message: "Нельзя выбрать одно и то же значение атрибута несколько раз",
+  });
+
+// TODO: or should the preprocess check for value === undefined ? [] : value, ?
+const variationAttributeIds = z.preprocess(
+  (value) => {
+    if (value == null || value === "") return [];
+    if (typeof value === "string") {
+      try {
+        return JSON.parse(value);
+      } catch {
+        // Keep invalid values for Zod to reject with the array error below.
+        return value;
+      }
+    }
+    return value;
+  },
+  z
+    .array(
+      z.int("ID атрибута должен быть целым числом").positive(),
+      "Список атрибутов вариации",
+    )
+    .refine((ids) => new Set(ids).size === ids.length, {
+      message: "Атрибут нельзя выбрать несколько раз",
+    }),
+);
+
+const variationSchema = z
+  .object({
+    price: z.coerce
+      .number("Цена вариации должна быть числом")
+      .positive("Цена вариации должна быть больше нуля"),
+    discountedPrice: nullableNumber("Скидочная цена"),
+    squareMetersPerPack: nullableNumber("Площадь упаковки"),
+    attributes: z.array(
+      z.object({
+        attributeId: z.coerce.number().int().positive(),
+        attributeValueId: z.coerce
+          .number()
+          .int("ID значения атрибута должно быть целым числом")
+          .positive("Выберите значение атрибута"),
+      }),
+    ),
+  })
+  .superRefine((variation, ctx) => {
+    if (
+      variation.discountedPrice !== null &&
+      variation.discountedPrice >= variation.price
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["discountedPrice"],
+        message: "Скидочная цена вариации должна быть меньше основной",
+      });
+    }
+  });
+
+type ParsedVariation = z.infer<typeof variationSchema>;
+
+const variations = z
+  .string()
+  .transform((raw, ctx) => {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      ctx.addIssue({ code: "custom", message: "Некорректные данные вариаций" });
+      return z.NEVER;
+    }
+  })
+  .pipe(z.array(variationSchema));
+
+const productFields = {
+  isActive: z.coerce.boolean(
+    "Статус активности товара должен иметь логическое значение",
+  ),
+  name,
+  slug,
+  sku,
+  categoryId: z
+    .int({
+      error: (iss) =>
+        iss.input === null
+          ? "Категория обязательна"
+          : "ID категории должно быть целым числом",
+    })
+    .positive("ID категории должен быть больше нуля"),
+  brandId: z
+    .int("ID производителя должно быть целым числом")
+    .positive("ID производителя должен быть больше нуля")
+    .nullable(),
+  collectionId: z
+    .int("ID коллекции должно быть целым числом")
+    .positive("ID коллекции должен быть больше нуля")
+    .nullable(),
+  price: nullableNumber("Цена"),
+  discountedPrice: nullableNumber("Скидка"),
+  description,
+  importantNote: description,
+  dimensions: description,
+  storeLocationIds,
+  unitOfMeasurement,
+  squareMetersPerPack: nullableNumber("Площадь упаковки"),
+  attributeValueIds,
+  variationAttributeIds,
+  variations,
+  // images: z.array(z.string()).default([]),
+};
+
+const bulkUpdateInput = z
+  .object({
+    mode: z.enum(
+      ["preview", "apply"],
+      "Ошибка типа запроса для группового изменения товара",
+    ),
+    ids: z.array(id("товара")).min(1, "Выберите хотя бы один товар"),
+
+    price: z.preprocess(
+      (value) => (value === null || value === "" ? undefined : value),
+      z.coerce
+        .number(`Цена должна быть числом`)
+        .positive(
+          `Благотворительностью не занимаемся, нулевую цену не указываем!`,
+        )
+        .optional(),
+    ),
+    discountedPrice: z.preprocess(
+      (value) => (value === null || value === "" ? undefined : value),
+      z.coerce
+        .number(`Скидочная цена должна быть числом`)
+        .nonnegative(`Скидочная цена не может быть отрицательной`)
+        .optional(),
+    ),
+
+    storeLocationIds: z.array(storeLocationId).optional(),
+  })
+  .superRefine((input, ctx) => {
+    if (
+      input.price === undefined &&
+      input.discountedPrice === undefined &&
+      !input.storeLocationIds?.length
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["price"],
+        message: "Укажите хотя бы одно значение для изменения",
+      });
+    }
+  });
+
+export const product = {
+  bulkUpdateProducts: defineAction({
+    accept: "form",
+    input: bulkUpdateInput,
+
+    handler: async (input, { locals }) => {
+      requireAdmin(locals);
+
+      const ids = [...new Set(input.ids)];
+      const discountedPrice =
+        input.discountedPrice === 0 ? null : input.discountedPrice;
+
+      const changes: {
+        price?: number | null;
+        discountedPrice?: number | null;
+        storeLocationIds?: number[];
+      } = {
+        ...(input.price !== undefined ? { price: input.price } : {}),
+        ...(input.discountedPrice !== undefined
+          ? { discountedPrice: input.discountedPrice }
+          : {}),
+        ...(input.storeLocationIds?.length
+          ? { storeLocationIds: input.storeLocationIds }
+          : {}),
+      };
+
+      if (input.price === 0) {
+        throw new ActionError({
+          code: "BAD_REQUEST",
+          message:
+            "Благотворительностью не занимаемся, нулевую цену не указываем!",
+        });
+      }
+
+      if (discountedPrice !== undefined && discountedPrice !== null) {
+        validateDiscount(changes.price ?? null, discountedPrice);
+      }
+
+      if (input.mode === "preview") {
+        return {
+          mode: "preview" as const,
+          ids,
+          count: ids.length,
+          changes,
+        };
+      }
+
+      await bulkUpdateProducts({ ids, changes });
+
+      return {
+        mode: "applied" as const,
+        updatedCount: ids.length,
+      };
+    },
+  }),
+  createProduct: defineAction({
+    accept: "form",
+    input: z.object(productFields),
+    handler: async (input, { locals }) => {
+      requireAdmin(locals);
+      const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
+      const uniqueSlug = generateUniqueSlug(input.slug, input.collectionId);
+
+      await validateProductUniqueness(
+        cleanName,
+        uniqueSlug,
+        input.collectionId,
+      );
+
+      const { price, discountedPrice } = validateProductPricing(
+        input.price,
+        input.discountedPrice,
+        input.variations,
+      );
+
+      await validateSKU(input.sku, input.collectionId);
+
+      await validateBrandAndCollection(input.brandId, input.collectionId);
+
+      const {
+        selections: submittedProductAttributeValues,
+        hiddenAttributeIds,
+      } = await resolveCategoryAndAllowedAttributeValues(
+        input.categoryId,
+        input.attributeValueIds,
+      );
+
+      // TODO: if we put validateVariationAttributeIds to run before validateVariations, can validateVariations be simplified in its logic?
+      validateVariations(input.variationAttributeIds, input.variations);
+      await validateVariationAttributeIds(input.variationAttributeIds);
+      validateVariationAttributesAllowedForCategory(
+        hiddenAttributeIds,
+        input.variationAttributeIds,
+      );
+      await validateVariationAttributeValues(input.variations);
+
+      const productAttributeValues = mergeVariationValuesIntoProductAttributes(
+        submittedProductAttributeValues,
+        input.variationAttributeIds,
+        input.variations,
+      );
+
+      // const media = await prepareMedia({
+      //   slug: input.slug,
+      //   submittedImages: input.images,
+      //   currentImages: [],
+      // });
+
+      try {
+        const created = await createProduct({
+          isActive: input.isActive,
+          name: cleanName,
+          slug: uniqueSlug,
+          sku: input.sku,
+          categoryId: input.categoryId,
+          brandId: input.brandId,
+          collectionId: input.collectionId,
+          price: price,
+          discountedPrice: discountedPrice,
+          description: input.description,
+          importantNote: input.importantNote,
+          dimensions: input.dimensions,
+          // images: media.finalImages,
+          storeLocationIds: input.storeLocationIds,
+          unitOfMeasurement: input.unitOfMeasurement,
+          squareMetersPerPack: input.squareMetersPerPack,
+          productAttributeValues: productAttributeValues,
+          variations: input.variations,
+        });
+        // await finalizeMedia(media).catch((error) => {
+        //   console.error("Unable to finalize product media", error);
+        // });
+        return created;
+      } catch (error) {
+        // await rollbackPreparedMedia(media).catch((cleanupError) => {
+        //   console.error("Unable to roll back product media", cleanupError);
+        // });
+        throw error;
+      }
+    },
+  }),
+  deleteProduct: defineAction({
+    accept: "form",
+    input: z.object({
+      id: id("товара"),
+      // image: z.string(),
+    }),
+    handler: async (input, { locals }) => {
+      requireAdmin(locals);
+
+      const deletionResult = await deleteProduct({
+        id: input.id,
+      });
+      if (deletionResult === null) {
+        throw new ActionError({
+          code: "NOT_FOUND",
+          message: "Товар не найден",
+        });
+      } else {
+        //   await deleteObjects(deleted.images).catch((error) => {
+        //     console.error("Unable to delete product media", error);
+        //   });
+        return deletionResult;
+      }
+    },
+  }),
+  updateProduct: defineAction({
+    accept: "form",
+    input: z.object({
+      ...productFields,
+      id: id("товара"),
+    }),
+    handler: async (input, { locals }) => {
+      requireAdmin(locals);
+
+      const [thisProductExists] = await db
+        .select({ id: products.id })
+        .from(products)
+        .where(eq(products.id, input.id))
+        .limit(1);
+
+      if (!thisProductExists) {
+        throw new ActionError({
+          code: "NOT_FOUND",
+          message: "Товар не найден",
+        });
+      }
+
+      // TODO: slug CAN be different than the name, since the slug is
+      // globally unique while the name is unique within a collection.
+      // Though it should still be 1:1 in the context of all entities other than products
+      const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
+      const uniqueSlug = generateUniqueSlug(input.slug, input.collectionId);
+
+      await validateProductUniqueness(
+        cleanName,
+        uniqueSlug,
+        input.collectionId,
+        input.id,
+      );
+
+      const { price, discountedPrice } = validateProductPricing(
+        input.price,
+        input.discountedPrice,
+        input.variations,
+      );
+
+      await validateSKU(input.sku, input.collectionId, input.id);
+
+      await validateBrandAndCollection(input.brandId, input.collectionId);
+
+      const {
+        selections: submittedProductAttributeValues,
+        hiddenAttributeIds,
+      } = await resolveCategoryAndAllowedAttributeValues(
+        input.categoryId,
+        input.attributeValueIds,
+      );
+
+      validateVariations(input.variationAttributeIds, input.variations);
+      await validateVariationAttributeIds(input.variationAttributeIds);
+      validateVariationAttributesAllowedForCategory(
+        hiddenAttributeIds,
+        input.variationAttributeIds,
+      );
+      await validateVariationAttributeValues(input.variations);
+
+      const productAttributeValues = mergeVariationValuesIntoProductAttributes(
+        submittedProductAttributeValues,
+        input.variationAttributeIds,
+        input.variations,
+      );
+
+      // const media = await prepareMedia({
+      //   slug: input.slug,
+      //   submittedImages: input.images,
+      //   currentImages: existingProduct.images,
+      // });
+
+      const updateResult = await updateProduct({
+        id: input.id,
+        isActive: input.isActive,
+        name: cleanName,
+        slug: uniqueSlug,
+        sku: input.sku,
+        importantNote: input.importantNote,
+        price: price,
+        discountedPrice: discountedPrice,
+        categoryId: input.categoryId,
+        brandId: input.brandId,
+        collectionId: input.collectionId,
+        description: input.description,
+        storeLocationIds: input.storeLocationIds,
+        // images: media.finalImages,
+        unitOfMeasurement: input.unitOfMeasurement,
+        squareMetersPerPack: input.squareMetersPerPack,
+        dimensions: input.dimensions,
+        productAttributeValues: productAttributeValues,
+        variations: input.variations,
+      });
+      if (updateResult === null) {
+        throw new ActionError({
+          code: "NOT_FOUND",
+          message: "Товар не найден",
+        });
+      } else {
+        return updateResult;
+      }
+    },
+  }),
+};
+
+function validateProductPricing(
+  price: number | null,
+  discountedPrice: number | null,
+  variations: ParsedVariation[],
+) {
+  if (variations.length > 0) {
+    return {
+      price: null,
+      discountedPrice: null,
+    };
+  }
+
+  if (price === null) {
+    throw new ActionError({
+      code: "BAD_REQUEST",
+      message: "Необходимо указать цену",
+    });
+  }
+
+  if (discountedPrice !== null && discountedPrice >= price) {
+    throw new ActionError({
+      code: "BAD_REQUEST",
+      message: "Скидочная цена должна быть меньше основной",
+    });
+  }
+  return { price, discountedPrice };
+}
 
 function generateUniqueSlug(slug: string, collectionId: number | null) {
   if (collectionId) {
@@ -159,7 +656,10 @@ async function resolveProductAttributeValues(
 async function resolveCategoryAndAllowedAttributeValues(
   categoryId: number,
   attributeValueIds: number[],
-): Promise<AttributeSelection[]> {
+): Promise<{
+  selections: AttributeSelection[];
+  hiddenAttributeIds: Set<number>;
+}> {
   const [category] = await db
     .select({
       id: categories.id,
@@ -176,16 +676,26 @@ async function resolveCategoryAndAllowedAttributeValues(
     });
   }
 
-  if (attributeValueIds.length === 0) return [];
+  const hiddenAttributeIds = new Set(category.hiddenAttributes);
 
-  const selections = await resolveProductAttributeValues(attributeValueIds);
+  if (attributeValueIds.length === 0) {
+    return {
+      selections: [],
+      hiddenAttributeIds,
+    };
+  }
 
-  //   TODO: is it better to have here
-  //   const hiddenAttributeIds = new Set(hiddenAttributes);
-  //   and then use .has instead of .includes? why?
-  return selections.filter(
-    ({ attributeId }) => !category.hiddenAttributes.includes(attributeId),
+  const resolvedSelections =
+    await resolveProductAttributeValues(attributeValueIds);
+
+  const selections = resolvedSelections.filter(
+    ({ attributeId }) => !hiddenAttributeIds.has(attributeId),
   );
+
+  return {
+    selections,
+    hiddenAttributeIds,
+  };
 }
 
 //used in bulk price updates
@@ -211,405 +721,196 @@ function validateDiscount(
 async function validateSKU(
   sku: string | null,
   collectionId: number | null,
-  id: number = 0,
+  productId: number = 0,
 ) {
   if (!sku) return;
 
-  if (collectionId && sku) {
-    const [existingSKU] = await db
-      .select({ id: products.id })
-      .from(products)
-      .where(
-        and(
-          eq(products.collectionId, collectionId),
-          eq(products.sku, sku),
-          ne(products.id, id),
-        ),
+  const conditions = collectionId
+    ? and(
+        eq(products.collectionId, collectionId),
+        eq(products.sku, sku),
+        ne(products.id, productId),
       )
-      .limit(1);
-    if (existingSKU) {
+    : and(eq(products.sku, sku), ne(products.id, productId));
+
+  const [existingSKU] = await db
+    .select({ id: products.id })
+    .from(products)
+    .where(conditions)
+    .limit(1);
+
+  if (!existingSKU) return;
+
+  throw new ActionError({
+    code: "CONFLICT",
+    message: collectionId
+      ? "Такой артикул уже существует в выбранной коллекции"
+      : "Такой артикул уже существует среди всех товаров. Если выбрать определённого производителя, то артикул должен будет быть уникальным лишь в контексте выбранного бренда",
+  });
+}
+
+function validateVariationAttributesAllowedForCategory(
+  hiddenAttributeIds: Set<number>,
+  variationAttributeIds: number[],
+): void {
+  if (
+    variationAttributeIds.some((attributeId) =>
+      hiddenAttributeIds.has(attributeId),
+    )
+  ) {
+    throw new ActionError({
+      code: "BAD_REQUEST",
+      message:
+        "У вариаций используется атрибут не разрешённый у данной категории",
+    });
+  }
+}
+
+async function validateVariationAttributeValues(variations: ParsedVariation[]) {
+  const selections = variations.flatMap((variation) => variation.attributes);
+
+  const valueIds = [
+    ...new Set(selections.map(({ attributeValueId }) => attributeValueId)),
+  ];
+
+  if (valueIds.length === 0) return;
+
+  const rows = await db
+    .select({
+      attributeId: attributeValues.attributeId,
+      attributeValueId: attributeValues.id,
+    })
+    .from(attributeValues)
+    .where(inArray(attributeValues.id, valueIds));
+
+  const actualAttributeByValueId = new Map(
+    rows.map(({ attributeId, attributeValueId }) => [
+      attributeValueId,
+      attributeId,
+    ]),
+  );
+
+  for (const selection of selections) {
+    if (
+      actualAttributeByValueId.get(selection.attributeValueId) !==
+      selection.attributeId
+    ) {
       throw new ActionError({
-        code: "CONFLICT",
-        message: "Такой артикул уже существует в выбранной коллекции",
-      });
-    }
-  } else if (!collectionId && sku) {
-    const [existingSKU] = await db
-      .select({ id: products.id })
-      .from(products)
-      .where(and(eq(products.sku, sku), ne(products.id, id)))
-      .limit(1);
-    if (existingSKU) {
-      throw new ActionError({
-        code: "CONFLICT",
-        message:
-          "Такой артикул уже существует среди всех товаров. Если выбрать определённого производителя, то артикул должен будет быть уникальным лишь в контексте выбранного бренда",
+        code: "BAD_REQUEST",
+        message: "Выбранное значение не принадлежит указанному атрибуту",
       });
     }
   }
 }
 
-type UnitOfMeasurement = (typeof UNITS_OF_MEASUREMENT)[number]["id"];
-const unitOfMeasurementIds = UNITS_OF_MEASUREMENT.map(({ id }) => id) as [
-  UnitOfMeasurement,
-  ...UnitOfMeasurement[],
-];
-const unitOfMeasurement = z.enum(
-  unitOfMeasurementIds,
-  "Единица измерения указана некорректно",
-);
+function mergeVariationValuesIntoProductAttributes(
+  generalAttributeSelections: AttributeSelection[],
+  variationAttributeIds: number[],
+  variations: ParsedVariation[],
+): AttributeSelection[] {
+  const variationAttributeIdSet = new Set(variationAttributeIds);
+  const mergedByPair = new Map<string, AttributeSelection>();
 
-const storeLocationId = z
-  .int("ID магазина должно быть целым числом")
-  .nonnegative("ID магазина не может быть отрицательным числом")
-  .refine(
-    (id) => STORE_LOCATIONS.some((location) => location.id === id),
-    "Выбран несуществующий магазин",
-  );
+  for (const selection of generalAttributeSelections) {
+    if (!variationAttributeIdSet.has(selection.attributeId)) {
+      mergedByPair.set(
+        `${selection.attributeId}:${selection.attributeValueId}`,
+        selection,
+      );
+    }
+  }
 
-//TODO: how exactly does the superRefine work?
-const storeLocationIds = z
-  .array(storeLocationId, "Список магазинов должен быть массивом")
-  .min(1, "Необходимо выбрать хотя бы один магазин")
-  .superRefine((ids, ctx) => {
-    if (new Set(ids).size !== ids.length) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Нельзя выбрать один и тот же магазин несколько раз",
+  for (const variation of variations) {
+    for (const selection of variation.attributes) {
+      mergedByPair.set(
+        `${selection.attributeId}:${selection.attributeValueId}`,
+        selection,
+      );
+    }
+  }
+
+  return [...mergedByPair.values()];
+}
+
+function validateVariations(
+  variationAttributeIds: number[],
+  variations: ParsedVariation[],
+) {
+  if (variations.length === 0) {
+    if (variationAttributeIds.length > 0) {
+      throw new ActionError({
+        code: "BAD_REQUEST",
+        message:
+          "Добавьте хотя бы одну вариацию или снимите отличительные атрибуты",
       });
     }
-  });
+    return;
+  }
 
-const sku = z
-  .string()
-  .trim()
-  .normalize()
-  .toUpperCase()
-  .transform((value) => (value === "" ? null : value))
-  .nullable();
+  if (variationAttributeIds.length === 0) {
+    throw new ActionError({
+      code: "BAD_REQUEST",
+      message: "Для вариаций выберите хотя бы один отличительный атрибут",
+    });
+  }
 
-const attributeValueIds = z
-  .array(
-    z
-      .int("ID значения атрибута должно быть целым числом")
-      .positive("ID значения атрибута должен быть больше нуля"),
-    "Список значений атрибутов должен быть массивом",
-  )
-  .refine((items) => new Set(items).size === items.length, {
-    message: "Нельзя выбрать одно и то же значение атрибута несколько раз",
-  });
+  const selectedIds = [...variationAttributeIds].sort((a, b) => a - b);
+  const seenCombinations = new Set<string>();
 
-const productFields = {
-  isActive: z.coerce.boolean(
-    "Статус активности товара должен иметь логическое значение",
-  ),
-  name,
-  slug,
-  sku,
-  categoryId: z
-    .int({
-      error: (iss) =>
-        iss.input === null
-          ? "Категория обязательна"
-          : "ID категории должно быть целым числом",
-    })
-    .positive("ID категории должен быть больше нуля"),
-  brandId: z
-    .int("ID производителя должно быть целым числом")
-    .positive("ID производителя должен быть больше нуля")
-    .nullable(),
-  collectionId: z
-    .int("ID коллекции должно быть целым числом")
-    .positive("ID коллекции должен быть больше нуля")
-    .nullable(),
-  price: nullableNumber("Цена"),
-  discountedPrice: nullableNumber("Скидка"),
-  description,
-  importantNote: description,
-  dimensions: description,
-  storeLocationIds,
-  unitOfMeasurement,
-  squareMetersPerPack: nullableNumber("Площадь упаковки"),
-  attributeValueIds,
-  // images: z.array(z.string()).default([]),
-};
+  for (const [index, variation] of variations.entries()) {
+    const submittedIds = variation.attributes.map((item) => item.attributeId);
+    const submittedSet = new Set(submittedIds);
 
-const bulkUpdateInput = z
-  .object({
-    mode: z.enum(
-      ["preview", "apply"],
-      "Ошибка типа запроса для группового изменения товара",
-    ),
-    ids: z.array(id("товара")).min(1, "Выберите хотя бы один товар"),
+    const hasExactlySelectedAttributes =
+      submittedIds.length === selectedIds.length &&
+      submittedSet.size === submittedIds.length &&
+      selectedIds.every((id) => submittedSet.has(id));
 
-    price: z.preprocess(
-      (value) => (value === null || value === "" ? undefined : value),
-      z.coerce
-        .number(`Цена должна быть числом`)
-        .positive(
-          `Благотворительностью не занимаемся, нулевую цену не указываем!`,
-        )
-        .optional(),
-    ),
-    discountedPrice: z.preprocess(
-      (value) => (value === null || value === "" ? undefined : value),
-      z.coerce
-        .number(`Скидочная цена должна быть числом`)
-        .nonnegative(`Скидочная цена не может быть отрицательной`)
-        .optional(),
-    ),
-
-    storeLocationIds: z.array(storeLocationId).optional(),
-  })
-  .superRefine((input, ctx) => {
-    if (
-      input.price === undefined &&
-      input.discountedPrice === undefined &&
-      !input.storeLocationIds?.length
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["price"],
-        message: "Укажите хотя бы одно значение для изменения",
+    if (!hasExactlySelectedAttributes) {
+      throw new ActionError({
+        code: "BAD_REQUEST",
+        message: `Вариация №${index + 1}: заполните все атрибуты`,
       });
     }
-  });
 
-export const product = {
-  bulkUpdateProducts: defineAction({
-    accept: "form",
-    input: bulkUpdateInput,
+    const signature = variation.attributes
+      .map(
+        ({ attributeId, attributeValueId }) =>
+          [attributeId, attributeValueId] as const,
+      )
+      .sort(([a], [b]) => a - b)
+      .map(
+        ([attributeId, attributeValueId]) =>
+          `${attributeId}:${attributeValueId}`,
+      )
+      .join("|");
 
-    handler: async (input, { locals }) => {
-      requireAdmin(locals);
-      const ids = [...new Set(input.ids)];
-      const changes: {
-        price?: number | null;
-        discountedPrice?: number | null;
-        storeLocationIds?: number[];
-      } = {
-        ...(input.price !== undefined ? { price: input.price } : {}),
-        ...(input.discountedPrice !== undefined
-          ? { discountedPrice: input.discountedPrice }
-          : {}),
-        ...(input.storeLocationIds?.length
-          ? { storeLocationIds: input.storeLocationIds }
-          : {}),
-      };
-
-      // if (input.price === 0) {
-      //   throw new ActionError({
-      //     code: "BAD_REQUEST",
-      //     message:
-      //       "Благотворительностью не занимаемся, нулевую цену не указываем!",
-      //   });
-      // }
-
-      if (input.discountedPrice !== undefined) {
-        validateDiscount(changes.price ?? null, input.discountedPrice);
-      }
-
-      if (input.mode === "preview") {
-        return {
-          mode: "preview" as const,
-          ids,
-          count: ids.length,
-          changes,
-        };
-      }
-
-      // this is here to allow resetting the discount to 0
-      if (changes.discountedPrice === 0) {
-        changes.discountedPrice = null;
-      }
-
-      await bulkUpdateProducts({ ids, changes });
-
-      return {
-        mode: "applied" as const,
-        updatedCount: ids.length,
-      };
-    },
-  }),
-  createProduct: defineAction({
-    accept: "form",
-    input: z.object(productFields),
-    handler: async (input, { locals }) => {
-      requireAdmin(locals);
-      const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
-      const uniqueSlug = generateUniqueSlug(input.slug, input.collectionId);
-
-      await validateProductUniqueness(
-        cleanName,
-        uniqueSlug,
-        input.collectionId,
-      );
-
-      // TODO: integrate validation of price and discounted price relative to variations —
-      // 1. price and discount are to be permitted only if there are no variations
-      // 2. price is to be required if there are no variations
-      // 2. if there are variations, price and discount are to be disabled and reset (notify)
-
-      await validateDiscount(input.price, input.discountedPrice);
-
-      await validateSKU(input.sku, input.collectionId);
-
-      // const media = await prepareMedia({
-      //   slug: input.slug,
-      //   submittedImages: input.images,
-      //   currentImages: [],
-      // });
-
-      await validateBrandAndCollection(input.brandId, input.collectionId);
-
-      // TODO: it should be validated that for each attribute that variations have, the general product does not have them selected
-      const productAttributeValues =
-        await resolveCategoryAndAllowedAttributeValues(
-          input.categoryId,
-          input.attributeValueIds,
-        );
-      // TODO:verify that every submitted variation value belongs to the selected attribute
-
-      try {
-        const created = await createProduct({
-          isActive: input.isActive,
-          name: cleanName,
-          slug: uniqueSlug,
-          sku: input.sku,
-          categoryId: input.categoryId,
-          brandId: input.brandId,
-          collectionId: input.collectionId,
-          price: input.price,
-          discountedPrice: input.discountedPrice,
-          description: input.description,
-          importantNote: input.importantNote,
-          dimensions: input.dimensions,
-          // images: media.finalImages,
-          storeLocationIds: input.storeLocationIds,
-          unitOfMeasurement: input.unitOfMeasurement,
-          squareMetersPerPack: input.squareMetersPerPack,
-
-          productAttributeValues: productAttributeValues,
-        });
-        // await finalizeMedia(media).catch((error) => {
-        //   console.error("Unable to finalize product media", error);
-        // });
-        return created;
-      } catch (error) {
-        // await rollbackPreparedMedia(media).catch((cleanupError) => {
-        //   console.error("Unable to roll back product media", cleanupError);
-        // });
-        throw error;
-      }
-    },
-  }),
-  deleteProduct: defineAction({
-    accept: "form",
-    input: z.object({
-      id: id("товара"),
-      // image: z.string(),
-    }),
-    handler: async (input, { locals }) => {
-      requireAdmin(locals);
-
-      const deletionResult = await deleteProduct({
-        id: input.id,
+    if (seenCombinations.has(signature)) {
+      throw new ActionError({
+        code: "BAD_REQUEST",
+        message:
+          "Комбинации отличительных атрибутов у вариаций должны быть уникальны",
       });
-      if (deletionResult === null) {
-        throw new ActionError({
-          code: "NOT_FOUND",
-          message: "Товар не найден",
-        });
-      } else {
-        //   await deleteObjects(deleted.images).catch((error) => {
-        //     console.error("Unable to delete product media", error);
-        //   });
-        return deletionResult;
-      }
-    },
-  }),
-  updateProduct: defineAction({
-    accept: "form",
-    input: z.object({
-      ...productFields,
-      id: id("товара"),
-    }),
-    handler: async (input, { locals }) => {
-      requireAdmin(locals);
+    }
 
-      const [thisProductExists] = await db
-        .select({ id: products.id })
-        .from(products)
-        .where(eq(products.id, input.id))
-        .limit(1);
+    seenCombinations.add(signature);
+  }
+}
 
-      if (!thisProductExists) {
-        throw new ActionError({
-          code: "NOT_FOUND",
-          message: "Товар не найден",
-        });
-      }
+async function validateVariationAttributeIds(
+  attributeIds: number[],
+): Promise<void> {
+  if (attributeIds.length === 0) return;
 
-      // TODO: slug CAN be different than the name, since the slug is
-      // globally unique while the name is unique within a collection.
-      // Though it should still be 1:1 in the context of all entities other than products
-      const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
-      const uniqueSlug = generateUniqueSlug(input.slug, input.collectionId);
+  const rows = await db
+    .select({ id: attributes.id })
+    .from(attributes)
+    .where(inArray(attributes.id, attributeIds));
 
-      await validateProductUniqueness(
-        cleanName,
-        uniqueSlug,
-        input.collectionId,
-        input.id,
-      );
-
-      await validateDiscount(input.price, input.discountedPrice);
-
-      await validateSKU(input.sku, input.collectionId, input.id);
-
-      // const media = await prepareMedia({
-      //   slug: input.slug,
-      //   submittedImages: input.images,
-      //   currentImages: existingProduct.images,
-      // });
-
-      await validateBrandAndCollection(input.brandId, input.collectionId);
-
-      const productAttributeValues =
-        await resolveCategoryAndAllowedAttributeValues(
-          input.categoryId,
-          input.attributeValueIds,
-        );
-      // TODO:verify that every submitted variation value belongs to the selected attribute
-
-      const updateResult = await updateProduct({
-        id: input.id,
-        isActive: input.isActive,
-        name: cleanName,
-        slug: uniqueSlug,
-        sku: input.sku,
-        importantNote: input.importantNote,
-        price: input.price,
-        discountedPrice: input.discountedPrice,
-        categoryId: input.categoryId,
-        brandId: input.brandId,
-        collectionId: input.collectionId,
-        description: input.description,
-        storeLocationIds: input.storeLocationIds,
-        // images: media.finalImages,
-        unitOfMeasurement: input.unitOfMeasurement,
-        squareMetersPerPack: input.squareMetersPerPack,
-        dimensions: input.dimensions,
-        productAttributeValues: productAttributeValues,
-      });
-      if (updateResult === null) {
-        throw new ActionError({
-          code: "NOT_FOUND",
-          message: "Товар не найден",
-        });
-      } else {
-        return updateResult;
-      }
-    },
-  }),
-};
+  if (rows.length !== attributeIds.length) {
+    throw new ActionError({
+      code: "BAD_REQUEST",
+      message: "Выбран несуществующий атрибут вариации",
+    });
+  }
+}
