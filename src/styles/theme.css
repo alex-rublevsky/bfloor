@@ -238,9 +238,9 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
-    &:user-valid {
+    /*&:user-valid {
       border-color: var(--success);
-    }
+    }*/
     &:user-invalid {
       border-color: var(--destructive);
     }
