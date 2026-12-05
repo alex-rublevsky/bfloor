@@ -137,6 +137,7 @@ const { content = "", name, label, lessButtons = false } = Astro.props;
       const sync = () => {
         if (hiddenInput?.tagName === "INPUT")
           hiddenInput.value = stripEmptyParagraphs(editor.getHTML());
+        hiddenInput?.dispatchEvent(new Event("input", { bubbles: true }));
       };
       sync();
       editor.on("update", sync);
