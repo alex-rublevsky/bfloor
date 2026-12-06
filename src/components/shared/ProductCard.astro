@@ -37,48 +37,50 @@ const discountedPrice = product.discountedPrice
   : undefined;
 ---
 
-<a href={`/product/${product.slug}`}>
-  <div class="entityImageWrapper">
-    <div class:list={["entityImage", cardImage && "skeleton"]}>
+<article class="entity">
+  <a href={`/product/${product.slug}`}>
+    <div class="entityImageWrapper">
+      <div class:list={["entityImage", cardImage && "skeleton"]}>
+        {
+          cardImage ? (
+            <img
+              src={cardImage.src}
+              width={500}
+              height={500}
+              alt={product.name}
+              loading="lazy"
+              decoding="async"
+              onload="this.closest('.entityImage')?.classList.remove('skeleton')"
+              onerror="this.closest('.entityImage')?.classList.remove('skeleton')"
+            />
+          ) : (
+            <ImagePlaceholder />
+          )
+        }
+      </div>
+    </div>
+    <div class="productPrices">
+      {product.hasVariations ? <span class="fromLabel">от</span> : undefined}
       {
-        cardImage ? (
-          <img
-            src={cardImage.src}
-            width={500}
-            height={500}
-            alt={product.name}
-            loading="lazy"
-            decoding="async"
-            onload="this.closest('.entityImage')?.classList.remove('skeleton')"
-            onerror="this.closest('.entityImage')?.classList.remove('skeleton')"
-          />
-        ) : (
-          <ImagePlaceholder />
-        )
+        discountedPrice ? (
+          <>
+            <span class="price">{discountedPrice}</span>
+            {unitOfMeasurement ? (
+              <span class="currencyAndUnit">р/{unitOfMeasurement}</span>
+            ) : undefined}
+          </>
+        ) : null
+      }
+      <span class={`${discountedPrice ? "discountedPrice" : "price"}`}>
+        {price}
+      </span>
+
+      {
+        !discountedPrice && unitOfMeasurement ? (
+          <span class="currencyAndUnit">р/{unitOfMeasurement}</span>
+        ) : null
       }
     </div>
-  </div>
-  <div class="productPrices">
-    {product.hasVariations ? <span class="fromLabel">от</span> : undefined}
-    {
-      discountedPrice ? (
-        <>
-          <span class="price">{discountedPrice}</span>
-          {unitOfMeasurement ? (
-            <span class="currencyAndUnit">р/{unitOfMeasurement}</span>
-          ) : undefined}
-        </>
-      ) : null
-    }
-    <span class={`${discountedPrice ? "discountedPrice" : "price"}`}>
-      {price}
-    </span>
-
-    {
-      !discountedPrice && unitOfMeasurement ? (
-        <span class="currencyAndUnit">р/{unitOfMeasurement}</span>
-      ) : null
-    }
-  </div>
-  <p class="productName text-sm">{product.name}</p>
-</a>
+    <p class="productName text-sm">{product.name}</p>
+  </a>
+</article>

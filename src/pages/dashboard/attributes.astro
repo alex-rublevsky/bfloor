@@ -17,7 +17,7 @@ const attributesWithValues = await getAllAttributesWithValues();
         <section class="pt-xl bg-muted/30 autoGrid">
           <h1 class="sr-only">Атрибуты</h1>
           {attributesWithValues.map((att) => (
-            <div class="bg-background rounded-md p-2xs">
+            <article class="bg-background rounded-md p-2xs">
               <button
                 command="show-modal"
                 commandfor="attribute-dialog"
@@ -68,7 +68,7 @@ const attributesWithValues = await getAllAttributesWithValues();
                   Значение
                 </Button>
               </div>
-            </div>
+            </article>
           ))}
         </section>
       ) : (

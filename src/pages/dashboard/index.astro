@@ -230,7 +230,7 @@ TODO: add readonly input state styling — gray out
     }
 
     const link = event.target.closest<HTMLAnchorElement>(
-      ".autoGrid .product-card > a",
+      ".autoGrid .entity > a",
     );
     if (!link) return;
 
@@ -240,7 +240,7 @@ TODO: add readonly input state styling — gray out
     event.preventDefault();
 
     const checkbox = link
-      .closest(".product-card")
+      .closest(".entity")
       ?.querySelector<HTMLInputElement>(productCheckbox);
 
     if (!checkbox || checkbox.disabled) return;
@@ -297,7 +297,7 @@ TODO: add readonly input state styling — gray out
 
   function updateCardLabels(isSelecting: boolean) {
     document
-      .querySelectorAll<HTMLElement>(".autoGrid .product-card")
+      .querySelectorAll<HTMLElement>(".autoGrid .entity")
       .forEach((card) => {
         card.classList.toggle("showSelectLabelOnHover", isSelecting);
 
@@ -399,7 +399,6 @@ TODO: add readonly input state styling — gray out
       }
 
       if (mode === "preview") {
-
         showConfirmation(result.data.changes!, result.data.count!);
         return;
       }

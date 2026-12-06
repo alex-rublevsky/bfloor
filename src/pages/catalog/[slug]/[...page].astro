@@ -175,28 +175,29 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
           />
         </template>
         <template id="product-card-template">
-          <a>
-            <div class="entityImageWrapper">
-              <div class="entityImage"></div>
-            </div>
+          <article class="entity">
+            <a>
+              <div class="entityImageWrapper">
+                <div class="entityImage"></div>
+              </div>
 
-            <div class="productPrices">
-              <span data-card-from class="fromLabel" hidden>от</span>
-              <span data-card-sale-price class="price"></span>
-              <span data-card-sale-unit class="currencyAndUnit"></span>
-              <span data-card-price></span>
-              <span data-card-unit class="currencyAndUnit"></span>
-            </div>
+              <div class="productPrices">
+                <span data-card-from class="fromLabel" hidden>от</span>
+                <span data-card-sale-price class="price"></span>
+                <span data-card-sale-unit class="currencyAndUnit"></span>
+                <span data-card-price></span>
+                <span data-card-unit class="currencyAndUnit"></span>
+              </div>
 
-            <p class="productName text-sm" data-card-name></p>
-          </a>
+              <p class="productName text-sm" data-card-name></p>
+            </a>
+          </article>
         </template>
         <template id="image-placeholder">
-          <div class="w-full aspect-square grid place-items-center skeleton">
+          <div class="imagePlaceholder">
             <Icon
               name="image"
               title="Сломанная картинка"
-              class="size-14 text-muted-foreground"
             />
           </div>
         </template>

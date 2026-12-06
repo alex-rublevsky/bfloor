@@ -30,26 +30,54 @@
     minmax(min(var(--min-col-size), 100%), 1fr)
   );
 }
-a:has(.entityImageWrapper) {
-  color: var(--foreground);
-}
-.entityImageWrapper {
-  overflow: clip;
-  aspect-ratio: 1/1;
-  user-select: none;
-}
 
-.entityImage {
-  transition-duration: 300ms;
-  background-color: var(--background);
-  height: 100%;
+article.entity {
+  & a,
+  button {
+    display: grid;
+    grid-row: span 3;
+    gap: 0;
+    grid-template-rows: subgrid;
+  }
+  & .entityImageWrapper {
+    overflow: clip;
+    aspect-ratio: 1/1;
+    user-select: none;
+  }
 
-  &:hover {
+  & .entityImage {
+    transition-duration: 300ms;
+    transition-property: transform;
+    background-color: var(--background);
+    height: 100%;
+    min-width: 100%;
+
+    & img {
+      height: 100%;
+      mix-blend-mode: darken;
+      object-fit: cover;
+    }
+  }
+
+  & :has(.entityImageWrapper) {
+    color: var(--foreground);
+  }
+
+  &:hover .entityImage {
     transform: scale(1.06);
   }
-  & img {
-    height: 100%;
-    mix-blend-mode: darken;
-    object-fit: cover;
+}
+
+.imagePlaceholder {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  height: 100%;
+  width: 100%;
+  background-color: color-mix(in oklch, var(--muted) 20%, transparent);
+
+  & svg {
+    width: 40%;
+    height: 40%;
   }
 }

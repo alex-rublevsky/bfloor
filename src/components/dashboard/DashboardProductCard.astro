@@ -32,7 +32,7 @@ const discountedPrice = product.discountedPrice
   : undefined;
 ---
 
-<article class="product-card">
+<article class="entity">
   <Checkbox name="products" value={String(product.id)} />
   <a
     href={`/dashboard/product/${product.slug}?${new URLSearchParams({ returnTo }).toString()}`}>
@@ -76,26 +76,25 @@ const discountedPrice = product.discountedPrice
         ) : null
       }
     </div>
-    <p class="text-sm">{product.name}</p>
+    <p class="productName text-sm">{product.name}</p>
   </a>
 </article>
 <style>
-  .product-card {
+  .entity {
     position: relative;
     transition: transform 70ms ease-out;
   }
 
   /*without this the checkbox would be left out*/
-  .product-card:has(> a:active) {
+  .entity:has(> a:active) {
     transform: scale(0.97);
   }
 
-  .product-card > a:active {
+  .entity > a:active {
     transform: none;
   }
 
   a {
-    height: 100%;
     &::after {
       content: "";
       position: absolute;
@@ -108,7 +107,7 @@ const discountedPrice = product.discountedPrice
     }
   }
 
-  .product-card > :global(.checkbox-wrapper) {
+  .entity > :global(.checkbox-wrapper) {
     position: absolute;
     inset: var(--spacing-2xs) auto auto var(--spacing-2xs);
     z-index: 10;
@@ -119,8 +118,8 @@ const discountedPrice = product.discountedPrice
     }
   }
 
-  .product-card:hover > :global(.checkbox-wrapper),
-  .product-card:focus-within > :global(.checkbox-wrapper) {
+  .entity:hover > :global(.checkbox-wrapper),
+  .entity:focus-within > :global(.checkbox-wrapper) {
     visibility: visible;
   }
 

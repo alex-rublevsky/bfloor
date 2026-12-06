@@ -22,34 +22,38 @@ const brandsWithCollections = await getBrandsWithCollections();
           {brandsWithCollections.map((brand) => (
             // TODO: somehow implement the name to be there for search, but not be visible for brand entries
             <div class="bg-background rounded-md p-2xs">
-              <Button
-                command="show-modal"
-                commandfor="brand-dialog"
-                data-entity="brand"
-                data-mode="edit"
-                data-id={brand.id}
-                data-name={brand.name}
-                data-slug={brand.slug}
-                data-country-id={brand.countryId ?? ""}
-                variant="ghost"
-                class="p-3xs rounded-sm hover:bg-muted aspect-square relative">
-                {brand.image ? (
-                  <Image
-                    src={BASE_IMAGE_URL + brand.image}
-                    width={300}
-                    height={300}
-                    fit="contain"
-                    class="skeleton size-full object-contain mix-blend-darken"
-                    onload="this.closest('.skeleton')?.classList.remove('skeleton')"
-                    alt={"Логотип производителя " + brand.name}
-                  />
-                ) : (
-                  <h3 class="size-full text-center place-content-center">
-                    {brand.name}
-                  </h3>
-                )}
-                <span>Изменить</span>
-              </Button>
+              <article class="entity">
+                <Button
+                  command="show-modal"
+                  commandfor="brand-dialog"
+                  data-entity="brand"
+                  data-mode="edit"
+                  data-id={brand.id}
+                  data-name={brand.name}
+                  data-slug={brand.slug}
+                  data-country-id={brand.countryId ?? ""}
+                  variant="ghost"
+                  class="p-3xs rounded-sm hover:bg-muted aspect-square relative">
+                  <div class="entityImage">
+                    {brand.image ? (
+                      <Image
+                        src={BASE_IMAGE_URL + brand.image}
+                        width={300}
+                        height={300}
+                        fit="contain"
+                        class="skeleton size-full object-contain mix-blend-darken"
+                        onload="this.closest('.skeleton')?.classList.remove('skeleton')"
+                        alt={"Логотип производителя " + brand.name}
+                      />
+                    ) : (
+                      <h3 class="size-full text-center place-content-center">
+                        {brand.name}
+                      </h3>
+                    )}
+                  </div>
+                  <span>Изменить</span>
+                </Button>
+              </article>
 
               <div class="grid">
                 <div
@@ -181,7 +185,10 @@ const brandsWithCollections = await getBrandsWithCollections();
 <style>
   /*TODO: simplify the span positioning to be like in categories page*/
   button[data-entity="brand"][data-mode="edit"] {
-    overflow: hidden;
+    overflow: clip;
+    &:hover img {
+      background-color: var(--muted);
+    }
     &:hover span {
       display: flex;
       align-items: end;

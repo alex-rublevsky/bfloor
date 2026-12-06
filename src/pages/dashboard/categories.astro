@@ -24,31 +24,37 @@ const attributes = await getAllAttributes();
           <h1 class="sr-only">Категории</h1>
 
           {categories.map((cat) => (
-            <button
-              command="show-modal"
-              commandfor="category-dialog"
-              class="categoryButton"
-              data-mode="edit"
-              data-id={cat.id}
-              data-name={cat.name}
-              data-slug={cat.slug}
-              data-description={cat.description}
-              data-hidden-attributes={JSON.stringify(cat.hiddenAttributes)}>
-              {cat.image ? (
-                <Image
-                  src={BASE_IMAGE_URL + cat.image}
-                  width={300}
-                  height={300}
-                  class="skeleton size-full object-contain"
-                  onload="this.closest('.skeleton')?.classList.remove('skeleton')"
-                  alt={"Фото категории " + cat.name}
-                />
-              ) : (
-                <ImagePlaceholder />
-              )}
-              <span>Изменить</span>
-              <p>{cat.name}</p>
-            </button>
+            <article class="entity">
+              <button
+                command="show-modal"
+                commandfor="category-dialog"
+                class="categoryButton"
+                data-mode="edit"
+                data-id={cat.id}
+                data-name={cat.name}
+                data-slug={cat.slug}
+                data-description={cat.description}
+                data-hidden-attributes={JSON.stringify(cat.hiddenAttributes)}>
+                <div class="entityImageWrapper">
+                  <div class="entityImage">
+                    {cat.image ? (
+                      <Image
+                        src={BASE_IMAGE_URL + cat.image}
+                        width={300}
+                        height={300}
+                        class="skeleton size-full object-contain"
+                        onload="this.closest('.skeleton')?.classList.remove('skeleton')"
+                        alt={"Фото категории " + cat.name}
+                      />
+                    ) : (
+                      <ImagePlaceholder />
+                    )}
+                  </div>
+                </div>
+                <span>Изменить</span>
+                <p>{cat.name}</p>
+              </button>
+            </article>
           ))}
         </section>
       ) : (
@@ -132,9 +138,6 @@ const attributes = await getAllAttributes();
     border-radius: var(--radius-md);
     overflow: clip;
     background-color: var(--background);
-    position: relative;
-    cursor: pointer;
-    display: grid;
     place-items: end center;
     &:hover {
       background-color: var(--muted);
@@ -143,6 +146,7 @@ const attributes = await getAllAttributes();
       grid-area: 1/1;
     }
     & span {
+      z-index: 9;
       display: none;
       height: 50%;
       width: 100%;

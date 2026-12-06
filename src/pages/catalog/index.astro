@@ -16,25 +16,27 @@ export const prerender = true;
       <div class="autoGrid pt-sm">
         {
           categories.map((category) => (
-            <a href={`/catalog/${category.slug}`}>
-              <div class="entityImageWrapper">
-                <div class="entityImage">
-                  {category.image ? (
-                    <Image
-                      width={500}
-                      height={500}
-                      src={BASE_IMAGE_URL + category.image}
-                      alt={category.name}
-                      class="skeleton"
-                      onload="this.closest('.skeleton')?.classList.remove('skeleton')"
-                    />
-                  ) : (
-                    <ImagePlaceholder />
-                  )}
+            <article class="entity">
+              <a href={`/catalog/${category.slug}`}>
+                <div class="entityImageWrapper">
+                  <div class="entityImage">
+                    {category.image ? (
+                      <Image
+                        width={500}
+                        height={500}
+                        src={BASE_IMAGE_URL + category.image}
+                        alt={category.name}
+                        class="skeleton"
+                        onload="this.closest('.skeleton')?.classList.remove('skeleton')"
+                      />
+                    ) : (
+                      <ImagePlaceholder />
+                    )}
+                  </div>
                 </div>
-              </div>
-              <h4>{category.name}</h4>
-            </a>
+                <h4>{category.name}</h4>
+              </a>
+            </article>
           ))
         }
       </div>
