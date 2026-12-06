@@ -161,51 +161,49 @@
   /*TODO: standardize border widths in calculations.*/
   --border-width-thick: clamp(0.15rem, 0.2vw, 0.2rem);
 
-  select option {
-    white-space: wrap;
-    line-height: 111%;
-  }
-
-  select:not(:disabled) option {
-    cursor: pointer;
-  }
-
-  option {
-    width: 100%;
-    padding: var(--spacing-3xs) var(--spacing-xs);
-    border-bottom: var(--border-width) solid var(--border);
-    &:last-of-type {
-      border-bottom: none;
-    }
-    &:hover,
-    :focus {
-      background: var(--border);
-      &:active {
-        background: var(--muted);
-      }
-    }
-    &::checkmark {
-      /*TODO: update checkmark*/
-      color: var(--color-primary);
-      /*content: "☑️";*/
-      order: 1;
-      margin-left: auto;
-    }
-    &:checked {
-      font-weight: bold;
-    }
-  }
-
   select,
   ::picker(select) {
     appearance: base-select;
   }
 
-  textarea {
-    field-sizing: content;
-    min-height: 3lh;
-    max-height: 50dvh;
-    resize: vertical;
+  select {
+    & option {
+      white-space: wrap;
+      line-height: 111%;
+      width: 100%;
+      padding: var(--spacing-3xs) var(--spacing-xs);
+      border-bottom: var(--border-width) solid var(--border);
+      &:last-of-type {
+        border-bottom: none;
+      }
+      &:hover,
+      :focus {
+        background: var(--border);
+        &:active {
+          background: var(--muted);
+        }
+      }
+      &::checkmark {
+        /*TODO: update checkmark*/
+        color: var(--color-primary);
+        /*content: "☑️";*/
+        order: 1;
+        margin-left: auto;
+      }
+      &:checked {
+        font-weight: bold;
+      }
+    }
+    &:not(:disabled) option {
+      cursor: pointer;
+    }
+    &:has(option:checked) {
+      border: var(--border-width) solid var(--primary);
+    }
+    &:has(option:checked[value=""]) {
+      border: var(--border-width) solid var(--border);
+      color: var(--foreground-muted);
+    }
   }
 
   input,
@@ -254,6 +252,13 @@
   .has-error .input-field:not(:placeholder-shown) + .input-label {
     color: var(--destructive);
   }
+}
+
+textarea {
+  field-sizing: content;
+  min-height: 3lh;
+  max-height: 50dvh;
+  resize: vertical;
 }
 
 @media (width >= 768px) {

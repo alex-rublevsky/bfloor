@@ -73,6 +73,8 @@ const hasError = !!error;
     border: var(--border-width) solid var(--border);
     border-radius: var(--radius-sm);
     cursor: pointer;
+    anchor-name: --select-anchor;
+    anchor-scope: --select-anchor;
     &::picker-icon {
       color: var(--color-primary);
       /*TODO: why can't this transition be inherited fom select?*/
@@ -84,6 +86,7 @@ const hasError = !!error;
     & button {
       line-height: 1.07;
     }
+
     @media (width < 768px) {
       & button {
         font-size: var(--text-sm);
@@ -92,16 +95,17 @@ const hasError = !!error;
   }
 
   ::picker(select) {
-    top: calc(anchor(bottom) + var(--spacing-3xs));
+    min-block-size: calc-size(fit-content, min(size, 12em));
+    position-anchor: --select-anchor;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline;
+    position-visibility: anchors-visible;
+    margin: var(--spacing-3xs);
     border: var(--border-width) solid var(--border);
     /*TODO: why does the supposed var(--radius-sm) appear larger here? fix the 0.5rem*/
     border-radius: 0.5rem;
     background: var(--background);
     box-shadow: 0 1px 15px 0 rgba(0, 0, 0, 0.15);
-  }
-
-  select:has(option:checked[value=""]) {
-    color: var(--foreground-muted);
   }
 
   .select-wrapper {
