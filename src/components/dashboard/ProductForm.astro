@@ -329,8 +329,6 @@ considering that this is a native form? -->
           name="description"
           content={product.description ?? ""}
         />
-      </div>
-      <div>
         <Input
           as="textarea"
           name="dimensions"
@@ -338,6 +336,7 @@ considering that this is a native form? -->
           value={product.dimensions ?? ""}
         />
       </div>
+
       <fieldset>
         <legend>Атрибуты</legend>
         <div class="flex flex-wrap gap-md">
