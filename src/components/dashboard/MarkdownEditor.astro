@@ -135,6 +135,8 @@ const { content = "", name, label, lessButtons = false } = Astro.props;
       const hiddenInput = wrapper.closest<HTMLElement>(".editor-field")
         ?.nextElementSibling as HTMLInputElement | null;
       const sync = () => {
+        wrapper.classList.toggle("has-content", !editor.isEmpty);
+
         if (hiddenInput?.tagName === "INPUT")
           hiddenInput.value = stripEmptyParagraphs(editor.getHTML());
         hiddenInput?.dispatchEvent(new Event("input", { bubbles: true }));
@@ -252,6 +254,9 @@ const { content = "", name, label, lessButtons = false } = Astro.props;
     padding: var(--spacing-xs);
   }
 
+  .tiptap-wrapper.has-content {
+    border-color: var(--primary);
+  }
   .tiptap-editor p {
     font-size: inherit;
   }
