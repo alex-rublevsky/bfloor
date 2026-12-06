@@ -254,6 +254,11 @@
   }
 }
 
+input:not(:placeholder-shown),
+textarea:not(:placeholder-shown) {
+  border: var(--border-width) solid var(--primary);
+}
+
 textarea {
   field-sizing: content;
   min-height: 3lh;
