@@ -19,11 +19,112 @@ const categorySelect = productForm.elements.namedItem(
 const categoryPolicies = JSON.parse(
   productForm.dataset.categoryPolicies ?? "{}",
 ) as Record<string, number[]>;
+const hideAttributeDialog = document.querySelector<HTMLDialogElement>(
+  "#hide-attribute-dialog",
+);
+const hideAttributeForm = document.querySelector<HTMLFormElement>(
+  "#hide-attribute-form",
+);
+const hideAttributeMessage = document.querySelector<HTMLElement>(
+  "#hide-attribute-message",
+);
+const confirmHideAttributeButton = document.querySelector<HTMLButtonElement>(
+  "#confirm-hide-attribute",
+);
+const hideAttributeErrorBlock =
+  hideAttributeDialog?.querySelector<HTMLElement>(".errorBlock");
+const hideAttributeErrorMessage =
+  hideAttributeErrorBlock?.querySelector<HTMLElement>("#error-message");
+
+function showHideAttributeError(message: string) {
+  if (!hideAttributeErrorBlock || !hideAttributeErrorMessage) return;
+  hideAttributeErrorMessage.textContent = message;
+  hideAttributeErrorBlock.hidden = false;
+}
+
+function clearHideAttributeError() {
+  if (!hideAttributeErrorBlock || !hideAttributeErrorMessage) return;
+  hideAttributeErrorMessage.textContent = "";
+  hideAttributeErrorBlock.hidden = true;
+}
+
+productForm.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+  const hideButton = event.target.closest<HTMLButtonElement>(
+    ".hide-attribute-button",
+  );
+  if (
+    !hideButton ||
+    !hideAttributeDialog ||
+    !hideAttributeForm ||
+    !hideAttributeMessage
+  ) {
+    return;
+  }
+
+  clearHideAttributeError();
+  const categoryId = categorySelect.value;
+  const categoryName = categorySelect.selectedOptions[0]?.textContent?.trim();
+  const idInput = hideAttributeForm.elements.namedItem(
+    "id",
+  ) as HTMLInputElement;
+  const attributeIdInput = hideAttributeForm.elements.namedItem(
+    "attributeId",
+  ) as HTMLInputElement;
+  idInput.value = categoryId;
+  attributeIdInput.value = hideButton.dataset.attributeId ?? "";
+
+  const attributeName = hideButton.dataset.attributeName ?? "";
+  hideAttributeMessage.textContent =
+    categoryId && categoryName
+      ? `Скрыть атрибут «${attributeName}» для категории «${categoryName}»?`
+      : "Сначала выберите категорию товара.";
+  if (confirmHideAttributeButton) {
+    confirmHideAttributeButton.disabled = !categoryId;
+  }
+  hideAttributeDialog.showModal();
+});
+
+hideAttributeForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (
+    hideAttributeForm.hasAttribute("data-busy") ||
+    !confirmHideAttributeButton
+  ) {
+    return;
+  }
+
+  clearHideAttributeError();
+  hideAttributeForm.setAttribute("data-busy", "");
+  confirmHideAttributeButton.disabled = true;
+  confirmHideAttributeButton.setAttribute("aria-busy", "true");
+
+  try {
+    const result = await actions.category.hideAttribute(
+      new FormData(hideAttributeForm),
+    );
+    if (result.error) {
+      showHideAttributeError(result.error.message);
+      return;
+    }
+
+    window.location.reload();
+  } catch (error) {
+    console.error(error);
+    showHideAttributeError("Произошла ошибка. Попробуйте ещё раз.");
+  } finally {
+    hideAttributeForm.removeAttribute("data-busy");
+    const categoryIdInput = hideAttributeForm.elements.namedItem(
+      "id",
+    ) as HTMLInputElement;
+    confirmHideAttributeButton.disabled = !categoryIdInput.value;
+    confirmHideAttributeButton.removeAttribute("aria-busy");
+  }
+});
 
 const attributeSelects = productForm.querySelectorAll<HTMLSelectElement>(
   "select[data-attribute-id]",
 );
-
 const variationAttributeList = productForm.querySelector<HTMLSelectElement>(
   "#variationAttributesListBox",
 );
@@ -83,9 +184,7 @@ function syncCollectionOptions() {
 
 function syncAttributeState() {
   const categoryId = categorySelect.value;
-  const hiddenIds = new Set(
-    categoryId ? (categoryPolicies[categoryId] ?? []) : [],
-  );
+  const hiddenIds = new Set(categoryPolicies[categoryId] ?? []);
 
   const selectedVariationAttributeIds = new Set(
     Array.from(variationAttributeList?.selectedOptions ?? [], (option) =>
@@ -107,7 +206,7 @@ function syncAttributeState() {
     const hiddenByCategory = hiddenIds.has(attributeId);
     const controlledByVariation =
       selectedVariationAttributeIds.has(attributeId);
-    const wrapper = select.closest<HTMLElement>(".select-wrapper");
+    const control = select.closest<HTMLElement>(".attribute-control");
 
     if (controlledByVariation) {
       for (const option of Array.from(select.options)) {
@@ -117,7 +216,7 @@ function syncAttributeState() {
 
     select.dataset.hiddenByCategory = String(hiddenByCategory);
     select.disabled = hiddenByCategory || controlledByVariation;
-    wrapper?.toggleAttribute("hidden", hiddenByCategory);
+    control?.toggleAttribute("hidden", hiddenByCategory);
   }
 }
 

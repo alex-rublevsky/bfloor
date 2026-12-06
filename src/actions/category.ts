@@ -4,10 +4,18 @@ import { requireAdmin } from "@/lib/api/requireAdmin";
 import {
   deleteCategory,
   updateCategory,
+  updateCategoryHiddenAttributes,
   createCategory,
 } from "@/db/dashboard/categories/index";
 import { db } from "@/db";
-import { attributes, categories, products } from "@/db/schema";
+import {
+  attributes,
+  categories,
+  products,
+  productAttributeValues,
+  variations,
+  variationAttributeValues,
+} from "@/db/schema";
 import { and, eq, inArray, ne, or } from "drizzle-orm";
 import { description, id, name, slug } from "./helpers";
 
@@ -47,6 +55,58 @@ async function validateHiddenAttributeIds(ids: number[]) {
       message: "Выбран несуществующий атрибут",
     });
   }
+}
+
+async function validateNewlyHiddenAttributesAreUnused(
+  categoryId: number,
+  attributeIds: number[],
+) {
+  if (attributeIds.length === 0) return;
+
+  const [productAttributeUsage, variationAttributeUsage] = await Promise.all([
+    db
+      .selectDistinct({ attributeId: productAttributeValues.attributeId })
+      .from(productAttributeValues)
+      .innerJoin(products, eq(products.id, productAttributeValues.productId))
+      .where(
+        and(
+          eq(products.categoryId, categoryId),
+          inArray(productAttributeValues.attributeId, attributeIds),
+        ),
+      ),
+    db
+      .selectDistinct({ attributeId: variationAttributeValues.attributeId })
+      .from(variationAttributeValues)
+      .innerJoin(
+        variations,
+        eq(variations.id, variationAttributeValues.variationId),
+      )
+      .innerJoin(products, eq(products.id, variations.productId))
+      .where(
+        and(
+          eq(products.categoryId, categoryId),
+          inArray(variationAttributeValues.attributeId, attributeIds),
+        ),
+      ),
+  ]);
+
+  const usedAttributeIds = new Set([
+    ...productAttributeUsage.map(({ attributeId }) => attributeId),
+    ...variationAttributeUsage.map(({ attributeId }) => attributeId),
+  ]);
+  if (usedAttributeIds.size === 0) return;
+
+  const usedAttributes = await db
+    .select({ name: attributes.name })
+    .from(attributes)
+    .where(inArray(attributes.id, [...usedAttributeIds]));
+
+  throw new ActionError({
+    code: "CONFLICT",
+    message: `Нельзя скрыть атрибуты «${usedAttributes
+      .map(({ name }) => name)
+      .join("», «")}»: в категории есть товары/вариации с этими атрибутами`,
+  });
 }
 
 const categoryFields = {
@@ -124,46 +184,42 @@ export const category = {
   }),
   updateCategory: defineAction({
     accept: "form",
-    input: z.object({
-      ...categoryFields,
-      id: id("категории"),
-    }),
+    input: z.object({ ...categoryFields, id: id("категории") }),
     handler: async (input, { locals }) => {
       requireAdmin(locals);
 
-      const [thisCategoryExists] = await db
-        .select({ id: categories.id })
+      const [currentCategory] = await db
+        .select({
+          id: categories.id,
+          hiddenAttributes: categories.hiddenAttributes,
+        })
         .from(categories)
         .where(eq(categories.id, input.id))
         .limit(1);
 
-      if (!thisCategoryExists) {
+      if (!currentCategory) {
         throw new ActionError({
           code: "NOT_FOUND",
           message: "Категория не найдена",
         });
       }
 
-      // const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
       const cleanName = input.name.replace(/\s+/g, " ");
-
       await validateCategoryUniqueness(cleanName, input.slug, input.id);
-
       await validateHiddenAttributeIds(input.hiddenAttributes);
 
-      // TODO:
-      // 1. find newly added hidden attributes
-      // 2. find products within this category that have those attributes applied to them
-      // 3. prompt the user to confirm that those (list them) products will have these (listed) attributes with thier selected values deleted from them
-
-      // TODO: add NOT FOUND via updateResult that can be null
+      const currentlyHidden = new Set(currentCategory.hiddenAttributes);
+      const newlyHidden = input.hiddenAttributes.filter(
+        (attributeId) => !currentlyHidden.has(attributeId),
+      );
+      await validateNewlyHiddenAttributesAreUnused(input.id, newlyHidden);
 
       const updateResult = await updateCategory({
+        id: input.id,
         name: cleanName,
         slug: input.slug,
         description: input.description,
         hiddenAttributes: input.hiddenAttributes,
-        id: input.id,
       });
       if (updateResult === null) {
         throw new ActionError({
@@ -173,6 +229,54 @@ export const category = {
       } else {
         return updateResult;
       }
+    },
+  }),
+  hideAttribute: defineAction({
+    accept: "form",
+    input: z.object({
+      id: id("категории"),
+      attributeId: id("атрибута"),
+    }),
+    handler: async (input, { locals }) => {
+      requireAdmin(locals);
+
+      const [currentCategory] = await db
+        .select()
+        .from(categories)
+        .where(eq(categories.id, input.id))
+        .limit(1);
+
+      if (!currentCategory) {
+        throw new ActionError({
+          code: "NOT_FOUND",
+          message: "Категория не найдена",
+        });
+      }
+
+      await validateHiddenAttributeIds([input.attributeId]);
+      if (currentCategory.hiddenAttributes.includes(input.attributeId)) {
+        return currentCategory;
+      }
+
+      await validateNewlyHiddenAttributesAreUnused(input.id, [
+        input.attributeId,
+      ]);
+
+      const updateResult = await updateCategoryHiddenAttributes({
+        id: input.id,
+        hiddenAttributes: [
+          ...currentCategory.hiddenAttributes,
+          input.attributeId,
+        ],
+      });
+      if (updateResult === null) {
+        throw new ActionError({
+          code: "NOT_FOUND",
+          message: "Категория не найдена",
+        });
+      }
+
+      return updateResult;
     },
   }),
 };

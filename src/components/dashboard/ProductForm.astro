@@ -40,14 +40,13 @@ function actionUrl(action: { toString(): string }) {
 
 const categories = await getAllCategories();
 const categoryPolicies = Object.fromEntries(
-  categories.map((category) => [
-    String(category.id),
-    category.hiddenAttributes ?? [],
+  categories.map(({ id, hiddenAttributes }) => [
+    String(id),
+    hiddenAttributes ?? [],
   ]),
 );
 const selectedCategoryHiddenAttributes = new Set(
-  categories.find((category) => category.id === product.categoryId)
-    ?.hiddenAttributes ?? [],
+  categoryPolicies[String(product.categoryId)] ?? [],
 );
 
 const brandsWithCollections = await getBrandsWithCollections();
@@ -348,21 +347,32 @@ considering that this is a native form? -->
                 attribute.id,
               );
               return (
-                <SelectListBox
-                  id={`attribute-${attribute.id}`}
-                  data-attribute-id={attribute.id}
-                  name="attributeValueIds"
-                  label={attribute.name}
-                  value={product.attributeValueIds?.map(String) ?? []}
-                  options={attribute.attributeValues.map((c) => ({
-                    value: String(c.id),
-                    label: c.name,
-                  }))}
-                  aria-describedby={"error-attribute-" + attribute.name}
-                  hidden={initiallyHidden}
-                  disabled={initiallyHidden}
-                  error={inputErrors.attributeValueIds}
-                />
+                <div class="attribute-control" hidden={initiallyHidden}>
+                  <SelectListBox
+                    id={`attribute-${attribute.id}`}
+                    data-attribute-id={attribute.id}
+                    name="attributeValueIds"
+                    label={attribute.name}
+                    value={product.attributeValueIds?.map(String) ?? []}
+                    options={attribute.attributeValues.map((c) => ({
+                      value: String(c.id),
+                      label: c.name,
+                    }))}
+                    aria-describedby={"error-attribute-" + attribute.name}
+                    disabled={initiallyHidden}
+                    error={inputErrors.attributeValueIds}
+                  />
+                  <Button
+                    type="button"
+                    variant="tertiary"
+                    size="sm"
+                    class="hide-attribute-button"
+                    aria-label={`Скрыть атрибут ${attribute.name} для категории`}
+                    data-attribute-id={attribute.id}
+                    data-attribute-name={attribute.name}>
+                    <Icon name="x" aria-hidden="true" />
+                  </Button>
+                </div>
               );
             })
           }
@@ -471,10 +481,41 @@ considering that this is a native form? -->
       </p>
     </div>
   </form>
+  <dialog id="hide-attribute-dialog" aria-labelledby="hide-attribute-title">
+    <form id="hide-attribute-form">
+      <input type="hidden" name="operation" value="hideAttribute" />
+      <input type="hidden" name="id" />
+      <input type="hidden" name="attributeId" />
+      <div class="dialogTitleCloseButtonRow">
+        <h2 class="text-md" id="hide-attribute-title">Скрыть атрибут?</h2>
+        <Button
+          type="button"
+          command="close"
+          commandfor="hide-attribute-dialog"
+          variant="tertiary"
+          aria-label="Закрыть"
+          size="sm"
+          class="aspect-square">
+          <Icon name="x" aria-hidden="true" />
+        </Button>
+      </div>
+      <p id="hide-attribute-message" class="py-sm"></p>
+      <ErrorBlock error={undefined} hidden />
+      <div class="flex gap-2xs justify-end">
+        <Button
+          type="button"
+          command="close"
+          commandfor="hide-attribute-dialog"
+          variant="tertiary">Отмена</Button
+        >
+        <Button id="confirm-hide-attribute" type="submit">Подтвердить</Button>
+      </div>
+    </form>
+  </dialog>
 </section>
 
 <style>
-  form {
+  #product-form {
     container-type: inline-size;
   }
 
@@ -508,6 +549,27 @@ considering that this is a native form? -->
 
   fieldset {
     margin-top: var(--spacing-md);
+  }
+
+  .attribute-control {
+    position: relative;
+    width: max-content;
+    &:is(:hover, :focus-within) .hide-attribute-button {
+      visibility: visible;
+    }
+  }
+
+  .hide-attribute-button {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto auto;
+    translate: 50% -50%;
+    padding: 0.1rem;
+    visibility: hidden;
+
+    @media (hover: none) {
+      visibility: visible;
+    }
   }
 
   #variationsBlock {
