@@ -12,8 +12,14 @@ interface Props {
   brandsWithCollections: BrandWithCollections[];
 }
 
-const { categoryId, brandId, collectionId, count, pageSize, brandsWithCollections } =
-  Astro.props;
+const {
+  categoryId,
+  brandId,
+  collectionId,
+  count,
+  pageSize,
+  brandsWithCollections,
+} = Astro.props;
 
 const categories = await getAllCategories();
 const selectedBrand = brandsWithCollections.find(
@@ -69,16 +75,6 @@ const selectedCollectionId = collectionBelongsToBrand ? collectionId : "";
       { value: "all", label: `Все (${count})` },
     ]}
   />
-  <p class="productCount" aria-live="polite">
-    {count}
-    {
-      new Intl.PluralRules("ru").select(count) === "one"
-        ? " товар"
-        : new Intl.PluralRules("ru").select(count) === "few"
-          ? " товара"
-          : " товаров"
-    }
-  </p>
 </div>
 
 <style>
@@ -101,12 +97,6 @@ const selectedCollectionId = collectionBelongsToBrand ? collectionId : "";
     @media (width < 768px) {
       padding-top: var(--spacing-md);
     }
-  }
-
-  .productCount {
-    padding-inline: var(--spacing-2xs);
-    color: var(--foreground-muted);
-    white-space: nowrap;
   }
 
   .filtersBlock[data-hidden="true"] {
