@@ -867,8 +867,7 @@ function validateVariations(variations: ParsedVariation[]) {
     if (seenCombinations.has(signature)) {
       throw new ActionError({
         code: "BAD_REQUEST",
-        message:
-          "Комбинации отличительных атрибутов у вариаций должны быть уникальны",
+        message: "Комбинации атрибутов у вариаций должны быть уникальны",
       });
     }
 
