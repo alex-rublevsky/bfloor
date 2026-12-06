@@ -26,9 +26,6 @@ const attributeList = productForm.querySelector<HTMLSelectElement>(
 const variationsField = productForm.querySelector<HTMLInputElement>(
   'input[name="variations"]',
 );
-const variationAttributeIdsField = productForm.querySelector<HTMLInputElement>(
-  'input[name="variationAttributeIds"]',
-);
 const attributeDefinitions = JSON.parse(
   productForm.dataset.variationAttributes ?? "[]",
 ) as AttributeDefinition[];
@@ -109,23 +106,42 @@ function addVariation(variation?: any, index?: number) {
 }
 
 function restoreVariationsFromPayload() {
-  if (!variationsField || !variationAttributeIdsField) return;
+  if (!variationsField) return;
 
   let parsedVariations: unknown;
-  let parsedAttributeIds: unknown;
 
   try {
     parsedVariations = JSON.parse(variationsField.value || "[]");
-    parsedAttributeIds = JSON.parse(variationAttributeIdsField.value || "[]");
   } catch {
     return;
   }
 
   if (
     !Array.isArray(parsedVariations) ||
-    !Array.isArray(parsedAttributeIds) ||
+    !parsedVariations.every((variation) =>
+      typeof variation === "object" &&
+      variation !== null &&
+      Array.isArray((variation as { attributes?: unknown }).attributes)
+    )
+  ) {
+    return;
+  }
+
+  const parsedAttributeIds = [
+    ...new Set(
+      parsedVariations.flatMap((variation) =>
+        (variation as { attributes: { attributeId: unknown }[] }).attributes
+          .filter(
+            (attribute): attribute is { attributeId: unknown } =>
+              typeof attribute === "object" && attribute !== null,
+          )
+          .map(({ attributeId }) => Number(attributeId)),
+      ),
+    ),
+  ];
+  if (
     !parsedAttributeIds.every(
-      (id) => Number.isInteger(Number(id)) && definitionById.has(Number(id)),
+      (id) => Number.isInteger(id) && definitionById.has(id),
     )
   ) {
     return;
@@ -313,10 +329,6 @@ function syncVariationPayload() {
   }
 
   const attributeIds = getSelectedAttributeIds();
-  if (!variationAttributeIdsField) {
-    throw new Error("Не найдено скрытое поле отличительных атрибутов");
-  }
-  variationAttributeIdsField.value = JSON.stringify(attributeIds);
 
   const variations = Array.from(
     listOfVariations.querySelectorAll<HTMLElement>(".variation"),

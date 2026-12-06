@@ -85,30 +85,6 @@ const attributeValueIds = z
     message: "Нельзя выбрать одно и то же значение атрибута несколько раз",
   });
 
-// TODO: or should the preprocess check for value === undefined ? [] : value, ?
-const variationAttributeIds = z.preprocess(
-  (value) => {
-    if (value == null || value === "") return [];
-    if (typeof value === "string") {
-      try {
-        return JSON.parse(value);
-      } catch {
-        // Keep invalid values for Zod to reject with the array error below.
-        return value;
-      }
-    }
-    return value;
-  },
-  z
-    .array(
-      z.int("ID атрибута должен быть целым числом").positive(),
-      "Список атрибутов вариации",
-    )
-    .refine((ids) => new Set(ids).size === ids.length, {
-      message: "Атрибут нельзя выбрать несколько раз",
-    }),
-);
-
 const variationSchema = z
   .object({
     price: z.coerce
@@ -185,7 +161,6 @@ const productFields = {
   unitOfMeasurement,
   squareMetersPerPack: nullableNumber("Площадь упаковки"),
   attributeValueIds,
-  variationAttributeIds,
   variations,
   // images: z.array(z.string()).default([]),
 };
@@ -319,17 +294,18 @@ export const product = {
       );
 
       // TODO: if we put validateVariationAttributeIds to run before validateVariations, can validateVariations be simplified in its logic?
-      validateVariations(input.variationAttributeIds, input.variations);
-      await validateVariationAttributeIds(input.variationAttributeIds);
+      const variationAttributeIds = getVariationAttributeIds(input.variations);
+      validateVariations(input.variations);
+      await validateVariationAttributeIds(variationAttributeIds);
       validateVariationAttributesAllowedForCategory(
         hiddenAttributeIds,
-        input.variationAttributeIds,
+        variationAttributeIds,
       );
       await validateVariationAttributeValues(input.variations);
 
       const productAttributeValues = mergeVariationValuesIntoProductAttributes(
         submittedProductAttributeValues,
-        input.variationAttributeIds,
+        variationAttributeIds,
         input.variations,
       );
 
@@ -450,17 +426,18 @@ export const product = {
         input.attributeValueIds,
       );
 
-      validateVariations(input.variationAttributeIds, input.variations);
-      await validateVariationAttributeIds(input.variationAttributeIds);
+      const variationAttributeIds = getVariationAttributeIds(input.variations);
+      validateVariations(input.variations);
+      await validateVariationAttributeIds(variationAttributeIds);
       validateVariationAttributesAllowedForCategory(
         hiddenAttributeIds,
-        input.variationAttributeIds,
+        variationAttributeIds,
       );
       await validateVariationAttributeValues(input.variations);
 
       const productAttributeValues = mergeVariationValuesIntoProductAttributes(
         submittedProductAttributeValues,
-        input.variationAttributeIds,
+        variationAttributeIds,
         input.variations,
       );
 
@@ -832,18 +809,14 @@ function mergeVariationValuesIntoProductAttributes(
   return [...mergedByPair.values()];
 }
 
-function validateVariations(
-  variationAttributeIds: number[],
-  variations: ParsedVariation[],
-) {
+function getVariationAttributeIds(variations: ParsedVariation[]): number[] {
+  return variations[0]?.attributes.map(({ attributeId }) => attributeId) ?? [];
+}
+
+function validateVariations(variations: ParsedVariation[]) {
+  const variationAttributeIds = getVariationAttributeIds(variations);
+
   if (variations.length === 0) {
-    if (variationAttributeIds.length > 0) {
-      throw new ActionError({
-        code: "BAD_REQUEST",
-        message:
-          "Добавьте хотя бы одну вариацию или снимите отличительные атрибуты",
-      });
-    }
     return;
   }
 
@@ -855,6 +828,12 @@ function validateVariations(
   }
 
   const selectedIds = [...variationAttributeIds].sort((a, b) => a - b);
+  if (new Set(selectedIds).size !== selectedIds.length) {
+    throw new ActionError({
+      code: "BAD_REQUEST",
+      message: "Атрибут нельзя выбрать несколько раз",
+    });
+  }
   const seenCombinations = new Set<string>();
 
   for (const [index, variation] of variations.entries()) {
