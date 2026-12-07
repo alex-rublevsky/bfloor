@@ -266,7 +266,9 @@ export const product = {
     input: z.object(productFields),
     handler: async (input, { locals }) => {
       requireAdmin(locals);
-      const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
+      // const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
+      const cleanName = input.name.replace(/\s+/g, " ");
+
       const uniqueSlug = generateUniqueSlug(input.slug, input.collectionId);
 
       await validateProductUniqueness(
@@ -398,7 +400,8 @@ export const product = {
       // TODO: slug CAN be different than the name, since the slug is
       // globally unique while the name is unique within a collection.
       // Though it should still be 1:1 in the context of all entities other than products
-      const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
+      // const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
+      const cleanName = input.name.replace(/\s+/g, " ");
       const uniqueSlug = generateUniqueSlug(input.slug, input.collectionId);
 
       await validateProductUniqueness(
