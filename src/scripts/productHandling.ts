@@ -35,6 +35,34 @@ const hideAttributeErrorBlock =
   hideAttributeDialog?.querySelector<HTMLElement>(".errorBlock");
 const hideAttributeErrorMessage =
   hideAttributeErrorBlock?.querySelector<HTMLElement>("#error-message");
+const createValueDialog = document.querySelector<HTMLDialogElement>(
+  "#create-attribute-value-dialog",
+);
+const createValueForm = document.querySelector<HTMLFormElement>(
+  "#create-attribute-value-form",
+);
+const createValueTitle = document.querySelector<HTMLElement>(
+  "#create-attribute-value-title",
+);
+const confirmCreateValueButton = document.querySelector<HTMLButtonElement>(
+  "#confirm-create-attribute-value",
+);
+const createValueErrorBlock =
+  createValueDialog?.querySelector<HTMLElement>(".errorBlock");
+const createValueErrorMessage =
+  createValueErrorBlock?.querySelector<HTMLElement>("#error-message");
+
+function showCreateValueError(message: string) {
+  if (!createValueErrorBlock || !createValueErrorMessage) return;
+  createValueErrorMessage.textContent = message;
+  createValueErrorBlock.hidden = false;
+}
+
+function clearCreateValueError() {
+  if (!createValueErrorBlock || !createValueErrorMessage) return;
+  createValueErrorMessage.textContent = "";
+  createValueErrorBlock.hidden = true;
+}
 
 function showHideAttributeError(message: string) {
   if (!hideAttributeErrorBlock || !hideAttributeErrorMessage) return;
@@ -50,6 +78,26 @@ function clearHideAttributeError() {
 
 productForm.addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
+  const addValueButton = event.target.closest<HTMLButtonElement>(
+    ".add-attribute-value-button",
+  );
+  if (
+    addValueButton &&
+    createValueDialog &&
+    createValueForm &&
+    createValueTitle
+  ) {
+    clearCreateValueError();
+    createValueForm.reset();
+    (
+      createValueForm.elements.namedItem("attributeId") as HTMLInputElement
+    ).value = addValueButton.dataset.attributeId ?? "";
+    createValueTitle.textContent = `Добавить значение для «${addValueButton.dataset.attributeName ?? ""}»`;
+    createValueDialog.showModal();
+    (createValueForm.elements.namedItem("name") as HTMLInputElement).focus();
+    return;
+  }
+
   const hideButton = event.target.closest<HTMLButtonElement>(
     ".hide-attribute-button",
   );
@@ -83,6 +131,52 @@ productForm.addEventListener("click", (event) => {
     confirmHideAttributeButton.disabled = !categoryId;
   }
   hideAttributeDialog.showModal();
+});
+
+const createValueNameInput = createValueForm?.elements.namedItem(
+  "name",
+) as HTMLInputElement | null;
+const createValueSlugInput = createValueForm?.elements.namedItem(
+  "slug",
+) as HTMLInputElement | null;
+createValueNameInput?.addEventListener("input", () => {
+  if (createValueSlugInput) {
+    createValueSlugInput.value = generateSlug(createValueNameInput.value);
+  }
+});
+
+createValueForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (
+    createValueForm.hasAttribute("data-busy") ||
+    !confirmCreateValueButton ||
+    !createValueNameInput ||
+    !createValueSlugInput
+  )
+    return;
+
+  clearCreateValueError();
+  createValueForm.setAttribute("data-busy", "");
+  confirmCreateValueButton.disabled = true;
+  confirmCreateValueButton.setAttribute("aria-busy", "true");
+  try {
+    const result = await actions.attributeValue.createAttributeValue(
+      new FormData(createValueForm),
+    );
+    if (result.error) {
+      showCreateValueError(result.error.message);
+      return;
+    }
+
+    window.location.reload();
+  } catch (error) {
+    console.error(error);
+    showCreateValueError("Произошла ошибка. Попробуйте ещё раз.");
+  } finally {
+    createValueForm.removeAttribute("data-busy");
+    confirmCreateValueButton.disabled = false;
+    confirmCreateValueButton.removeAttribute("aria-busy");
+  }
 });
 
 hideAttributeForm?.addEventListener("submit", async (event) => {

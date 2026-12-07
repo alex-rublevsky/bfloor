@@ -371,6 +371,16 @@ considering that this is a native form? -->
                     data-attribute-name={attribute.name}>
                     <Icon name="x" aria-hidden="true" />
                   </Button>
+                  <Button
+                    type="button"
+                    variant="tertiary"
+                    size="sm"
+                    class="add-attribute-value-button"
+                    aria-label={`Добавить значение для атрибута ${attribute.name}`}
+                    data-attribute-id={attribute.id}
+                    data-attribute-name={attribute.name}>
+                    <Icon name="plus" aria-hidden="true" />
+                  </Button>
                 </div>
               );
             })
@@ -510,6 +520,42 @@ considering that this is a native form? -->
       </div>
     </form>
   </dialog>
+  <dialog
+    id="create-attribute-value-dialog"
+    aria-labelledby="create-attribute-value-title">
+    <form id="create-attribute-value-form">
+      <input type="hidden" name="attributeId" />
+      <div class="dialogTitleCloseButtonRow">
+        <h2 class="text-md" id="create-attribute-value-title">
+          Добавить значение
+        </h2>
+        <Button
+          type="button"
+          command="close"
+          commandfor="create-attribute-value-dialog"
+          variant="tertiary"
+          aria-label="Закрыть"
+          size="sm"
+          class="aspect-square">
+          <Icon name="x" aria-hidden="true" />
+        </Button>
+      </div>
+      <Input name="name" label="Значение" required />
+      <input type="hidden" name="slug" />
+      <ErrorBlock error={undefined} hidden />
+      <div class="flex gap-2xs justify-end">
+        <Button
+          type="button"
+          command="close"
+          commandfor="create-attribute-value-dialog"
+          variant="tertiary">Отмена</Button
+        >
+        <Button id="confirm-create-attribute-value" type="submit"
+          >Добавить</Button
+        >
+      </div>
+    </form>
+  </dialog>
 </section>
 
 <style>
@@ -552,7 +598,8 @@ considering that this is a native form? -->
   .attribute-control {
     position: relative;
     width: max-content;
-    &:is(:hover, :focus-within) .hide-attribute-button {
+    &:is(:hover, :focus-within) .hide-attribute-button,
+    &:is(:hover, :focus-within) .add-attribute-value-button {
       visibility: visible;
     }
   }
@@ -568,6 +615,27 @@ considering that this is a native form? -->
     @media (hover: none) {
       visibility: visible;
     }
+  }
+
+  .add-attribute-value-button {
+    position: absolute;
+    z-index: 1;
+    inset: auto auto 0 0;
+    translate: -50% 50%;
+    padding: 0.1rem;
+    visibility: hidden;
+
+    @media (hover: none) {
+      visibility: visible;
+    }
+  }
+
+  #create-attribute-value-dialog {
+    .dialogTitleCloseButtonRow {
+      align-items: center;
+      & h2{
+           max-width: 25ch;
+      }
   }
 
   #variationsBlock {
