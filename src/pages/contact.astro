@@ -6,6 +6,29 @@ import { Icon } from "astro-icon/components";
 import { SITE_TITLE } from "@/constants";
 
 export const prerender = true;
+
+function getStoreLocation(id: number) {
+  const location = STORE_LOCATIONS.find((location) => location.id === id);
+  if (!location) throw new Error(`Unknown store location: ${id}`);
+  return location;
+}
+
+function getContactAddress(location: (typeof STORE_LOCATIONS)[number]) {
+  return location.shortAddress ?? location.address;
+}
+
+const contactPhones = [
+  { name: "Елена", phone: "8 908 446 6740" },
+  {
+    name: getContactAddress(getStoreLocation(1)),
+    phone: getStoreLocation(1).phone,
+  },
+  { name: "Роман", phone: "8 902 555 9405" },
+  {
+    name: getContactAddress(getStoreLocation(2)),
+    phone: getStoreLocation(2).phone,
+  },
+];
 ---
 
 <!-- TODO: нужна ли запятая? -->
@@ -31,25 +54,19 @@ export const prerender = true;
 
           <div class="card">
             {
-              STORE_LOCATIONS.map((location) => (
-                <div class="contact">
-                  <a
-                    class="text-link"
-                    href={`tel:${location.phone.replace(/\D/g, "").replace(/^8/, "+7")}`}>
-                    {location.phone}
-                  </a>
-                  <span class="name">{location.address}</span>
-                </div>
-              ))
+              contactPhones.map((contact) => {
+                return (
+                  <div class="contact">
+                    <a
+                      class="text-link"
+                      href={`tel:${contact.phone.replace(/\D/g, "").replace(/^8/, "+7")}`}>
+                      {contact.phone}
+                    </a>
+                    <span class="name">{contact.name}</span>
+                  </div>
+                );
+              })
             }
-            <div class="contact">
-              <a class="text-link" href="tel:+79084466740">8 908 446 6740</a>
-              <span class="name">Елена</span>
-            </div>
-            <div class="contact">
-              <a class="text-link" href="tel:+79025559405">8 902 555 9405</a
-              ><span class="name">Роман</span>
-            </div>
 
             <a class="text-link" href="mailto:romavg@mail.ru">romavg@mail.ru</a>
           </div>
@@ -61,7 +78,11 @@ export const prerender = true;
             STORE_LOCATIONS.map((location) => (
               <div class="card" data-location-id={location.id}>
                 <div>
-                  <p>{location.address}</p>
+                  {location.label && <p><b>{location.label}</b></p>}
+                  <p>
+                    {location.address}
+                  </p>
+
                   {location.description && (
                     <span class="text-sm leading-none">
                       {location.description}
