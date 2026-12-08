@@ -315,6 +315,12 @@ dialog {
         padding-bottom: 0;
     }*/
   }
+  .submitCancelButtonRow {
+    display: flex;
+    gap: var(--spacing-3xs);
+    justify-content: end;
+    padding-top: var(--spacing-xs);
+  }
   & .dialogInputsBlock {
     display: grid;
     gap: var(--spacing-xs) var(--spacing-2xs);
