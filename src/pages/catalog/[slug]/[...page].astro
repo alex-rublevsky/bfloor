@@ -195,10 +195,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
         </template>
         <template id="image-placeholder">
           <div class="imagePlaceholder">
-            <Icon
-              name="image"
-              title="Сломанная картинка"
-            />
+            <Icon name="image" title="Сломанная картинка" />
           </div>
         </template>
       </div>
@@ -234,6 +231,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
 
   .storeLayout {
     display: grid;
+    align-items: start;
     grid-template-columns: min-content 1fr;
     @media (width < 768px) {
       grid-template-columns: auto;
