@@ -4,6 +4,7 @@ import ProductFeed from "@/components/dashboard/ProductFeed.astro";
 import ProductFiltering from "@/components/dashboard/ProductFiltering.astro";
 import Button from "@/components/shared/Button.astro";
 import Input from "@/components/shared/Input.astro";
+import ErrorBlock from "@/components/shared/ErrorBlock.astro";
 import Checkbox from "@/components/shared/Checkbox.astro";
 import { STORE_LOCATIONS } from "@/lib/storeLocations";
 import { getDashboardProductCount } from "@/db/dashboard/products/allProductsByCategory";
@@ -68,6 +69,40 @@ TODO: add readonly input state styling — gray out
     />
   </main>
   <dialog
+    id="duplicate-products-dialog"
+    aria-labelledby="duplicate-modal-title">
+    <form id="duplicate-products-form">
+      <h2 class="text-md" id="duplicate-modal-title">
+        Создать копии для{" "}<span
+          class="text-accent"
+          id="duplicate-product-count"></span>{" "}<span
+          class="text-md!"
+          id="duplicate-product-noun"></span>
+      </h2>
+      <ErrorBlock error={undefined} hidden />
+      <input id="duplicate-product-ids" name="ids" type="hidden" value="[]" />
+
+      <Input
+        name="quantity"
+        label="Количество копий каждого товара"
+        type="number"
+        value={1}
+        min={1}
+        required
+        autofocus
+      />
+
+      <div class="submitCancelButtonRow">
+        <Button id="duplicate-submit" type="submit"> Создать копии </Button>
+        <Button
+          variant="tertiary"
+          command="close"
+          commandfor="duplicate-products-dialog">Отмена</Button
+        >
+      </div>
+    </form>
+  </dialog>
+  <dialog
     id="bulk-edit-dialog"
     aria-labelledby="modal-title"
     data-bulk-product-ids>
@@ -128,7 +163,7 @@ TODO: add readonly input state styling — gray out
         </p>
       </div>
 
-      <div class="buttonRow">
+      <div class="submitCancelButtonRow">
         <Button id="submit-button" type="submit">
           <span class="submit-button-text"></span>
         </Button>
@@ -162,12 +197,6 @@ TODO: add readonly input state styling — gray out
     padding-bottom: var(--spacing-sm);
   }
 
-  .buttonRow {
-    display: flex;
-    gap: var(--spacing-3xs);
-    justify-content: end;
-    padding-top: var(--spacing-xs);
-  }
   .storeLocationFields {
     grid-column: span 2;
     #store-location-options {
@@ -193,6 +222,100 @@ TODO: add readonly input state styling — gray out
   import { clearFormDrafts, PRODUCT_FORM_DRAFT_PREFIX } from "@/lib/formDrafts";
 
   clearFormDrafts(PRODUCT_FORM_DRAFT_PREFIX);
+</script>
+
+<script>
+  import { actions, isInputError } from "astro:actions";
+  const duplicateDialog = document.getElementById(
+    "duplicate-products-dialog",
+  ) as HTMLDialogElement;
+  const duplicateForm = document.getElementById(
+    "duplicate-products-form",
+  ) as HTMLFormElement;
+  const duplicateIds = document.getElementById(
+    "duplicate-product-ids",
+  ) as HTMLInputElement;
+  const duplicateProductCount = document.getElementById(
+    "duplicate-product-count",
+  ) as HTMLElement;
+  const duplicateProductNoun = document.getElementById(
+    "duplicate-product-noun",
+  ) as HTMLElement;
+  const duplicateErrorBlock =
+    duplicateForm.querySelector<HTMLElement>(".errorBlock");
+  const duplicateErrorMessage =
+    duplicateErrorBlock?.querySelector<HTMLElement>("#error-message");
+  const duplicateSubmit = document.getElementById(
+    "duplicate-submit",
+  ) as HTMLButtonElement;
+  const duplicateProductCheckbox = '.checkbox-input[name="products"]';
+  document
+    .querySelector("[data-selection-duplicate]")
+    ?.addEventListener("click", () => {
+      const selected = [
+        ...document.querySelectorAll<HTMLInputElement>(
+          `${duplicateProductCheckbox}:checked`,
+        ),
+      ];
+      const count = selected.length;
+      duplicateProductCount.textContent = String(count);
+      const pluralCategory = new Intl.PluralRules("ru").select(count);
+      duplicateProductNoun.textContent =
+        pluralCategory === "one"
+          ? "товара"
+          : pluralCategory === "few"
+            ? "товаров"
+            : "товаров";
+      duplicateForm.reset();
+      duplicateIds.value = JSON.stringify(
+        selected.map(({ value }) => Number(value)),
+      );
+      if (duplicateErrorBlock && duplicateErrorMessage) {
+        duplicateErrorMessage.textContent = "";
+        duplicateErrorBlock.hidden = true;
+      }
+      duplicateDialog.showModal();
+    });
+  duplicateForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (duplicateSubmit.disabled || duplicateForm.hasAttribute("data-busy")) {
+      return;
+    }
+    duplicateForm.setAttribute("data-busy", "");
+    duplicateSubmit.disabled = true;
+    duplicateSubmit.setAttribute("aria-busy", "true");
+    if (duplicateErrorBlock && duplicateErrorMessage) {
+      duplicateErrorMessage.textContent = "";
+      duplicateErrorBlock.hidden = true;
+    }
+    try {
+      const result = await actions.product.duplicateProducts(
+        new FormData(duplicateForm),
+      );
+      if (result.error) {
+        const message = isInputError(result.error)
+          ? Object.values(result.error.fields).flat().join(" ")
+          : String(result.error.message);
+        if (duplicateErrorBlock && duplicateErrorMessage) {
+          duplicateErrorMessage.textContent = message;
+          duplicateErrorBlock.hidden = false;
+        }
+        return;
+      }
+      window.location.reload();
+    } catch (error) {
+      console.error(error);
+      if (duplicateErrorBlock && duplicateErrorMessage) {
+        duplicateErrorMessage.textContent =
+          "Произошла ошибка. Попробуйте ещё раз.";
+        duplicateErrorBlock.hidden = false;
+      }
+    } finally {
+      duplicateForm.removeAttribute("data-busy");
+      duplicateSubmit.disabled = false;
+      duplicateSubmit.setAttribute("aria-busy", "false");
+    }
+  });
 </script>
 
 <script>

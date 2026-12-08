@@ -34,6 +34,7 @@ import {
   nullableNumber,
   slug,
 } from "./helpers";
+import { duplicateProducts } from "@/db/dashboard/products/duplicateProducts";
 
 type UnitOfMeasurement = (typeof UNITS_OF_MEASUREMENT)[number]["id"];
 const unitOfMeasurementIds = UNITS_OF_MEASUREMENT.map(({ id }) => id) as [
@@ -206,7 +207,51 @@ const bulkUpdateInput = z
     }
   });
 
+const duplicateInput = z.object({
+  ids: z
+    .string()
+    .transform((raw, ctx) => {
+      try {
+        return JSON.parse(raw);
+      } catch {
+        ctx.addIssue({
+          code: "custom",
+          message: "Некорректный список товаров",
+        });
+        return z.NEVER;
+      }
+    })
+    .pipe(
+      z
+        .array(id("товара"))
+        .min(1, "Выберите хотя бы один товар")
+        .max(25, "За один раз можно выбрать не более 25 товаров")
+        .refine((ids) => new Set(ids).size === ids.length, {
+          message: "Нельзя выбрать один и тот же товар несколько раз",
+        }),
+    ),
+  quantity: z
+    .number()
+    .int()
+    .min(1)
+    .max(25, "За один раз можно создать не более 25 копий каждого товара"),
+});
+
 export const product = {
+  duplicateProducts: defineAction({
+    accept: "form",
+    input: duplicateInput,
+
+    handler: async (input, { locals }) => {
+      requireAdmin(locals);
+
+      const duplicatedCount = await duplicateProducts(
+        input.ids,
+        input.quantity,
+      );
+      return { duplicatedCount };
+    },
+  }),
   bulkUpdateProducts: defineAction({
     accept: "form",
     input: bulkUpdateInput,
