@@ -14,8 +14,8 @@ import { Image } from "astro:assets";
 const { images } = Astro.props;
 ---
 
-<div>
-  <div class="images">
+<div id="drop-area" data-initial-images={JSON.stringify(images)}>
+  <div class="imagesGallery">
     {
       images.map((image: string) => (
         <div>
@@ -30,41 +30,104 @@ const { images } = Astro.props;
         </div>
       ))
     }
+    <label id="add-photo-button" for="image_uploads" class="addItemEntry">
+      <span class="plus">+</span>
+
+      <span>Добавить фото</span>
+    </label>
+    <input
+      hidden
+      class="addItemEntry"
+      type="file"
+      id="productImage"
+      name="productImage"
+      accept="image/*"
+      multiple
+    />
   </div>
+  <label>Фотки можно перетащить сюда</label>
 </div>
 
 <style>
-  .images {
-    gap: var(--spacing-3xs);
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    border: var(--border-width) solid var(--border);
+  #drop-area {
     padding: var(--spacing-2xs);
     border-radius: var(--radius-md);
-    & img {
-      border-radius: var(--radius-sm);
+    border: var(--border-width) solid var(--border);
+    display: grid;
+    gap: var(--spacing-2xs);
+
+    & > label {
+      user-select: none;
+      font-size: var(--text-sm);
+      color: var(--foreground-muted);
+      text-align: center;
+    }
+
+    & .imagesGallery {
+      display: grid;
+      gap: var(--spacing-3xs);
+      grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+
+      & img,
+      .addItemEntry {
+        border-radius: var(--radius-sm);
+        width: 100%;
+      }
+      & .addItemEntry {
+        padding: var(--spacing-3xs);
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        border: var(--border-width) dashed var(--secondary);
+        user-select: none;
+        cursor: pointer;
+        transition:
+          border-color 170ms,
+          transform 170ms;
+
+        &:hover {
+          border-color: var(--primary);
+          .plus {
+            color: var(--primary);
+          }
+        }
+
+        &:active {
+          transform: scale(0.97);
+        }
+
+        & .plus {
+          font-size: 2.5rem;
+          font-weight: 100;
+          color: var(--secondary);
+          transition: color 170ms ease-out;
+          line-height: 0.9;
+        }
+
+        & span {
+          font-size: var(--text-sm);
+          line-height: 1.15;
+          width: fit-content;
+        }
+      }
     }
   }
 </style>
 
 <script>
-  const label = document.querySelector("label") as HTMLLabelElement;
-  label.onclick = function (event) {
-    console.log("a");
-  };
   try {
-    // console.log("Метаданные бакета");
-
-    const response = await fetch("/api/s3", {
+    const response = await fetch("/api/upload/initiate-put", {
       method: "POST",
     });
 
     if (!response.ok) {
-      throw new Error(`Request failed: ${response.status}`);
+      throw new Error(`Ошибка запроса: ${response.status}`);
     }
 
-    const objects = await response.json();
+    const url = await response.json();
 
     // console.log("Success", objects);
   } catch (e) {
