@@ -10,11 +10,12 @@ interface Props {
   page: number;
   pageSize: number;
   totalCount: number;
+  problematic: boolean;
 }
-const { categoryId, brandId, collectionId, page, pageSize, totalCount } =
+const { categoryId, brandId, collectionId, page, pageSize, totalCount, problematic } =
   Astro.props;
 
-const filters = { brandId, collectionId };
+const filters = { brandId, collectionId, problematic };
 const products = await getAllProductsByCategory(
   categoryId,
   page,

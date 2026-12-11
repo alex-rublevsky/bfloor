@@ -16,6 +16,7 @@ import {
 const categoryId = Number(Astro.url.searchParams.get("categoryId")) || null;
 const brandId = Number(Astro.url.searchParams.get("brandId")) || null;
 const collectionId = Number(Astro.url.searchParams.get("collectionId")) || null;
+const problematic = Astro.url.searchParams.get("problematic") === "true";
 const brandsWithCollections = categoryId
   ? await getBrandsWithCollectionsByCategory(categoryId)
   : await getBrandsWithCollections();
@@ -30,10 +31,12 @@ const selectedCollectionId = selectedBrand?.collections.some(
   : null;
 const page = Math.max(1, Number(Astro.url.searchParams.get("page")) || 1);
 const requestedPageSize = Astro.url.searchParams.get("pageSize");
-const productCount = await getDashboardProductCount(categoryId, {
+const productFilters = {
   brandId: selectedBrandId,
   collectionId: selectedCollectionId,
-});
+  problematic,
+};
+const productCount = await getDashboardProductCount(categoryId, productFilters);
 const pageSizeOptions = [
   ...(productCount >= 50 ? [{ value: "50", size: 50 }] : []),
   ...(productCount >= 100 ? [{ value: "100", size: 100 }] : []),
@@ -57,6 +60,7 @@ TODO: add readonly input state styling — gray out
       collectionId={selectedCollectionId ? String(selectedCollectionId) : ""}
       count={productCount}
       pageSize={pageSizeOption.value}
+      problematic={problematic}
       brandsWithCollections={brandsWithCollections}
     />
     <ProductFeed
@@ -66,6 +70,7 @@ TODO: add readonly input state styling — gray out
       page={page}
       pageSize={pageSize}
       totalCount={productCount}
+      problematic={problematic}
     />
   </main>
   <dialog

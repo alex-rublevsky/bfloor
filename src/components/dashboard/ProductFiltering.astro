@@ -2,6 +2,7 @@
 import { getAllCategories } from "@/db/dashboard/categories";
 import type { BrandWithCollections } from "@/db/dashboard/brands";
 import Select from "../shared/Select.astro";
+import Checkbox from "../shared/Checkbox.astro";
 
 interface Props {
   categoryId: string;
@@ -9,6 +10,7 @@ interface Props {
   collectionId: string;
   count: number;
   pageSize: string;
+  problematic: boolean;
   brandsWithCollections: BrandWithCollections[];
 }
 
@@ -18,6 +20,7 @@ const {
   collectionId,
   count,
   pageSize,
+  problematic,
   brandsWithCollections,
 } = Astro.props;
 
@@ -75,6 +78,9 @@ const selectedCollectionId = collectionBelongsToBrand ? collectionId : "";
       { value: "all", label: `Все (${count})` },
     ]}
   />
+  <Checkbox name="problematic" checked={problematic}>
+    Проблемные
+  </Checkbox>
 </div>
 
 <style>
@@ -127,6 +133,15 @@ const selectedCollectionId = collectionBelongsToBrand ? collectionId : "";
   );
   const pageSizeSelect =
     filters.querySelector<HTMLSelectElement>("#select-pageSize")!;
+  const problematicCheckbox =
+    filters.querySelector<HTMLInputElement>('input[name="problematic"]')!;
+  problematicCheckbox.addEventListener("change", () => {
+    const url = new URL(location.href);
+    if (problematicCheckbox.checked) url.searchParams.set("problematic", "true");
+    else url.searchParams.delete("problematic");
+    url.searchParams.delete("page");
+    window.location.replace(url);
+  });
   pageSizeSelect.addEventListener("change", () => {
     const url = new URL(location.href);
     url.searchParams.set("pageSize", pageSizeSelect.value);

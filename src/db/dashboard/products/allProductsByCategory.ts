@@ -14,6 +14,7 @@ export type DashboardProductCardData = Omit<
 interface ProductFilters {
   brandId?: number | null;
   collectionId?: number | null;
+  problematic?: boolean;
 }
 
 const DEFAULT_PAGE_SIZE = 50;
@@ -37,6 +38,9 @@ function andFilters(categoryId: number | null, filters: ProductFilters) {
   if (filters.collectionId) {
     conditions.push(eq(products.collectionId, filters.collectionId));
   }
+  if (filters.problematic) {
+    conditions.push(sql`${products.name} like ${"%!%"}`);
+  }
   return conditions.length ? and(...conditions) : undefined;
 }
 
@@ -51,9 +55,10 @@ export async function getAllProductsByCategory(
   const offset = (safePage - 1) * safePageSize;
   const rows = await db.query.products.findMany({
     where: {
-      categoryId: categoryId || undefined,
-      brandId: filters.brandId || undefined,
-      collectionId: filters.collectionId || undefined,
+      ...(categoryId ? { categoryId } : {}),
+      ...(filters.brandId ? { brandId: filters.brandId } : {}),
+      ...(filters.collectionId ? { collectionId: filters.collectionId } : {}),
+      ...(filters.problematic ? { name: { like: "%!%" } } : {}),
     },
     with: {
       variations: {
