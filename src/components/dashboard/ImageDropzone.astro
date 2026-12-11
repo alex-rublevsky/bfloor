@@ -6,46 +6,42 @@
 // _update-media.ts
 // _upload-url.ts
 // _delete-media.ts
-
-import { BASE_IMAGE_URL } from "@/constants";
-import { Image } from "astro:assets";
-// import ImageTile from "@/components/dashboard/ImageTile.astro";
+import ErrorBlock from "../shared/ErrorBlock.astro";
+import { Icon } from "astro-icon/components";
+import ImageTile from "@/components/dashboard/ImageTile.astro";
 
 const { images } = Astro.props;
 ---
 
-<div id="drop-area" data-initial-images={JSON.stringify(images)}>
-  <div class="imagesGallery">
-    {
-      images.map((image: string) => (
-        <div>
-          <Image
-            src={`${BASE_IMAGE_URL}${image}`}
-            alt=""
-            width={100}
-            height={100}
-            class="skeleton"
-            onload="this.closest('.skeleton')?.classList.remove('skeleton')"
-          />
-        </div>
-      ))
-    }
-    <label id="add-photo-button" for="image_uploads" class="addItemEntry">
+<div id="drop-area">
+  <input type="hidden" name="images" value={JSON.stringify(images)} />
+  <div class="imagesGalleryWrapper">
+    <div class="imagesGallery">
+      {images.map((image: string) => <ImageTile image={image} />)}
+    </div>
+    <label id="add-photo-button" for="newProduct" class="addItemEntry">
       <span class="plus">+</span>
-
       <span>Добавить фото</span>
     </label>
+
     <input
       hidden
-      class="addItemEntry"
       type="file"
-      id="productImage"
-      name="productImage"
-      accept="image/*"
+      id="newProduct"
+      name="newProduct"
+      accept="image/jpeg,image/png,image/webp"
       multiple
     />
   </div>
-  <label>Фотки можно перетащить сюда</label>
+
+  <label id="status">
+    <Icon name="check" title="Успешно" />Фотки можно перетащить сюда</label
+  >
+  <ErrorBlock error="" hidden={true} />
+
+  <template id="image-tile-template">
+    <ImageTile />
+  </template>
 </div>
 
 <style>
@@ -56,24 +52,41 @@ const { images } = Astro.props;
     display: grid;
     gap: var(--spacing-2xs);
 
-    & > label {
+    & > label#status {
       user-select: none;
       font-size: var(--text-sm);
       color: var(--foreground-muted);
       text-align: center;
+
+      & svg {
+        visibility: hidden;
+        display: inline;
+        width: 2rem;
+        height: auto;
+        margin-bottom: var(--spacing-3xs);
+        margin-right: var(--spacing-3xs);
+      }
+
+      &.success {
+        color: var(--success);
+        & svg {
+          visibility: visible;
+        }
+      }
     }
 
-    & .imagesGallery {
+    & .imagesGalleryWrapper {
       display: grid;
       gap: var(--spacing-3xs);
-      grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
 
-      & img,
-      .addItemEntry {
-        border-radius: var(--radius-sm);
-        width: 100%;
+      & .imagesGallery {
+        display: contents;
       }
+
       & .addItemEntry {
+        border-radius: var(--radius-xs);
+        width: 100%;
         padding: var(--spacing-3xs);
         aspect-ratio: 1;
         display: flex;
@@ -86,9 +99,11 @@ const { images } = Astro.props;
         cursor: pointer;
         transition:
           border-color 170ms,
+          background-color 170ms,
           transform 170ms;
 
         &:hover {
+          background-color: alpha(from var(--primary) / 5%);
           border-color: var(--primary);
           .plus {
             color: var(--primary);
@@ -117,23 +132,219 @@ const { images } = Astro.props;
   }
 </style>
 
+<!-- TODO: add drag n drop -->
 <script>
+  import { BASE_IMAGE_URL } from "@/constants";
+
+  const dropArea = document.querySelector("#drop-area") as HTMLElement;
+  if (!dropArea) throw new Error("Компонент загрузки изображений не найден");
+
+  const gallery = dropArea.querySelector(".imagesGallery") as HTMLElement;
+
+  const allImagesInput = dropArea.querySelector(
+    'input[name="images"]',
+  ) as HTMLInputElement;
+  if (!allImagesInput)
+    throw new Error("Поле хранения всех изображений не найдено");
+
+  const status = dropArea.querySelector<HTMLLabelElement>("#status");
+  if (!status)
+    throw new Error("Компонент статуса загрузки изображений не найден");
+  const statusText = status.lastChild;
+  if (!statusText)
+    throw new Error("Текст статуса загрузки изображений не найден");
+
+  const newImageInput = dropArea.querySelector<HTMLInputElement>("#newProduct");
+  if (!newImageInput) {
+    throw new Error("Не найдены элементы компонента загрузки фото");
+  }
+
+  const imagesErrorBlock = dropArea.querySelector<HTMLElement>(".errorBlock");
+  const imagesErrorMessage =
+    dropArea.querySelector<HTMLElement>("#error-message");
+
+  const imageTileTemplate = dropArea.querySelector(
+    "#image-tile-template",
+  ) as HTMLTemplateElement;
+
+  let imageKeys: string[];
   try {
+    imageKeys = JSON.parse(allImagesInput.value);
+  } catch {
+    // TODO: considering that an error of not being able to populate this variable is potentially fatal, should i show the error block?
+    imageKeys = [];
+  }
+
+  // TODO: configure bucket's CORS
+
+  newImageInput.addEventListener("change", async () => {
+    const files = Array.from(newImageInput.files ?? []);
+    newImageInput.value = "";
+
+    for (const file of files) {
+      if (imageKeys.length >= 20) {
+        showGalleryError("Лимит в 20 фото достигнут");
+        break;
+      }
+
+      showLoadingStatus(file.name);
+
+      showLocalBlobTilePreview(file);
+
+      try {
+        const key = await uploadFile(file);
+
+        imageKeys.push(key);
+        saveImageKeys();
+
+        showSuccessStatus(file.name);
+
+        updateLocalBloblPreviewWithActualUrl(key, file.name);
+
+        setTimeout(() => {
+          resetStatus();
+        }, 5000);
+      } catch (error) {
+        showGalleryError(
+          error instanceof Error
+            ? error.message
+            : "Ошибка загрузки изображения",
+        );
+      }
+    }
+  });
+
+  gallery.addEventListener("click", (event) => {
+    if (
+      event.target instanceof HTMLButtonElement &&
+      event.target.type === "button" &&
+      event.target.dataset.deleteImage
+    ) {
+      const tile = event.target.closest(".tile");
+      if (tile && gallery.contains(tile)) {
+        // TODO: on image removal:
+        // update imagesInput's value
+        // IF the image is in staged directory, send request to delete it
+        // If it's a previously exisiting image, delete only on product save
+        //
+        // TODO: for deleting images, should i use api endpoint like for initiate-put or a server action?
+        // const response = await fetch("/api/upload/delete-media", {
+        //   method: "POST",
+        //   headers: {
+        //     "Content-Type": "application/json",
+        //   },
+        //   body: JSON.stringify({
+        //     fileName: file.name,
+        //     contentType: file.type,
+        //     expectedSize: file.size,
+        //   }),
+        // });
+      }
+    }
+  });
+
+  function showGalleryError(error: string) {
+    if (!imagesErrorBlock || !imagesErrorMessage)
+      throw new Error("Элементы компонента ошибки галереи не найдены");
+    imagesErrorBlock.hidden = false;
+    imagesErrorMessage.textContent = error;
+  }
+
+  function updateLocalBloblPreviewWithActualUrl(
+    imageUrl: string,
+    fileName: string,
+  ) {
+    const tile = gallery.querySelector(
+      `[data-file-name="${fileName}"]`,
+    ) as HTMLElement;
+    const img = tile.querySelector("img") as HTMLImageElement;
+    tile.classList.remove("loading");
+    //Revoke local object URLs when a preview is replaced or removed — what does this mean?
+    img.src = `${BASE_IMAGE_URL}${imageUrl.replace(/^images\//, "")}`;
+  }
+
+  function showLocalBlobTilePreview(file: File) {
+    addImageTile(URL.createObjectURL(file), file.name);
+  }
+
+  function addImageTile(src: string, fileName: string) {
+    const fragment = imageTileTemplate.content.cloneNode(
+      true,
+    ) as DocumentFragment;
+    const img = fragment.querySelector("img") as HTMLImageElement;
+    const tile = fragment.querySelector(".tile") as HTMLElement;
+    tile.dataset.fileName = fileName;
+    tile.classList.add("loading");
+    img.src = src;
+    gallery.append(fragment);
+  }
+
+  function showLoadingStatus(fileName: string) {
+    if (!status || !statusText)
+      throw new Error("Компонент статуса загрузки изображений не найден");
+
+    statusText.textContent = `Загружается: ${fileName}`;
+  }
+
+  function showSuccessStatus(fileName: string) {
+    if (!status || !statusText)
+      throw new Error("Компонент статуса загрузки изображений не найден");
+
+    statusText.textContent = `Фото загружено: ${fileName}`;
+    status.classList.add("success");
+  }
+
+  function resetStatus() {
+    if (!status || !statusText)
+      throw new Error("Компонент статуса загрузки изображений не найден");
+
+    statusText.textContent = `Фотки можно перетащить сюда`;
+    status.classList.remove("success");
+  }
+
+  function saveImageKeys() {
+    allImagesInput.value = JSON.stringify(imageKeys);
+  }
+
+  async function uploadFile(file: File): Promise<string> {
+    // TODO: if uploading fails, the tile should be fully removed and cleaned up
+    // TODO: update generic "Failed to fetch" error
     const response = await fetch("/api/upload/initiate-put", {
       method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        fileName: file.name,
+        contentType: file.type,
+        expectedSize: file.size,
+      }),
     });
 
     if (!response.ok) {
-      throw new Error(`Ошибка запроса: ${response.status}`);
+      const result = await response.json().catch(() => ({}));
+      throw new Error(result.error ?? `Ошибка запроса: ${response.status}`);
     }
 
-    const url = await response.json();
+    const { uploadUrl, key } = await response.json();
 
-    // console.log("Success", objects);
-  } catch (e) {
-    console.log("Error", e);
+    console.log("Ссылка для загрузки получена");
+
+    const uploadResponse = await fetch(uploadUrl, {
+      method: "PUT",
+      // If this triggers a signature error, remove it and test the bucket's behavior.
+      headers: {
+        "Content-Type": file.type,
+      },
+      body: file,
+    });
+
+    if (!uploadResponse.ok) {
+      throw new Error(`Ошибка загрузки файла (${uploadResponse.status})`);
+    }
+
+    //TODO: inlcude new file in imagesInput's value, remove the loader and busy state
+
+    return key;
   }
-  // get secure url from server
-  // post the image directly to the s3 bucket
-  // post request to my server to save extra data
 </script>

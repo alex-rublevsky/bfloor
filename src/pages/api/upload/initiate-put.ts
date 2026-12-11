@@ -1,0 +1,83 @@
+import type { APIRoute } from "astro";
+import { S3_BUCKET_NAME } from "astro:env/server";
+import { ALLOWED_TYPES, MAX_SIZE, s3 } from "@/lib/s3";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { requireAdmin } from "@/lib/api/requireAdmin";
+
+export const POST: APIRoute = (async ({ request, locals }) => {
+  requireAdmin(locals);
+
+  let body: { fileName?: unknown; contentType?: unknown; expectedSize: number };
+
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Некорректный JSON" }, { status: 400 });
+  }
+
+  if (
+    typeof body.fileName !== "string" ||
+    typeof body.contentType !== "string" ||
+    typeof body.expectedSize !== "number"
+  ) {
+    return Response.json(
+      { error: "Некорректные данные запроса" },
+      { status: 400 },
+    );
+  }
+
+  if (!ALLOWED_TYPES.has(body.contentType)) {
+    return Response.json(
+      { error: "Формат файла не поддерживается" },
+      { status: 400 },
+    );
+  }
+
+  if (body.expectedSize <= 0) {
+    return Response.json(
+      {
+        error: `Файл не имеет размера — ${body.expectedSize / 1024 / 1024}мб`,
+      },
+      { status: 400 },
+    );
+  }
+
+  if (body.expectedSize > MAX_SIZE) {
+    return Response.json(
+      {
+        error: `Файл слишком большой — ${body.expectedSize / 1024 / 1024}мб больше чем максимальный допустимый размер ${MAX_SIZE / 1024 / 1024}мб`,
+      },
+      { status: 400 },
+    );
+  }
+
+  const key = `images/staging/${body.fileName}`;
+
+  // TODO: it should query the s3 to check whether such file in such directory exists.
+  // if so, add "-1" to the end and check again, etc.
+
+  const command = new PutObjectCommand({
+    Bucket: S3_BUCKET_NAME,
+    Key: key,
+    ContentType: body.contentType,
+    //it does not seem to work with AES256 — double check with timeweb dos
+    // ServerSideEncryption: "AES256",
+    //TODO: what are these? are they needed?
+    // ACL: "private"
+    // Body: createReadStream(localUploadPath),
+  });
+
+  const uploadUrl = await getSignedUrl(s3, command, { expiresIn: 60 * 5 }); // 5 минут
+
+  return Response.json({ uploadUrl, key });
+  //TODO: why not this format below?
+  // return new Response(
+  //   JSON.stringify({
+  //     url,
+  //   }),
+  //   {
+  //     status: 200,
+  //   },
+  // );
+}) satisfies APIRoute;
