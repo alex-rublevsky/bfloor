@@ -24,16 +24,4 @@ export function getStorageClient(): S3Client {
   return client;
 }
 
-const clientx = getStorageClient();
-
-//working test that returns list of bucket items
-export async function run() {
-  const input = {
-    Bucket: "bfloor",
-    MaxKeys: 2,
-  };
-  const command = new ListObjectsV2Command(input);
-
-  const response = await clientx.send(command);
-  return response.Contents;
-}
+export const s3 = getStorageClient();
