@@ -130,6 +130,28 @@ const variations = z
   })
   .pipe(z.array(variationSchema));
 
+const images = z
+  .string()
+  .transform((raw, ctx) => {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      ctx.addIssue({
+        code: "custom",
+        message: "Некорректный список изображений",
+      });
+      return z.NEVER;
+    }
+  })
+  .pipe(
+    z
+      .array(z.string().min(1))
+      .max(20, "Можно добавить не более 20 изображений")
+      .refine((keys) => new Set(keys).size === keys.length, {
+        message: "Одно изображение нельзя добавить несколько раз",
+      }),
+  );
+
 const productFields = {
   isActive: z.coerce.boolean(
     "Статус активности товара должен иметь логическое значение",
@@ -163,7 +185,7 @@ const productFields = {
   squareMetersPerPack: nullableNumber("Площадь упаковки"),
   attributeValueIds,
   variations,
-  // images: z.array(z.string()).default([]),
+  images,
 };
 
 const bulkUpdateInput = z
@@ -236,6 +258,8 @@ const duplicateInput = z.object({
     .min(1)
     .max(25, "За один раз можно создать не более 25 копий каждого товара"),
 });
+
+// TODO: add bulk delete
 
 export const product = {
   duplicateProducts: defineAction({
