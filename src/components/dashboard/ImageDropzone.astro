@@ -35,9 +35,13 @@ const { images } = Astro.props;
   </div>
 
   <label id="status">
-    <Icon name="check" title="Успешно" id="successIcon" />
-    <Icon name="warning" title="Внимание" id="warningIcon" />
-    Фотки можно перетащить сюда</label
+    <div class="icons" aria-hidden="true">
+      <svg class="statusTimer" viewBox="0 0 100 100">
+        <circle class="circle" cx="50" cy="50" r="46" pathLength="1"></circle>
+      </svg>
+      <Icon name="check" title="Успешно" id="successIcon" />
+      <Icon name="warning" title="Внимание" id="warningIcon" />
+    </div>Фотки можно перетащить сюда</label
   >
   <ErrorBlock error="" hidden={true} />
 
@@ -64,17 +68,57 @@ const { images } = Astro.props;
       color: var(--foreground-muted);
       line-height: 1.15;
 
-      & svg {
+      /*TODO: make the status change its states smoothly — color, icons, etc.*/
+      & .icons {
         display: none;
-        width: 2rem;
-        height: auto;
+        grid-template-areas: "stack";
+        place-items: center;
+        width: 3rem;
+        aspect-ratio: 1;
+
+        & > * {
+          grid-area: stack;
+          display: none;
+        }
+
+        & #warningIcon,
+        & #successIcon {
+          width: 65%;
+          height: auto;
+        }
+
+        & .statusTimer {
+          transform: rotate(-90deg);
+
+          & .circle {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 4;
+            stroke-dasharray: 1;
+            stroke-dashoffset: 0;
+          }
+        }
+      }
+
+      &.warning,
+      &.success {
+        & .icons {
+          display: grid;
+        }
+
+        & .statusTimer {
+          display: block;
+        }
+
+        & .statusTimer .circle {
+          animation: circle-timer 10s linear forwards;
+        }
       }
 
       &.warning {
         color: var(--destructive);
 
-        & #warningIcon,
-        & .statusTimer {
+        & #warningIcon {
           display: block;
         }
       }
@@ -82,8 +126,7 @@ const { images } = Astro.props;
       &.success {
         color: var(--success);
 
-        & #successIcon,
-        & .statusTimer {
+        & #successIcon {
           display: block;
         }
       }
@@ -144,6 +187,12 @@ const { images } = Astro.props;
       }
     }
   }
+
+  @keyframes circle-timer {
+    to {
+      stroke-dashoffset: 1;
+    }
+  }
 </style>
 
 <!-- TODO: add drag n drop -->
@@ -165,9 +214,10 @@ const { images } = Astro.props;
   if (!status)
     throw new Error("Компонент статуса загрузки изображений не найден");
   const statusText = status.lastChild;
+  const statusTimerCircle = status.querySelector<SVGCircleElement>(".circle");
 
-  if (!statusText)
-    throw new Error("Текст статуса загрузки изображений не найден");
+  if (!statusText || !statusTimerCircle)
+    throw new Error("Элементы статуса загрузки изображений не найдены");
 
   const newImageInput = dropArea.querySelector<HTMLInputElement>("#newProduct");
   if (!newImageInput) {
@@ -421,7 +471,7 @@ const { images } = Astro.props;
   let statusTimeout: ReturnType<typeof setTimeout> | undefined;
 
   function showStatus(message: string, type: "success" | "warning") {
-    if (!status || !statusText) {
+    if (!status || !statusText || !statusTimerCircle) {
       throw new Error("Компонент статуса загрузки изображений не найден");
     }
 
@@ -431,10 +481,21 @@ const { images } = Astro.props;
     status.classList.add(type);
     statusText.textContent = message;
 
+    const timerAnimation = statusTimerCircle
+      .getAnimations()
+      .find(
+        (animation) =>
+          animation instanceof CSSAnimation &&
+          animation.animationName === "circle-timer",
+      );
+
+    timerAnimation?.cancel();
+    timerAnimation?.play();
+
     statusTimeout = setTimeout(() => {
       status.classList.remove("success", "warning");
       statusText.textContent = "Фотки можно перетащить сюда";
-    }, 5000);
+    }, 10000);
   }
 
   function saveImageKeys() {
