@@ -36,8 +36,8 @@ const { images } = Astro.props;
 
   <label id="status">
     <Icon name="check" title="Успешно" id="successIcon" />
-    <Icon name="warning" title="Внимание" id="warningIcon" />Фотки можно
-    перетащить сюда</label
+    <Icon name="warning" title="Внимание" id="warningIcon" />
+    Фотки можно перетащить сюда</label
   >
   <ErrorBlock error="" hidden={true} />
 
@@ -55,30 +55,36 @@ const { images } = Astro.props;
     gap: var(--spacing-2xs);
 
     & > label#status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--spacing-3xs);
       user-select: none;
       font-size: var(--text-sm);
       color: var(--foreground-muted);
-      text-align: center;
+      line-height: 1.15;
 
       & svg {
         display: none;
         width: 2rem;
         height: auto;
-        margin-bottom: var(--spacing-3xs);
-        margin-right: var(--spacing-3xs);
       }
 
       &.warning {
         color: var(--destructive);
-        & svg#warningIcon {
-          display: inline;
+
+        & #warningIcon,
+        & .statusTimer {
+          display: block;
         }
       }
 
       &.success {
         color: var(--success);
-        & svg#successIcon {
-          display: inline;
+
+        & #successIcon,
+        & .statusTimer {
+          display: block;
         }
       }
     }
@@ -159,6 +165,7 @@ const { images } = Astro.props;
   if (!status)
     throw new Error("Компонент статуса загрузки изображений не найден");
   const statusText = status.lastChild;
+
   if (!statusText)
     throw new Error("Текст статуса загрузки изображений не найден");
 
@@ -198,20 +205,15 @@ const { images } = Astro.props;
     const imageItems = files.filter((item) => item.type.startsWith("image/"));
 
     if (imageItems.length === 0) {
-      showWarningStatus("Выбранные файлы — не картинки");
-      setTimeout(() => {
-        resetStatus();
-      }, 5000);
+      showStatus("Выбранные файлы — не картинки", "warning");
       return;
     }
 
     if (imageItems.length !== files.length) {
-      showWarningStatus(
+      showStatus(
         "Некоторые выбранные файлы — не картинки. Загружаем только картинки",
+        "warning",
       );
-      setTimeout(() => {
-        resetStatus();
-      }, 5000);
     }
 
     handleNewFiles(imageItems);
@@ -305,20 +307,17 @@ const { images } = Astro.props;
     const allowed = files.filter((file) => ALLOWED_IMAGE_TYPES.has(file.type));
 
     if (allowed.length === 0) {
-      showWarningStatus("Выбранные файлы имеют неподдерживаемый формат");
+      showStatus("Выбранные файлы имеют неподдерживаемый формат", "warning");
       return;
     }
 
     const rejectedCount = files.length - allowed.length;
 
     if (rejectedCount > 0) {
-      showWarningStatus(
+      showStatus(
         "Некоторые файлы имеют неподдерживаемый формат. Загружаем остальные",
+        "warning",
       );
-
-      setTimeout(() => {
-        resetStatus();
-      }, 5000);
     }
 
     for (const file of allowed) {
@@ -344,7 +343,7 @@ const { images } = Astro.props;
         imageKeys.push(key);
         saveImageKeys();
 
-        showSuccessStatus(file.name);
+        showStatus(`Файл успешно загружен: ${file.name}`, "success");
 
         updateLocalBloblPreviewWithActualUrl(key, file.name);
       } catch (error) {
@@ -355,10 +354,6 @@ const { images } = Astro.props;
 
         cleanUpImageTile(file.name);
       }
-
-      setTimeout(() => {
-        resetStatus();
-      }, 5000);
     }
   }
 
@@ -423,35 +418,23 @@ const { images } = Astro.props;
     gallery.append(fragment);
   }
 
-  //   function showLoadingStatus(fileName: string) {
-  //     if (!status || !statusText)
-  //       throw new Error("Компонент статуса загрузки изображений не найден");
-  //
-  //     statusText.textContent = `Загружается: ${fileName}`;
-  //   }
+  let statusTimeout: ReturnType<typeof setTimeout> | undefined;
 
-  function showSuccessStatus(fileName: string) {
-    if (!status || !statusText)
+  function showStatus(message: string, type: "success" | "warning") {
+    if (!status || !statusText) {
       throw new Error("Компонент статуса загрузки изображений не найден");
+    }
 
-    statusText.textContent = `Фото загружено: ${fileName}`;
-    status.classList.add("success");
-  }
+    clearTimeout(statusTimeout);
 
-  function showWarningStatus(warning: string) {
-    if (!status || !statusText)
-      throw new Error("Компонент статуса загрузки изображений не найден");
-
-    statusText.textContent = warning;
-    status.classList.add("warning");
-  }
-
-  function resetStatus() {
-    if (!status || !statusText)
-      throw new Error("Компонент статуса загрузки изображений не найден");
-
-    statusText.textContent = `Фотки можно перетащить сюда`;
     status.classList.remove("success", "warning");
+    status.classList.add(type);
+    statusText.textContent = message;
+
+    statusTimeout = setTimeout(() => {
+      status.classList.remove("success", "warning");
+      statusText.textContent = "Фотки можно перетащить сюда";
+    }, 5000);
   }
 
   function saveImageKeys() {
