@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import Button from "./Button.astro";
 
 interface Props {
   error: string | undefined;
@@ -9,11 +10,14 @@ interface Props {
 const { error, hidden = false } = Astro.props;
 ---
 
-<div class="errorBlock" hidden={hidden}>
+<div class="errorBlock" hidden={hidden} role="status">
   <Icon class="size-8" name="warning" title="Ошибка" />
   <p id="error-message" role="alert">
     {error}
   </p>
+  <Button variant="destructive" id="close-error"
+    ><Icon name="x" title="Закрыть" /></Button
+  >
 </div>
 
 <style>
@@ -22,14 +26,34 @@ const { error, hidden = false } = Astro.props;
     border: var(--border-width) solid var(--destructive);
     background-color: var(--destructive-foreground);
     border-radius: var(--radius-md);
-    padding: var(--spacing-3xs) var(--spacing-2xs);
+    padding: var(--spacing-3xs);
     width: fit-content;
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: var(--spacing-3xs);
     & p {
+      width: fit-content;
+      max-width: 45ch;
       font-size: var(--text-sm);
+      @media (width < 768px) {
+        font-size: var(--text-xs);
+      }
+    }
+    & button {
+      padding: var(--spacing-2xs);
     }
   }
 </style>
+
+<script>
+  const errorBlock = document.querySelector(".errorBlock") as HTMLElement;
+  const galleryErrorMessage = errorBlock.querySelector(
+    "#error-message",
+  ) as HTMLParagraphElement;
+
+  document.querySelector("#close-error")?.addEventListener("click", (e) => {
+    errorBlock.hidden = true;
+    galleryErrorMessage.textContent = "";
+  });
+</script>
