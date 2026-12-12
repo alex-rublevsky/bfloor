@@ -77,10 +77,12 @@
   --spacing-2xl: var(--space-2xl);
   --spacing-3xl: var(--space-3xl);
 
-  --radius-xs: var(--spacing-2xs);
+  --inset-3xs: calc(var(--spacing-3xs) + var(--border-width));
+  --inset-2xs: calc(var(--spacing-2xs) + var(--border-width));
+
   --radius-sm: var(--spacing-xs);
-  --radius-md: var(--spacing-md);
-  --radius-lg: var(--spacing-lg);
+  --radius-md: calc(var(--radius-sm) + var(--inset-3xs));
+  --radius-lg: calc(var(--radius-sm) + var(--inset-2xs));
 }
 
 :root {
@@ -210,7 +212,7 @@
   select,
   textarea {
     border: var(--border-width) solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     background-color: transparent;
     font-size: inherit;
     font-family: inherit;
@@ -331,9 +333,8 @@ dialog {
 
 fieldset {
   border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--spacing-2xs) var(--spacing-sm) var(--spacing-xs)
-    var(--spacing-sm);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-2xs);
 }
 
 legend {

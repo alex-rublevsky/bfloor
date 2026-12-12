@@ -282,7 +282,7 @@ considering that this is a native form? -->
             </div>
           </div>
           <div class="inputRowWrapper gap-x-md! gap-y-sm!">
-            <fieldset class="inline-max">
+            <fieldset class="storeLocations">
               <legend class="text-base!">В наличии в магазинах</legend>
               <div class="flex flex-wrap shrink-0 gap-x-sm gap-y-2xs">
                 {
@@ -591,6 +591,10 @@ considering that this is a native form? -->
 
   fieldset {
     margin-top: var(--spacing-md);
+    &.storeLocations {
+      inline-size: max-content;
+      border-radius: var(--radius-md);
+    }
   }
 
   .attribute-control {
@@ -666,7 +670,7 @@ considering that this is a native form? -->
       gap: var(--spacing-3xs);
       border: var(--border-width) solid var(--border);
       padding: var(--spacing-2xs);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-lg);
       counter-increment: variation;
 
       &::after {

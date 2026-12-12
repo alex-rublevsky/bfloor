@@ -71,7 +71,6 @@ const hasError = !!error;
     padding-inline: var(--spacing-xs);
     padding-block: 0.5em;
     border: var(--border-width) solid var(--border);
-    border-radius: var(--radius-sm);
     cursor: pointer;
     anchor-name: --select-anchor;
     anchor-scope: --select-anchor;
@@ -103,7 +102,7 @@ const hasError = !!error;
     margin: var(--spacing-3xs);
     border: var(--border-width) solid var(--border);
     /*TODO: why does the supposed var(--radius-sm) appear larger here? fix the 0.5rem*/
-    border-radius: 0.5rem;
+    border-radius: var(--radius-sm);
     background: var(--background);
     box-shadow: 0 1px 15px 0 rgba(0, 0, 0, 0.15);
   }
