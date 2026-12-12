@@ -35,7 +35,9 @@ const { images } = Astro.props;
   </div>
 
   <label id="status">
-    <Icon name="check" title="Успешно" />Фотки можно перетащить сюда</label
+    <Icon name="check" title="Успешно" id="successIcon" />
+    <Icon name="warning" title="Внимание" id="warningIcon" />Фотки можно
+    перетащить сюда</label
   >
   <ErrorBlock error="" hidden={true} />
 
@@ -59,18 +61,24 @@ const { images } = Astro.props;
       text-align: center;
 
       & svg {
-        visibility: hidden;
-        display: inline;
+        display: none;
         width: 2rem;
         height: auto;
         margin-bottom: var(--spacing-3xs);
         margin-right: var(--spacing-3xs);
       }
 
+      &.warning {
+        color: var(--destructive);
+        & svg#warningIcon {
+          display: inline;
+        }
+      }
+
       &.success {
         color: var(--success);
-        & svg {
-          visibility: visible;
+        & svg#successIcon {
+          display: inline;
         }
       }
     }
@@ -134,7 +142,7 @@ const { images } = Astro.props;
 
 <!-- TODO: add drag n drop -->
 <script>
-  import { BASE_IMAGE_URL } from "@/constants";
+  import { BASE_IMAGE_URL, ALLOWED_IMAGE_TYPES } from "@/constants";
 
   const dropArea = document.querySelector("#drop-area") as HTMLElement;
   if (!dropArea) throw new Error("Компонент загрузки изображений не найден");
@@ -159,8 +167,8 @@ const { images } = Astro.props;
     throw new Error("Не найдены элементы компонента загрузки фото");
   }
 
-  const imagesErrorBlock = dropArea.querySelector<HTMLElement>(".errorBlock");
-  const imagesErrorMessage =
+  const galleryErrorBlock = dropArea.querySelector<HTMLElement>(".errorBlock");
+  const galleryErrorMessage =
     dropArea.querySelector<HTMLElement>("#error-message");
 
   const imageTileTemplate = dropArea.querySelector(
@@ -174,44 +182,77 @@ const { images } = Astro.props;
     // TODO: considering that an error of not being able to populate this variable is potentially fatal, should i show the error block?
     imageKeys = [];
   }
+  const imageNames = new Set(imageKeys.map((key) => key.split("/").at(-1)));
 
   // TODO: configure bucket's CORS
 
-  newImageInput.addEventListener("change", async () => {
-    const files = Array.from(newImageInput.files ?? []);
-    newImageInput.value = "";
+  dropArea.addEventListener("drop", (e) => {
+    e.preventDefault();
 
-    for (const file of files) {
-      if (imageKeys.length >= 20) {
-        showGalleryError("Лимит в 20 фото достигнут");
-        break;
-      }
+    const files = [...(e.dataTransfer?.items ?? [])]
+      .map((item) => item.getAsFile())
+      .filter((file): file is File => file !== null);
 
-      showLoadingStatus(file.name);
+    if (files.length === 0) return;
 
-      showLocalBlobTilePreview(file);
+    const imageItems = files.filter((item) => item.type.startsWith("image/"));
 
-      try {
-        const key = await uploadFile(file);
+    if (imageItems.length === 0) {
+      showWarningStatus("Выбранные файлы — не картинки");
+      setTimeout(() => {
+        resetStatus();
+      }, 5000);
+      return;
+    }
 
-        imageKeys.push(key);
-        saveImageKeys();
+    if (imageItems.length !== files.length) {
+      showWarningStatus(
+        "Некоторые выбранные файлы — не картинки. Загружаем только картинки",
+      );
+      setTimeout(() => {
+        resetStatus();
+      }, 5000);
+    }
 
-        showSuccessStatus(file.name);
+    handleNewFiles(imageItems);
+  });
 
-        updateLocalBloblPreviewWithActualUrl(key, file.name);
-
-        setTimeout(() => {
-          resetStatus();
-        }, 5000);
-      } catch (error) {
-        showGalleryError(
-          error instanceof Error
-            ? error.message
-            : "Ошибка загрузки изображения",
-        );
+  dropArea.addEventListener("dragover", (e: DragEvent) => {
+    const fileItems = [...e.dataTransfer!.items].filter(
+      (item) => item.kind === "file",
+    );
+    if (fileItems.length > 0) {
+      e.preventDefault();
+      if (fileItems.some((item) => item.type.startsWith("image/"))) {
+        e.dataTransfer!.dropEffect = "copy";
+      } else {
+        e.dataTransfer!.dropEffect = "none";
       }
     }
+  });
+
+  window.addEventListener("drop", (e: DragEvent) => {
+    if ([...e.dataTransfer!.items].some((item) => item.kind === "file")) {
+      e.preventDefault();
+    }
+  });
+
+  window.addEventListener("dragover", (e: DragEvent) => {
+    const fileItems = [...e.dataTransfer!.items].filter(
+      (item) => item.kind === "file",
+    );
+    if (fileItems.length > 0) {
+      e.preventDefault();
+      if (!dropArea.contains(e.target as Node)) {
+        e.dataTransfer!.dropEffect = "none";
+      }
+    }
+  });
+
+  newImageInput.addEventListener("change", async () => {
+    const files = Array.from(newImageInput.files ?? []);
+    handleNewFiles(files);
+    newImageInput.value = "";
   });
 
   gallery.addEventListener("click", (event) => {
@@ -220,13 +261,8 @@ const { images } = Astro.props;
       event.target.type === "button" &&
       event.target.dataset.deleteImage
     ) {
-      const tile = event.target.closest(".tile");
+      const tile = event.target.closest(".tile") as HTMLElement;
       if (tile && gallery.contains(tile)) {
-        // TODO: on image removal:
-        // update imagesInput's value
-        // IF the image is in staged directory, send request to delete it
-        // If it's a previously exisiting image, delete only on product save
-        //
         // TODO: for deleting images, should i use api endpoint like for initiate-put or a server action?
         // const response = await fetch("/api/upload/delete-media", {
         //   method: "POST",
@@ -239,15 +275,105 @@ const { images } = Astro.props;
         //     expectedSize: file.size,
         //   }),
         // });
+
+        const fileName = tile.dataset.fileName;
+
+        if (fileName) {
+          const existingImageKey = imageKeys.find(
+            (imageKey) => imageKey.split("/").at(-1) === fileName,
+          );
+          if (existingImageKey?.includes("staging/")) {
+            // TODO: send request to delete it
+          } else {
+            // delete only on product save
+          }
+
+          imageKeys = imageKeys.filter(
+            (imageKey) => imageKey.split("/").at(-1) !== fileName,
+          );
+          saveImageKeys();
+        }
+
+        cleanUpImageTile(tile.dataset.fileName!);
       }
     }
   });
 
+  async function handleNewFiles(files: File[]) {
+    hideGalleryError();
+
+    const allowed = files.filter((file) => ALLOWED_IMAGE_TYPES.has(file.type));
+
+    if (allowed.length === 0) {
+      showWarningStatus("Выбранные файлы имеют неподдерживаемый формат");
+      return;
+    }
+
+    const rejectedCount = files.length - allowed.length;
+
+    if (rejectedCount > 0) {
+      showWarningStatus(
+        "Некоторые файлы имеют неподдерживаемый формат. Загружаем остальные",
+      );
+
+      setTimeout(() => {
+        resetStatus();
+      }, 5000);
+    }
+
+    for (const file of allowed) {
+      if (imageKeys.length >= 20) {
+        showGalleryError("Лимит в 20 фото достигнут");
+        break;
+      }
+
+      if (imageNames.has(file.name)) {
+        showGalleryError(`Фото с таким названием уже добавлено: ${file.name}`);
+        continue;
+      }
+
+      imageNames.add(file.name);
+
+      // showLoadingStatus(file.name);
+
+      showLocalBlobTilePreview(file);
+
+      try {
+        const key = await uploadFile(file);
+
+        imageKeys.push(key);
+        saveImageKeys();
+
+        showSuccessStatus(file.name);
+
+        updateLocalBloblPreviewWithActualUrl(key, file.name);
+      } catch (error) {
+        imageNames.delete(file.name);
+        showGalleryError(
+          `Ошибка загрузки изображения "${file.name}"${error instanceof Error ? `: ${error.message}` : undefined}`,
+        );
+
+        cleanUpImageTile(file.name);
+      }
+
+      setTimeout(() => {
+        resetStatus();
+      }, 5000);
+    }
+  }
+
+  function hideGalleryError() {
+    if (!galleryErrorBlock || !galleryErrorMessage) return;
+
+    galleryErrorBlock.hidden = true;
+    galleryErrorMessage.textContent = "";
+  }
+
   function showGalleryError(error: string) {
-    if (!imagesErrorBlock || !imagesErrorMessage)
+    if (!galleryErrorBlock || !galleryErrorMessage)
       throw new Error("Элементы компонента ошибки галереи не найдены");
-    imagesErrorBlock.hidden = false;
-    imagesErrorMessage.textContent = error;
+    galleryErrorBlock.hidden = false;
+    galleryErrorMessage.textContent = error;
   }
 
   function updateLocalBloblPreviewWithActualUrl(
@@ -259,12 +385,29 @@ const { images } = Astro.props;
     ) as HTMLElement;
     const img = tile.querySelector("img") as HTMLImageElement;
     tile.classList.remove("loading");
-    //Revoke local object URLs when a preview is replaced or removed — what does this mean?
+    URL.revokeObjectURL(img.src);
     img.src = `${BASE_IMAGE_URL}${imageUrl.replace(/^images\//, "")}`;
   }
 
   function showLocalBlobTilePreview(file: File) {
     addImageTile(URL.createObjectURL(file), file.name);
+  }
+
+  function cleanUpImageTile(fileName: string) {
+    const tile = gallery.querySelector(
+      `[data-file-name="${fileName}"]`,
+    ) as HTMLElement;
+    const img = tile.querySelector("img") as HTMLImageElement;
+
+    if (img.src.startsWith("blob:")) {
+      URL.revokeObjectURL(img.src);
+      console.log("revoked blob src from an image that failed to upload");
+    } else if (img.src.includes("staging/")) {
+      // TODO: run the server actio to delete it
+      console.log("deleting the image from staging");
+    }
+
+    tile.remove();
   }
 
   function addImageTile(src: string, fileName: string) {
@@ -276,15 +419,16 @@ const { images } = Astro.props;
     tile.dataset.fileName = fileName;
     tile.classList.add("loading");
     img.src = src;
+    img.alt = fileName;
     gallery.append(fragment);
   }
 
-  function showLoadingStatus(fileName: string) {
-    if (!status || !statusText)
-      throw new Error("Компонент статуса загрузки изображений не найден");
-
-    statusText.textContent = `Загружается: ${fileName}`;
-  }
+  //   function showLoadingStatus(fileName: string) {
+  //     if (!status || !statusText)
+  //       throw new Error("Компонент статуса загрузки изображений не найден");
+  //
+  //     statusText.textContent = `Загружается: ${fileName}`;
+  //   }
 
   function showSuccessStatus(fileName: string) {
     if (!status || !statusText)
@@ -294,12 +438,20 @@ const { images } = Astro.props;
     status.classList.add("success");
   }
 
+  function showWarningStatus(warning: string) {
+    if (!status || !statusText)
+      throw new Error("Компонент статуса загрузки изображений не найден");
+
+    statusText.textContent = warning;
+    status.classList.add("warning");
+  }
+
   function resetStatus() {
     if (!status || !statusText)
       throw new Error("Компонент статуса загрузки изображений не найден");
 
     statusText.textContent = `Фотки можно перетащить сюда`;
-    status.classList.remove("success");
+    status.classList.remove("success", "warning");
   }
 
   function saveImageKeys() {

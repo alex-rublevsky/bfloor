@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { S3_BUCKET_NAME } from "astro:env/server";
-import { ALLOWED_TYPES, MAX_SIZE, s3 } from "@/lib/s3";
+import { ALLOWED_IMAGE_TYPES, MAX_SIZE } from "@/constants";
+import { s3 } from "@/lib/s3";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { requireAdmin } from "@/lib/api/requireAdmin";
@@ -27,7 +28,7 @@ export const POST: APIRoute = (async ({ request, locals }) => {
     );
   }
 
-  if (!ALLOWED_TYPES.has(body.contentType)) {
+  if (!ALLOWED_IMAGE_TYPES.has(body.contentType)) {
     return Response.json(
       { error: "Формат файла не поддерживается" },
       { status: 400 },
