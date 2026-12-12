@@ -1,20 +1,15 @@
 // @ts-check
+import { fileURLToPath } from "node:url";
 import node from "@astrojs/node";
 import sitemap from "@astrojs/sitemap";
+import icon from "astro-icon";
 import tailwindcss from "@tailwindcss/vite";
-
-import { fileURLToPath } from "node:url";
-
 import {
   defineConfig,
   envField,
   fontProviders,
   svgoOptimizer,
 } from "astro/config";
-
-import icon from "astro-icon";
-
-// import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
   site: "https://bfloor.ru",
