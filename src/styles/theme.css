@@ -363,14 +363,14 @@ legend {
     font-size: var(--step-5);
     font-weight: 500;
     line-height: 120%;
-    padding-bottom: var(--space-2xs);
+    padding-bottom: var(--space-sm);
   }
 
   h2 {
     font-size: var(--step-4);
     font-weight: 450;
     line-height: 120%;
-    padding-bottom: var(--space-2xs);
+    padding-bottom: var(--space-sm);
   }
 
   h3 {
@@ -395,6 +395,7 @@ legend {
     /*overflow-wrap: break-word;*/
     text-wrap: pretty;
     letter-spacing: 1.3%;
+    text-box: trim-both cap alphabetic;
   }
 }
 
@@ -410,12 +411,13 @@ th,
 blockquote {
   font-size: var(--step-1);
   letter-spacing: 2.5%;
-  line-height: 130%;
+  line-height: 150%;
+  text-box: trim-both cap alphabetic;
 }
 
 .small-paragraph {
   font-size: var(--step--1);
-  line-height: 110%;
+  line-height: 130%;
 }
 
 blockquote {
@@ -581,40 +583,4 @@ blockquote {
 
 hr {
   border-top: var(--border-width) solid var(--border);
-}
-
-.productPrices,
-.productName {
-  padding-inline: var(--spacing-3xs);
-}
-
-.productPrices {
-  display: flex;
-
-  align-items: last baseline;
-
-  .price {
-    font-size: var(--text-md);
-    font-weight: 350;
-    @media (width < 768px) {
-      font-size: var(--text-base);
-      font-weight: normal;
-    }
-  }
-  .discountedPrice {
-    padding-left: var(--spacing-3xs);
-    color: var(--foreground-muted);
-    font-weight: 350;
-    text-decoration: line-through;
-    text-decoration-thickness: 1px;
-  }
-  .fromLabel {
-    padding-right: 0.1em;
-    color: var(--foreground-muted);
-  }
-  @media (width < 768px) {
-    .currencyAndUnit {
-      font-size: var(--text-sm);
-    }
-  }
 }

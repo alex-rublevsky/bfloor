@@ -4,7 +4,7 @@ import { BASE_IMAGE_URL } from "@/constants";
 import Button from "@/components/shared/Button.astro";
 ---
 
-<section class="grid md:grid-cols-2 gap-md">
+<section>
   <Image
     src={BASE_IMAGE_URL + "about/elena.webp"}
     width={2120}
@@ -17,9 +17,7 @@ import Button from "@/components/shared/Button.astro";
   />
 
   <div>
-    <h2 class="text-xl" style="view-transition-name: about-title;">
-      О компании
-    </h2>
+    <h2 style="view-transition-name: about-title;">О компании</h2>
     <p style="view-transition-name: about-paragraph;">
       У нас большой выбор напольных покрытий, для домов, офисов, спортивных
       площадок и других мест отдыха. Мы предоставляем не только
@@ -27,8 +25,19 @@ import Button from "@/components/shared/Button.astro";
       ухода. Наши специалисты квалифицированно установят напольное покрытие и
       дадут рекомендации.
     </p>
-    <Button class="mt-xs w-min" href="/about" variant="tertiary"
-      >Подробнее</Button
-    >
+    <Button href="/about" variant="secondary">Подробнее</Button>
   </div>
 </section>
+<style>
+  section {
+    display: grid;
+    gap: var(--spacing-md);
+    @media (width > 768px) {
+      grid-template-columns: 1fr 1fr;
+    }
+    & a[href="/about"] {
+      width: min-content;
+      margin-top: var(--spacing-sm);
+    }
+  }
+</style>

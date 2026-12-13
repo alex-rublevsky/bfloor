@@ -8,31 +8,37 @@ const totalDiscountedCount = discountedProducts[0]?.totalDiscountedCount ?? 0;
 ---
 
 <section class="no-padding">
-  <!-- TODO: fix when the discount page is added href="catalog/discounted" -->
+  <!-- TODO: fix link when the discount page is added href="catalog/discounted" -->
   <a class="text-link">
-    <h2 class="px-(--section-padding-x) hover:text-accent">
-      Скидки! <sup
-        class="text-sm text-accent inline-block -translate-y-2 -translate-x-1"
-        >{totalDiscountedCount}</sup
-      >
+    <h2>
+      Скидки! <sup>{totalDiscountedCount}</sup>
     </h2>
   </a>
   <div class="overflowSlider">
     {discountedProducts.map((product) => <ProductCard {product} />)}
 
-    <Button
-      href="catalog/discounted"
-      variant="secondary"
-      class="aspect-square group font-medium"
-      >Все скидки <sup
-        class="text-accent! group-hover:text-background! transition-colors duration-170">
-        {totalDiscountedCount}</sup
-      >
+    <!-- TODO: fix link when the discount page is added href="catalog/discounted" -->
+    <Button href="" variant="secondary"
+      >Все скидки <sup> {totalDiscountedCount}</sup>
     </Button>
   </div>
 </section>
 
 <style>
+  sup {
+    color: var(--accent);
+  }
+  h2 {
+    padding-inline: var(--section-padding-x);
+    &:hover {
+      color: var(--accent);
+    }
+    & sup {
+      font-size: var(--text-sm);
+      display: inline-block;
+      translate: -0.25rem -0.5rem;
+    }
+  }
   .overflowSlider {
     --fluid-slider-card-col: clamp(
       8rem,
@@ -43,14 +49,28 @@ const totalDiscountedCount = discountedProducts[0]?.totalDiscountedCount ?? 0;
     gap: var(--spacing-2xs);
     grid-auto-flow: column;
     overflow-x: scroll;
+    overflow-y: hidden;
+    /*scrollbar-gutter: auto;*/
     scroll-snap-type: x proximity;
     grid-auto-columns: var(--fluid-slider-card-col);
-    /* select the children */
+    /*grid-auto-columns: 10rem;*/
     & > :global(*) {
       scroll-snap-align: start;
     }
-  }
-  .overflowSlider:last-child {
-    padding-right: var(--section-padding-x);
+    & > :global(.entity) {
+      padding-bottom: var(--spacing-2xs);
+    }
+    & > :last-child {
+      padding-right: var(--section-padding-x);
+      font-weight: 500;
+      place-items: center;
+      aspect-ratio: 1;
+
+      &:hover {
+        sup {
+          color: var(--background);
+        }
+      }
+    }
   }
 </style>

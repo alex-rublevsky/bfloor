@@ -52,10 +52,13 @@ const variantClasses: Record<Variant, string> = {
 };
 
 const sizeClasses: Record<Size, string> = {
-  sm: "px-2xs py-3xs text-sm",
-  default: "px-xs py-2xs",
-  lg: "py-2xs px-sm text-md font-normal [&_svg]:size-6",
-  pagination: "hideSpinner px-2xs py-3xs text-sm md:px-xs md:text-base",
+  sm: "sm",
+  default: "default",
+  lg: "lg",
+  // TODO: pretty sure the hideSpinner class can be removed
+  // though the approach with it should be updated to use display:hidden for the "еще" button in the bottom navbar not to be affected
+  // pagination: "pagination hideSpinner",
+  pagination: "pagination",
 };
 
 const variantClass = variantClasses[resolvedVariant];
@@ -107,9 +110,12 @@ const composedClass = `${variantClass ? ` ${variantClass}` : ""}${sizeClass ? ` 
     }
     & .contentWrapper {
       font-size: inherit;
-      align-items: center;
-      gap: var(--spacing-3xs);
-      display: inline-flex;
+      &:has(svg) {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-3xs);
+        line-height: 0;
+      }
     }
   }
 
@@ -148,6 +154,44 @@ const composedClass = `${variantClass ? ` ${variantClass}` : ""}${sizeClass ? ` 
   button:disabled,
   button[aria-disabled="true"] {
     cursor: not-allowed;
+  }
+
+  .sm {
+    padding-top: 0.55em;
+    padding-bottom: 0.6em;
+    padding-inline: 0.8em;
+    font-size: var(--text-sm);
+  }
+
+  .default {
+    padding-top: 0.85em;
+    padding-bottom: 0.9em;
+    padding-inline: 0.95em;
+  }
+
+  .lg {
+    padding-top: 0.85em;
+    padding-bottom: 0.9em;
+    padding-inline: 1.1em;
+    font-size: var(--text-md);
+    font-weight: normal;
+    & svg {
+      width: 1.5rem;
+      height: auto;
+    }
+  }
+
+  .pagination {
+    width: 2rem;
+    height: auto;
+    aspect-ratio: 1;
+    padding: 0.3em;
+    place-items: center;
+    font-size: var(--text-sm);
+    @media (width >= 768px) {
+      width: 2.3rem;
+      font-size: var(--text-base);
+    }
   }
 
   .primary {

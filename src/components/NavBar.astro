@@ -6,7 +6,7 @@ import { Icon } from "astro-icon/components";
 ---
 
 <nav>
-  <div class="flex gap-sm items-center">
+  <div class="desktopLogoAndCatalog">
     <a href="/" class="self-center">
       <Icon class="h-6 w-auto" name="logo" title="Лого BeautyFloor" />
     </a>
@@ -19,7 +19,7 @@ import { Icon } from "astro-icon/components";
     <PagefindConfig excerpt-length="10" />
     <pagefind-input placeholder="Поиск"></pagefind-input>
   </div> -->
-  <div class="hidden md:flex md:gap-xs xl:items-stretch whitespace-nowrap">
+  <div class="desktopLinks">
     <a href="/services" class="text-link">Укладка</a>
     <a href="/delivery" class="text-link">Доставка</a>
     <a href="/contact" class="text-link">Контакты и Адреса</a>
@@ -47,11 +47,29 @@ import { Icon } from "astro-icon/components";
   <pagefind-results show-images="true"></pagefind-results>
 </div> -->
 <style>
-  .text-link {
-    align-self: center;
-  }
   nav {
     display: none;
+
+    & .text-link {
+      align-self: center;
+    }
+
+    & .desktopLogoAndCatalog {
+      display: flex;
+      gap: var(--spacing-sm);
+      align-items: center;
+    }
+
+    & .desktopLinks {
+      display: none;
+      @media (width > 768px) {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: end;
+        gap: var(--spacing-3xs) var(--spacing-xs);
+        white-space: nowrap;
+      }
+    }
     @media (width > 768px) {
       position: sticky;
       inset: 0;

@@ -12,7 +12,7 @@ const { error, hidden = false } = Astro.props;
 
 <div class="errorBlock" hidden={hidden} role="status">
   <Icon class="size-8" name="warning" title="Ошибка" />
-  <p id="error-message" role="alert">
+  <p id="error-message" role="alert" class="small-paragraph">
     {error}
   </p>
   <Button variant="destructive" id="close-error"
@@ -36,9 +36,7 @@ const { error, hidden = false } = Astro.props;
       width: fit-content;
       max-width: 45ch;
       font-size: var(--text-sm);
-      @media (width < 768px) {
-        font-size: var(--text-xs);
-      }
+      padding-block: var(--spacing-2xs);
     }
     & button {
       padding: var(--spacing-2xs);

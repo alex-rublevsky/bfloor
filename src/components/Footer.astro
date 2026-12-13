@@ -1,5 +1,26 @@
 <section>
+  <div class="firstBlock small-paragraph">
+    <p>
+      Данный интернет-сайт носит исключительно информационный характер, вся
+      информация носит ознакомительный характер и ни при каких условиях не
+      является публичной офертой.
+    </p>
+    <div class="links">
+      <!-- TODO:
+       <a href="/privacy-policy">Политика Конфиденциальности</a>
+       <a>Изменить настройки cookie</a> -->
+
+      <p>
+        Понравился сайт? <a href="https://t.me/alexrublevsky"
+          >Написать разработчику</a
+        >
+      </p>
+    </div>
+  </div>
   <dl>
+    <div>
+      <dt>Магазин напольных покрытий</dt>
+    </div>
     <div>
       <dt>ИП</dt>
       <dd>Рублевская Елена Валерьевна</dd>
@@ -13,52 +34,54 @@
       <dd>319253600035793</dd>
     </div>
   </dl>
-  <div>
-    <p>
-      Данный интернет-сайт носит исключительно информационный характер, вся
-      информация носит ознакомительный характер и ни при каких условиях не
-      является публичной офертой.
-    </p>
-    <p>
-      Понравился сайт? <a href="https://t.me/alexrublevsky"
-        >Написать разработчику</a
-      >
-    </p>
-  </div>
 </section>
 
 <style>
   section {
-    /*padding-bottom: 0;*/
     padding-top: var(--spacing-sm);
     padding-bottom: var(--spacing-2xl);
-    /*width: 100%;*/
     display: flex;
     flex-wrap: wrap;
+    align-items: end;
     justify-content: space-between;
+    gap: var(--spacing-md);
+    @media (width > 768px) {
+      padding-bottom: var(--section-padding-x);
+    }
+    & .firstBlock {
+      display: grid;
+      gap: var(--spacing-2xs);
+      & > p {
+        color: var(--foreground-muted);
+        padding-bottom: var(--spacing-3xs);
+      }
 
-    gap: var(--spacing-lg);
-
-    & p {
-      font-size: var(--text-xs);
-      width: 45ch;
-      & a {
+      & a,
+      p {
         font-size: inherit;
+        line-height: inherit;
+        max-width: 45ch;
       }
-      &:nth-child(2) {
-        font-size: var(--text-sm);
+      & .links {
+        display: grid;
+        gap: var(--spacing-2xs);
+        & a {
+          display: block;
+        }
+
+        & p a {
+          font-size: inherit;
+          display: inline;
+          color: var(--accent);
+        }
       }
     }
-    & p:first-child {
-      color: var(--foreground-muted);
-      padding-bottom: var(--spacing-3xs);
-    }
+
     & dl {
       display: grid;
-      gap: var(--spacing-3xs);
+      gap: var(--spacing-xs);
       width: fit-content;
       align-self: flex-end;
-      /*margin-inline: auto;*/
 
       & div {
         display: flex;
@@ -75,16 +98,6 @@
         & dt {
           color: var(--foreground-muted);
         }
-      }
-    }
-
-    /*TODO: make this truly responsive*/
-    @media (width >=768px) {
-      grid-template-columns: 1fr 1fr;
-      padding-block: var(--spacing-sm);
-      /*TODO: this results in inconsistent order on tablet sizes. switches back and forth*/
-      & dl {
-        order: 1;
       }
     }
   }

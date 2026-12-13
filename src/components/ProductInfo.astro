@@ -53,8 +53,8 @@ const discountedPrice = discountedValue
 
 <!-- TODO: add table every 2nd row styling like in /services -->
 <div class="infoBlock">
-  <h1 class="text-lg! leading-[1.35] pb-2xs">
-    {product.name ? product.name : null}
+  <h1>
+    {product.name ? product.name : undefined}
   </h1>
   <!-- TODO: use <output> for showing the total price with quantity: https://youtu.be/HgNDii20FG4?si=XU0n5vSZ9-pEnSjs -->
   <div
@@ -111,6 +111,8 @@ const discountedPrice = discountedValue
 
   <style>
     .productPrices {
+      padding-block: 0.7em;
+      padding-inline: 0;
       .price {
         font-size: var(--text-lg);
       }
@@ -303,7 +305,7 @@ const discountedPrice = discountedValue
     product.attributes.length > 0 ? (
       <>
         <hr />
-        <dl class="mt">
+        <dl>
           {product.attributes.map((attribute) => (
             <div class="description-row">
               <dt>{attribute.name}:</dt>
@@ -340,6 +342,9 @@ const discountedPrice = discountedValue
 </div>
 
 <style>
+  h1 {
+    font-size: var(--text-lg);
+  }
   .infoBlock {
     container-type: inline-size;
     width: 100%;
@@ -413,7 +418,7 @@ const discountedPrice = discountedValue
   dl {
     padding-block: var(--spacing-xs);
     display: grid;
-    gap: var(--spacing-3xs);
+
     & a,
     .brand-name {
       white-space: nowrap;
@@ -422,32 +427,37 @@ const discountedPrice = discountedValue
     & .brand-name {
       color: inherit;
     }
-  }
-
-  & .brand-image {
-    translate: var(--spacing-3xs);
-    padding: var(--spacing-3xs);
-    &:hover {
-      background-color: var(--muted);
+    & .brand-image {
+      translate: var(--spacing-3xs);
+      padding: var(--spacing-3xs);
+      &:hover {
+        background-color: var(--muted);
+      }
     }
-  }
 
-  & .description-row {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    gap: var(--spacing-2xs);
+    /*&.attributes .description-row {
+      &:nth-of-type(2n) {
+        background-color: alpha(from var(--muted) / 20%);
+      }
+    }*/
+    & .description-row {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      gap: var(--spacing-2xs);
+      padding-block: var(--spacing-2xs);
 
-    & .locationEntries {
-      text-align: right;
-    }
-    & dt {
-      white-space: nowrap;
-    }
-    & dd,
-    dt,
-    span {
-      font-size: inherit;
+      & .locationEntries {
+        text-align: right;
+      }
+      & dt {
+        white-space: nowrap;
+      }
+      & dd,
+      dt,
+      span {
+        font-size: inherit;
+      }
     }
   }
 
@@ -493,9 +503,19 @@ const discountedPrice = discountedValue
     padding: var(--spacing-2xs);
     border: var(--border-width) solid var(--border);
     margin-block: var(--spacing-sm);
+    & div {
+      display: grid;
+      gap: var(--spacing-sm);
+
+      & p {
+        line-height: 125%;
+      }
+    }
+
     & svg {
       width: 2rem;
       height: auto;
+      padding-bottom: 0.5em;
     }
 
     @container (width > 35ch) {
