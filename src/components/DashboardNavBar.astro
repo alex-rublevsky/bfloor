@@ -59,6 +59,7 @@ const createItems = [
   },
 ];
 
+//"match exact" does not consider /dashboard/ to be dashboard, and hightlights/add respective buttons only when on /dashboard.
 const isActive = (href: string, match: "exact" | "prefix") =>
   match === "exact"
     ? pathname === href
@@ -72,6 +73,7 @@ const hasCreateButton = (href: string) => pathname === href;
     <div class="leftBlock">
       <div class="navItemsWrapper">
         <!-- TODO: all button variants except for ghost have bg-transition class. why does it not work in these links? -->
+        <!-- TODO: mobile navbar to have most entries under "еще" dropdown -->
         {
           navItems.map((item) => (
             <Button
@@ -96,6 +98,7 @@ const hasCreateButton = (href: string) => pathname === href;
         createItems.map((item) => (
           <Button
             class="createButton"
+            size="sm"
             href={item.hrefTo}
             data-entity={item.dataEntity ?? undefined}
             data-mode={item.commandFor ? "create" : undefined}
@@ -109,30 +112,21 @@ const hasCreateButton = (href: string) => pathname === href;
       }
     </div>
 
-    <Button class="store-button desktop" variant="tertiary" href="/"
+    <Button size="sm" class="store-button desktop" variant="tertiary" href="/"
       >Магазин</Button
     >
   </div>
   <div data-selection-actions inert aria-hidden="true">
-    <Button data-selection-edit variant="primary" size="lg">
-      Изменить выбранные
-    </Button>
-    <Button data-selection-duplicate variant="primary" size="lg">
-      Создать копии
-    </Button>
-    <Button data-selection-all variant="tertiary" size="lg">
-      Выбрать все
-    </Button>
-    <Button data-selection-cancel variant="tertiary" size="lg">
+    <Button data-selection-edit variant="primary"> Изменить выбранные </Button>
+    <Button data-selection-duplicate variant="primary"> Создать копии </Button>
+    <Button data-selection-all variant="tertiary"> Выбрать все </Button>
+    <Button data-selection-cancel variant="tertiary">
       Отменить выделение
     </Button>
   </div>
 </nav>
 
 <style>
-  a {
-    display: block;
-  }
   nav {
     display: grid;
     position: fixed;
@@ -186,9 +180,9 @@ const hasCreateButton = (href: string) => pathname === href;
       pointer-events: none;
       grid-area: 1 / 1;
       transition:
-        opacity 170ms ease,
-        translate 170ms ease,
-        visibility 170ms;
+        opacity 320ms ease,
+        translate 320ms ease,
+        visibility 320ms ease;
     }
 
     & [data-selection-default] {
@@ -198,6 +192,9 @@ const hasCreateButton = (href: string) => pathname === href;
     }
 
     & [data-selection-actions] {
+      position: absolute;
+      right: 0;
+      top: 0;
       margin-left: auto;
       opacity: 0;
       translate: 0 0.4rem;

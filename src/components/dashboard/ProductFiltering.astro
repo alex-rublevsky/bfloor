@@ -78,9 +78,7 @@ const selectedCollectionId = collectionBelongsToBrand ? collectionId : "";
       { value: "all", label: `Все (${count})` },
     ]}
   />
-  <Checkbox name="problematic" checked={problematic}>
-    Проблемные
-  </Checkbox>
+  <Checkbox name="problematic" checked={problematic}> Проблемные </Checkbox>
 </div>
 
 <style>
@@ -94,11 +92,9 @@ const selectedCollectionId = collectionBelongsToBrand ? collectionId : "";
 
     opacity: 1;
     translate: 0 0;
-    visibility: visible;
     transition:
-      opacity 170ms ease,
-      translate 170ms ease,
-      visibility 170ms;
+      opacity 320ms ease,
+      translate 320ms ease;
 
     @media (width < 768px) {
       padding-top: var(--spacing-md);
@@ -108,7 +104,6 @@ const selectedCollectionId = collectionBelongsToBrand ? collectionId : "";
   .filtersBlock[data-hidden="true"] {
     opacity: 0;
     translate: 0 -0.4rem;
-    visibility: hidden;
     pointer-events: none;
   }
 </style>
@@ -133,11 +128,13 @@ const selectedCollectionId = collectionBelongsToBrand ? collectionId : "";
   );
   const pageSizeSelect =
     filters.querySelector<HTMLSelectElement>("#select-pageSize")!;
-  const problematicCheckbox =
-    filters.querySelector<HTMLInputElement>('input[name="problematic"]')!;
+  const problematicCheckbox = filters.querySelector<HTMLInputElement>(
+    'input[name="problematic"]',
+  )!;
   problematicCheckbox.addEventListener("change", () => {
     const url = new URL(location.href);
-    if (problematicCheckbox.checked) url.searchParams.set("problematic", "true");
+    if (problematicCheckbox.checked)
+      url.searchParams.set("problematic", "true");
     else url.searchParams.delete("problematic");
     url.searchParams.delete("page");
     window.location.replace(url);
