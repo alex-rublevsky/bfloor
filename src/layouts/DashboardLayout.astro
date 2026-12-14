@@ -13,3 +13,20 @@ import DashboardNavBar from "@/components/DashboardNavBar.astro";
     <slot />
   </body>
 </html>
+
+<script>
+  document.addEventListener(
+    "error",
+    (event) => {
+      const image = event.target;
+
+      if (!(image instanceof HTMLImageElement)) return;
+      if (image.dataset.fallbackApplied) return;
+
+      image.dataset.fallbackApplied = "true";
+      image.src = "/broken-image.svg";
+      image.alt = "Сломанная картинка";
+    },
+    true,
+  );
+</script>
