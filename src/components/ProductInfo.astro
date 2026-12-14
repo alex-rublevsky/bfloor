@@ -305,7 +305,7 @@ const discountedPrice = discountedValue
     product.attributes.length > 0 ? (
       <>
         <hr />
-        <dl>
+        <dl class="attributes">
           {product.attributes.map((attribute) => (
             <div class="description-row">
               <dt>{attribute.name}:</dt>
@@ -435,17 +435,17 @@ const discountedPrice = discountedValue
       }
     }
 
-    /*&.attributes .description-row {
+    &.attributes .description-row {
       &:nth-of-type(2n) {
         background-color: alpha(from var(--muted) / 20%);
       }
-    }*/
+    }
     & .description-row {
       display: flex;
       flex-direction: row;
       justify-content: space-between;
       gap: var(--spacing-2xs);
-      padding-block: var(--spacing-2xs);
+      padding-block: 0.65em;
 
       & .locationEntries {
         text-align: right;
