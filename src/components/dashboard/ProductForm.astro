@@ -139,14 +139,18 @@ considering that this is a native form? -->
       creating ? actions.product.createProduct : actions.product.updateProduct,
     )}>
     {!creating && <input type="hidden" name="id" value={product.id} />}
-    <div class="flex flex-row flex-wrap gap-xs items-center">
-      <h1 class="text-lg pb-3xs">
+    <div class="header">
+      <h1>
         {creating ? "Создание товара" : "Редактирование товара"}
       </h1>
       {
         !creating && product.slug && (
-          <Button size="sm" class="" href={`/product/${product.slug}`}>
-            <Icon name="eye" title="Открыть в новой вкладке" />В магазине
+          <Button
+            variant="tertiary"
+            size="sm"
+            href={`/product/${product.slug}`}>
+            <Icon name="eye" title="Посмотреть" />
+            Открыть товар в магазине
           </Button>
         )
       }
@@ -470,14 +474,15 @@ considering that this is a native form? -->
         )
       }
     </div>
-    <div>
-      <p class="text-foreground-muted">
-        Последнее изменение: <span class="text-inherit"
+    <div class="productMetadata">
+      <p>
+        Последнее изменение товара: <span class="text-inherit"
           >{formatTime(product.updatedAt)}</span
         >
       </p>
-      <p class="text-foreground-muted">
-        Создан: <span class="text-inherit">{formatTime(product.createdAt)}</span
+      <p>
+        Создание товара: <span class="text-inherit"
+          >{formatTime(product.createdAt)}</span
         >
       </p>
     </div>
@@ -552,8 +557,29 @@ considering that this is a native form? -->
 </section>
 
 <style>
+  section {
+    padding-bottom: 0;
+  }
   #product-form {
     container-type: inline-size;
+    & .header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-xs);
+      align-items: center;
+      padding-block: var(--spacing-xs);
+      & h1 {
+        font-size: var(--text-lg);
+        padding-bottom: var(--spacing-3xs);
+      }
+    }
+    & .productMetadata {
+      color: var(--foreground-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-md);
+      margin-block: var(--spacing-md);
+    }
   }
 
   .generalInputs {
@@ -574,6 +600,7 @@ considering that this is a native form? -->
   }
 
   .markdown-inputs-wrapper {
+    margin-top: var(--spacing-md);
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: start;
@@ -585,7 +612,9 @@ considering that this is a native form? -->
   }
 
   fieldset {
-    margin-top: var(--spacing-md);
+    &:not(.generalInputs) {
+      margin-top: var(--spacing-md);
+    }
     &.storeLocations {
       inline-size: max-content;
       border-radius: var(--radius-md);
