@@ -30,15 +30,13 @@ function actionUrl(action: { toString(): string }) {
   return `?${params.toString()}`;
 }
 
-// TODO: load all in parallel with Promise.all()
-// // const [categories, brandsWithCollections, attributesWithValues] =
-//   await Promise.all([
-//     getAllCategories(),
-//     getBrandsWithCollections(),
-//     getAllAttributesWithValues(),
-//   ]);
+const [categories, brandsWithCollections, attributesWithValues] =
+  await Promise.all([
+    getAllCategories(),
+    getBrandsWithCollections(),
+    getAllAttributesWithValues(),
+  ]);
 
-const categories = await getAllCategories();
 const categoryPolicies = Object.fromEntries(
   categories.map(({ id, hiddenAttributes }) => [
     String(id),
@@ -49,7 +47,6 @@ const selectedCategoryHiddenAttributes = new Set(
   categoryPolicies[String(product.categoryId)] ?? [],
 );
 
-const brandsWithCollections = await getBrandsWithCollections();
 const collectionsByBrand = Object.fromEntries(
   brandsWithCollections.map((brand) => [
     String(brand.id),
@@ -59,8 +56,6 @@ const collectionsByBrand = Object.fromEntries(
     })),
   ]),
 );
-
-const attributesWithValues = await getAllAttributesWithValues();
 
 const selectedUnitOfMeasurement = product.unitOfMeasurement
   ? String(product.unitOfMeasurement)
