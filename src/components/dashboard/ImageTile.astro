@@ -20,6 +20,23 @@ const imageSrc = image ? `${BASE_IMAGE_URL}${image}` : undefined;
     <Icon name="spinner" title="Загрузка" class="animate-spin" />
     <span class="label"></span>
   </div>
+
+  <div class="moveIcons">
+    <Button
+      data-move-left
+      size="sm"
+      variant="tertiary"
+      aria-label="Сдвинуть назад">
+      <Icon name="arrow" title="Сдвинуть назад" /></Button
+    >
+    <Button
+      data-move-right
+      size="sm"
+      variant="tertiary"
+      aria-label="Сдвинуть дальше">
+      <Icon name="arrow" title="Сдвинуть дальше" /></Button
+    >
+  </div>
   <img
     src={imageSrc}
     alt=""
@@ -39,7 +56,30 @@ const imageSrc = image ? `${BASE_IMAGE_URL}${image}` : undefined;
     display: grid;
     grid-template-areas: "stack";
 
-    &:not(.loading):hover [data-delete-image] {
+    .moveIcons {
+      visibility: hidden;
+      grid-area: stack;
+      z-index: 9;
+      place-self: end start;
+      margin: var(--spacing-3xs);
+      display: grid;
+      grid-auto-flow: column;
+      gap: var(--spacing-3xs);
+      width: fit-content;
+      & button {
+        padding: var(--spacing-3xs);
+
+        &[data-move-left] svg {
+          rotate: -90deg;
+        }
+        &[data-move-right] svg {
+          rotate: 90deg;
+        }
+      }
+    }
+
+    &:not(.loading):not(.deleting):hover [data-delete-image],
+    &:not(.loading):not(.deleting):hover .moveIcons {
       visibility: visible;
     }
 

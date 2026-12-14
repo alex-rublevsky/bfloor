@@ -52,6 +52,9 @@ const { images } = Astro.props;
 
 <style>
   #drop-area {
+    position: sticky;
+    margin-top: var(--spacing-xs);
+    top: 4rem;
     padding: var(--spacing-2xs);
     border-radius: var(--radius-lg);
     border: var(--border-width) solid var(--border);
@@ -147,6 +150,7 @@ const { images } = Astro.props;
         padding: var(--spacing-3xs);
         aspect-ratio: 1;
         display: flex;
+        gap: var(--spacing-xs);
         flex-direction: column;
         justify-content: center;
         align-items: center;
@@ -172,7 +176,7 @@ const { images } = Astro.props;
         }
 
         & .plus {
-          font-size: 2.5rem;
+          font-size: 3.5rem;
           font-weight: 100;
           color: var(--secondary);
           transition: color 170ms ease-out;
@@ -239,12 +243,17 @@ const { images } = Astro.props;
   ) as HTMLTemplateElement;
 
   let imageKeys: string[];
+  let activeUploads = 0;
+  let pendingDeletions = 0;
+
   try {
     imageKeys = JSON.parse(allImagesInput.value);
   } catch {
     // TODO: considering that an error of not being able to populate this variable is potentially fatal, should i show the error block?
     imageKeys = [];
   }
+
+  updateTileButtons();
 
   const imageNames = new Set(imageKeys.map(getFileNameFromImageKey));
 
@@ -324,23 +333,73 @@ const { images } = Astro.props;
     const target = event.target;
     if (!(target instanceof Element)) return;
 
-    const button = target.closest<HTMLButtonElement>(
-      "button[data-delete-image]",
-    );
+    const button = target.closest<HTMLButtonElement>("button");
     if (!button || !gallery.contains(button)) return;
 
     const tile = button.closest<HTMLElement>(".tile");
     if (!tile || !gallery.contains(tile)) return;
 
+    const galleryBusy = isGalleryBusy();
+
+    // TODO: would it be sufficient to only keep galleryBusy in the check below?
+    if (
+      galleryBusy ||
+      tile.classList.contains("loading") ||
+      tile.classList.contains("deleting")
+    ) {
+      return;
+    }
+
+    if (button.matches("[data-move-left], [data-move-right]")) {
+      const tiles = Array.from(gallery.querySelectorAll<HTMLElement>(".tile"));
+      const index = tiles.indexOf(tile);
+      const direction = button.hasAttribute("data-move-left") ? -1 : 1;
+      const neighbor = tiles[index + direction];
+
+      if (!neighbor) return;
+
+      // Move the tile one position in the requested direction.
+      if (direction < 0) {
+        gallery.insertBefore(tile, neighbor);
+      } else {
+        gallery.insertBefore(neighbor, tile);
+      }
+
+      // Keep the submitted hidden input in the same order as the gallery.
+      imageKeys = Array.from(
+        gallery.querySelectorAll<HTMLElement>(".tile[data-image-key]"),
+        (imageTile) => imageTile.dataset.imageKey!,
+      );
+      saveImageKeys();
+      updateTileButtons();
+      return;
+    }
+
+    if (!button.matches("[data-delete-image]")) return;
+
     const key = tile.dataset.imageKey;
 
     if (key?.startsWith(STAGING_PREFIX)) {
       tile.classList.add("deleting");
-      const { error } = await actions.product.deleteStagedImage({ key });
-      if (error) {
-        tile.classList.remove("deleting");
-        showGalleryError(error.message);
+      setDeletionInProgress(true);
+
+      try {
+        const { error } = await actions.product.deleteStagedImage({ key });
+
+        if (error) {
+          showGalleryError(error.message);
+          return;
+        }
+      } catch (error) {
+        showGalleryError(
+          error instanceof Error
+            ? `Не удалось удалить изображение: ${error.message}`
+            : "Не удалось удалить изображение",
+        );
         return;
+      } finally {
+        tile.classList.remove("deleting");
+        setDeletionInProgress(false);
       }
     }
 
@@ -352,6 +411,50 @@ const { images } = Astro.props;
 
     cleanUpImageTile(tile);
   });
+
+  function isGalleryBusy() {
+    return activeUploads > 0 || pendingDeletions > 0;
+  }
+
+  function setDeletionInProgress(deleting: boolean) {
+    pendingDeletions = Math.max(0, pendingDeletions + (deleting ? 1 : -1));
+
+    dropArea.dispatchEvent(
+      new CustomEvent("media-state-change", {
+        bubbles: true,
+        detail: {
+          uploading: isGalleryBusy(),
+        },
+      }),
+    );
+    updateTileButtons();
+  }
+
+  function updateTileButtons() {
+    const tiles = Array.from(gallery.querySelectorAll<HTMLElement>(".tile"));
+    const galleryBusy = isGalleryBusy();
+
+    tiles.forEach((tile, index) => {
+      // TODO: would it be sufficient to only check the galleryBusy variable here?
+      const tileBusy =
+        galleryBusy ||
+        tile.classList.contains("loading") ||
+        tile.classList.contains("deleting");
+
+      const leftButton =
+        tile.querySelector<HTMLButtonElement>("[data-move-left]");
+      const rightButton =
+        tile.querySelector<HTMLButtonElement>("[data-move-right]");
+      const deleteButton = tile.querySelector<HTMLButtonElement>(
+        "[data-delete-image]",
+      );
+
+      if (leftButton) leftButton.disabled = tileBusy || index === 0;
+      if (rightButton)
+        rightButton.disabled = tileBusy || index === tiles.length - 1;
+      if (deleteButton) deleteButton.disabled = tileBusy;
+    });
+  }
 
   function getFileNameFromImageKey(key: string): string {
     return key.slice(key.lastIndexOf("/") + 1);
@@ -431,12 +534,16 @@ const { images } = Astro.props;
   }
 
   function setUploadInProgress(uploading: boolean) {
+    activeUploads = Math.max(0, activeUploads + (uploading ? 1 : -1));
+    dropArea.classList.toggle("uploading", activeUploads > 0);
+
     dropArea.dispatchEvent(
       new CustomEvent("media-state-change", {
         bubbles: true,
-        detail: { uploading },
+        detail: { uploading: isGalleryBusy() },
       }),
     );
+    updateTileButtons();
   }
 
   function hideGalleryError() {
@@ -478,6 +585,7 @@ const { images } = Astro.props;
     }
 
     tile.remove();
+    updateTileButtons();
   }
 
   function addImageTile(src: string, fileName: string): HTMLElement {
@@ -491,6 +599,8 @@ const { images } = Astro.props;
     img.src = src;
     img.alt = fileName;
     gallery.append(fragment);
+
+    updateTileButtons();
 
     return tile;
   }
