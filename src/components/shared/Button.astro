@@ -245,6 +245,15 @@ const composedClass = `${variantClass ? ` ${variantClass}` : ""}${sizeClass ? ` 
       color: var(--background);
       border-color: var(--primary);
     }
+    &:disabled {
+      opacity: 50%;
+      &:hover {
+        background-color: var(--background);
+        color: var(--foreground);
+        border: var(--border-width) solid
+          color-mix(in oklch, var(--muted) 80%, transparent);
+      }
+    }
   }
 
   .ghost {
