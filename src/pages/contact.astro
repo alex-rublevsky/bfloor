@@ -77,11 +77,13 @@ const contactPhones = [
           {
             STORE_LOCATIONS.map((location) => (
               <div class="card" data-location-id={location.id}>
-                <div>
-                  {location.label && <p><b>{location.label}</b></p>}
-                  <p>
-                    {location.address}
-                  </p>
+                <div class="locationInfo">
+                  {location.label && (
+                    <p>
+                      <b>{location.label}</b>
+                    </p>
+                  )}
+                  <p>{location.address}</p>
 
                   {location.description && (
                     <span class="text-sm leading-none">
@@ -90,19 +92,21 @@ const contactPhones = [
                   )}
                 </div>
 
-                <div>
+                <div class="locationHours">
                   <p class="label">Часы работы:</p>
                   {location.openingHours.split("\n").map((hours) => (
                     <p>{hours}</p>
                   ))}
                 </div>
                 <Button
-                  href={`https://yandex.ru/maps/?text=${encodeURIComponent(`Владивосток, ${location.address}`)}`}
-                  class="mt-2xs">
+                  href={location.mapsLink}
+                  target="_blank"
+                  class="mt-2xs"
+                  variant="secondary">
                   Построить маршрут{" "}
                   <Icon
-                    class="size-7 -translate-y-0.5"
-                    name="yandexMaps"
+                    class="size-7 -translate-y-0.5 "
+                    name="2GIS"
                     title="Яндекс Карты"
                   />
                 </Button>
@@ -134,10 +138,20 @@ const contactPhones = [
   }
   .card {
     display: grid;
+    gap: var(--spacing-xs);
     background-color: var(--muted);
     padding: var(--spacing-xs);
     white-space: nowrap;
     margin-bottom: var(--spacing-sm);
+    & .locationInfo {
+      display: grid;
+      gap: var(--spacing-2xs);
+      margin-bottom: var(--spacing-2xs);
+    }
+    & .locationHours {
+      display: grid;
+      gap: var(--spacing-xs);
+    }
   }
   .contact {
     display: flex;

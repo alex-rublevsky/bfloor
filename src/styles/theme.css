@@ -349,6 +349,7 @@ legend {
   }
 
   section {
+    padding-top: var(--spacing-sm);
     padding-left: var(--section-padding-x);
     padding-right: var(--section-padding-x);
     padding-bottom: var(--spacing-lg);
@@ -363,7 +364,7 @@ legend {
     font-size: var(--step-5);
     font-weight: 500;
     line-height: 120%;
-    padding-bottom: var(--space-sm);
+    padding-bottom: var(--space-md);
   }
 
   h2 {
@@ -377,7 +378,7 @@ legend {
     font-size: var(--step-3);
     line-height: 120%;
     font-weight: 400;
-    padding-bottom: var(--space-2xs);
+    padding-bottom: var(--space-sm);
   }
 
   h4 {

@@ -11,7 +11,7 @@ import Button from "@/components/shared/Button.astro";
   description="Доставка по Приморскому краю и регионам России, самовывоз.">
   <main>
     <section>
-      <Image
+      <!-- <Image
         src={BASE_IMAGE_URL + "banners/delivery.jpg"}
         width={2402}
         height={1600}
@@ -19,7 +19,7 @@ import Button from "@/components/shared/Button.astro";
         loading="lazy"
         class="skeleton"
         onload="this.closest('.skeleton')?.classList.remove('skeleton')"
-      />
+      /> -->
 
       <h1 class="sr-only">Доставка и оплата</h1>
       <h2>Доставка</h2>
@@ -87,6 +87,10 @@ import Button from "@/components/shared/Button.astro";
 
 <style>
   section {
+    & h2:first-of-type {
+      font-size: var(--step-5);
+      padding-bottom: var(--space-md);
+    }
     max-width: 75ch;
     margin-inline: auto;
     padding-bottom: var(--spacing-2xl);
@@ -95,7 +99,7 @@ import Button from "@/components/shared/Button.astro";
       padding-top: var(--section-padding-x);
     }
     & p {
-      padding-bottom: var(--spacing-sm);
+      padding-bottom: var(--spacing-md);
     }
     & a {
       margin-bottom: var(--spacing-md);
