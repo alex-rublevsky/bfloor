@@ -12,11 +12,14 @@ const { image } = Astro.props;
 const imageSrc = image ? `${BASE_IMAGE_URL}${image}` : undefined;
 ---
 
-<div class="tile">
+<div class="tile" data-image-key={image}>
   <Button data-delete-image size="sm" variant="destructiveInverted"
     ><Icon name="trash" title="Удалить" /></Button
   >
-  <Icon name="spinner" title="Загрузка" class="animate-spin" />
+  <div class="status">
+    <Icon name="spinner" title="Загрузка" class="animate-spin" />
+    <span class="label"></span>
+  </div>
   <img
     src={imageSrc}
     alt=""
@@ -32,7 +35,6 @@ const imageSrc = image ? `${BASE_IMAGE_URL}${image}` : undefined;
     border-radius: var(--radius-md);
     overflow: clip;
     width: 100%;
-    width: fit-content;
     height: fit-content;
     display: grid;
     grid-template-areas: "stack";
@@ -56,24 +58,46 @@ const imageSrc = image ? `${BASE_IMAGE_URL}${image}` : undefined;
       z-index: 9;
     }
 
-    & > svg {
+    & > .status {
       visibility: hidden;
       grid-area: stack;
       place-self: center;
-      width: 2rem;
-      height: auto;
+      display: grid;
+      justify-items: center;
+      gap: 0.4em;
+      z-index: 99;
+
+      & > svg {
+        width: 2rem;
+        height: auto;
+        opacity: 0.8;
+      }
+      & > .label::before {
+        display: none;
+        font-size: var(--text-sm);
+      }
     }
 
-    &.loading {
+    &.loading,
+    &.deleting {
       cursor: progress;
-
+      & > .status {
+        visibility: visible;
+      }
       & img {
         animation: fade 1.2s ease-out infinite alternate;
       }
-
-      & > svg {
-        visibility: visible;
+      & .label::before {
+        display: block !important;
       }
+    }
+
+    &.loading .status .label::before {
+      content: "Загружаем...";
+    }
+
+    &.deleting .status .label::before {
+      content: "Удаляем...";
     }
   }
 

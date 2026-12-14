@@ -197,7 +197,13 @@ const { images } = Astro.props;
 
 <!-- TODO: add drag n drop -->
 <script>
-  import { BASE_IMAGE_URL, ALLOWED_IMAGE_TYPES } from "@/constants";
+  import {
+    BASE_IMAGE_URL,
+    ALLOWED_IMAGE_TYPES,
+    STAGING_PREFIX,
+    MAX_SIZE,
+  } from "@/constants";
+  import { actions } from "astro:actions";
 
   const dropArea = document.querySelector("#drop-area") as HTMLElement;
   if (!dropArea) throw new Error("Компонент загрузки изображений не найден");
@@ -239,7 +245,8 @@ const { images } = Astro.props;
     // TODO: considering that an error of not being able to populate this variable is potentially fatal, should i show the error block?
     imageKeys = [];
   }
-  const imageNames = new Set(imageKeys.map((key) => key.split("/").at(-1)));
+
+  const imageNames = new Set(imageKeys.map(getFileNameFromImageKey));
 
   // TODO: configure bucket's CORS
 
@@ -252,7 +259,9 @@ const { images } = Astro.props;
 
     if (files.length === 0) return;
 
-    const imageItems = files.filter((item) => item.type.startsWith("image/"));
+    const imageItems = files.filter((file) =>
+      ALLOWED_IMAGE_TYPES.has(file.type),
+    );
 
     if (imageItems.length === 0) {
       showStatus("Выбранные файлы — не картинки", "warning");
@@ -275,28 +284,32 @@ const { images } = Astro.props;
     );
     if (fileItems.length > 0) {
       e.preventDefault();
-      if (fileItems.some((item) => item.type.startsWith("image/"))) {
-        e.dataTransfer!.dropEffect = "copy";
-      } else {
-        e.dataTransfer!.dropEffect = "none";
-      }
+      const hasAllowedImage = fileItems.some((item) =>
+        ALLOWED_IMAGE_TYPES.has(item.type),
+      );
+      e.dataTransfer!.dropEffect = hasAllowedImage ? "copy" : "none";
     }
   });
 
   window.addEventListener("drop", (e: DragEvent) => {
-    if ([...e.dataTransfer!.items].some((item) => item.kind === "file")) {
+    if (
+      e.dataTransfer?.items &&
+      [...e.dataTransfer.items].some((item) => item.kind === "file")
+    ) {
       e.preventDefault();
     }
   });
 
   window.addEventListener("dragover", (e: DragEvent) => {
-    const fileItems = [...e.dataTransfer!.items].filter(
-      (item) => item.kind === "file",
-    );
-    if (fileItems.length > 0) {
-      e.preventDefault();
-      if (!dropArea.contains(e.target as Node)) {
-        e.dataTransfer!.dropEffect = "none";
+    if (e.dataTransfer?.items) {
+      const fileItems = [...e.dataTransfer.items].filter(
+        (item) => item.kind === "file",
+      );
+      if (fileItems.length > 0) {
+        e.preventDefault();
+        if (!dropArea.contains(e.target as Node)) {
+          e.dataTransfer!.dropEffect = "none";
+        }
       }
     }
   });
@@ -307,49 +320,42 @@ const { images } = Astro.props;
     newImageInput.value = "";
   });
 
-  gallery.addEventListener("click", (event) => {
-    if (
-      event.target instanceof HTMLButtonElement &&
-      event.target.type === "button" &&
-      event.target.dataset.deleteImage
-    ) {
-      const tile = event.target.closest(".tile") as HTMLElement;
-      if (tile && gallery.contains(tile)) {
-        // TODO: for deleting images, should i use api endpoint like for initiate-put or a server action?
-        // const response = await fetch("/api/upload/delete-media", {
-        //   method: "POST",
-        //   headers: {
-        //     "Content-Type": "application/json",
-        //   },
-        //   body: JSON.stringify({
-        //     fileName: file.name,
-        //     contentType: file.type,
-        //     expectedSize: file.size,
-        //   }),
-        // });
+  gallery.addEventListener("click", async (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
 
-        const fileName = tile.dataset.fileName;
+    const button = target.closest<HTMLButtonElement>(
+      "button[data-delete-image]",
+    );
+    if (!button || !gallery.contains(button)) return;
 
-        if (fileName) {
-          const existingImageKey = imageKeys.find(
-            (imageKey) => imageKey.split("/").at(-1) === fileName,
-          );
-          if (existingImageKey?.includes("staging/")) {
-            // TODO: send request to delete it
-          } else {
-            // delete only on product save
-          }
+    const tile = button.closest<HTMLElement>(".tile");
+    if (!tile || !gallery.contains(tile)) return;
 
-          imageKeys = imageKeys.filter(
-            (imageKey) => imageKey.split("/").at(-1) !== fileName,
-          );
-          saveImageKeys();
-        }
+    const key = tile.dataset.imageKey;
 
-        cleanUpImageTile(tile.dataset.fileName!);
+    if (key?.startsWith(STAGING_PREFIX)) {
+      tile.classList.add("deleting");
+      const { error } = await actions.product.deleteStagedImage({ key });
+      if (error) {
+        tile.classList.remove("deleting");
+        showGalleryError(error.message);
+        return;
       }
     }
+
+    if (key) {
+      imageKeys = imageKeys.filter((imageKey) => imageKey !== key);
+      imageNames.delete(getFileNameFromImageKey(key));
+      saveImageKeys();
+    }
+
+    cleanUpImageTile(tile);
   });
+
+  function getFileNameFromImageKey(key: string): string {
+    return key.slice(key.lastIndexOf("/") + 1);
+  }
 
   async function handleNewFiles(files: File[]) {
     hideGalleryError();
@@ -370,41 +376,67 @@ const { images } = Astro.props;
       );
     }
 
-    for (const file of allowed) {
-      if (imageKeys.length >= 20) {
-        showGalleryError("Лимит в 20 фото достигнут");
-        break;
+    setUploadInProgress(true);
+
+    try {
+      for (const file of allowed) {
+        if (file.size === 0) {
+          showGalleryError(`Файл пустой: ${file.size} — ${file.name}`);
+          continue;
+        }
+
+        if (file.size > MAX_SIZE) {
+          showGalleryError(
+            `Файл больше лимита в 12мб: ${file.size} — ${file.name}`,
+          );
+          continue;
+        }
+
+        if (imageKeys.length >= 20) {
+          showGalleryError("Лимит в 20 фото достигнут");
+          break;
+        }
+
+        if (imageNames.has(file.name)) {
+          showGalleryError(
+            `Фото с таким названием уже добавлено: ${file.name}`,
+          );
+          continue;
+        }
+
+        const tile = showLocalBlobTilePreview(file);
+
+        try {
+          const key = await uploadFile(file);
+
+          tile.dataset.imageKey = key;
+          imageKeys.push(key);
+          imageNames.add(file.name);
+          saveImageKeys();
+
+          showStatus(`Файл успешно загружен: ${file.name}`, "success");
+
+          updateLocalBloblPreviewWithActualUrl(tile, key);
+        } catch (error) {
+          showGalleryError(
+            `Ошибка загрузки изображения "${file.name}"${error instanceof Error ? `: ${error.message}` : ""}`,
+          );
+
+          cleanUpImageTile(tile);
+        }
       }
-
-      if (imageNames.has(file.name)) {
-        showGalleryError(`Фото с таким названием уже добавлено: ${file.name}`);
-        continue;
-      }
-
-      imageNames.add(file.name);
-
-      // showLoadingStatus(file.name);
-
-      showLocalBlobTilePreview(file);
-
-      try {
-        const key = await uploadFile(file);
-
-        imageKeys.push(key);
-        saveImageKeys();
-
-        showStatus(`Файл успешно загружен: ${file.name}`, "success");
-
-        updateLocalBloblPreviewWithActualUrl(key, file.name);
-      } catch (error) {
-        imageNames.delete(file.name);
-        showGalleryError(
-          `Ошибка загрузки изображения "${file.name}"${error instanceof Error ? `: ${error.message}` : undefined}`,
-        );
-
-        cleanUpImageTile(file.name);
-      }
+    } finally {
+      setUploadInProgress(false);
     }
+  }
+
+  function setUploadInProgress(uploading: boolean) {
+    dropArea.dispatchEvent(
+      new CustomEvent("media-state-change", {
+        bubbles: true,
+        detail: { uploading },
+      }),
+    );
   }
 
   function hideGalleryError() {
@@ -422,50 +454,45 @@ const { images } = Astro.props;
   }
 
   function updateLocalBloblPreviewWithActualUrl(
-    imageUrl: string,
-    fileName: string,
+    tile: HTMLElement,
+    imageKey: string,
   ) {
-    const tile = gallery.querySelector(
-      `[data-file-name="${fileName}"]`,
-    ) as HTMLElement;
     const img = tile.querySelector("img") as HTMLImageElement;
+    if (!img) throw new Error("Предварительный просмотр изображения не найден");
+
     tile.classList.remove("loading");
     URL.revokeObjectURL(img.src);
-    img.src = `${BASE_IMAGE_URL}${imageUrl.replace(/^images\//, "")}`;
+    img.src = `${BASE_IMAGE_URL}${imageKey.replace(/^images\//, "")}`;
   }
 
-  function showLocalBlobTilePreview(file: File) {
-    addImageTile(URL.createObjectURL(file), file.name);
+  function showLocalBlobTilePreview(file: File): HTMLElement {
+    return addImageTile(URL.createObjectURL(file), file.name);
   }
 
-  function cleanUpImageTile(fileName: string) {
-    const tile = gallery.querySelector(
-      `[data-file-name="${fileName}"]`,
-    ) as HTMLElement;
+  function cleanUpImageTile(tile: HTMLElement) {
     const img = tile.querySelector("img") as HTMLImageElement;
 
     if (img.src.startsWith("blob:")) {
       URL.revokeObjectURL(img.src);
       console.log("revoked blob src from an image that failed to upload");
-    } else if (img.src.includes("staging/")) {
-      // TODO: run the server actio to delete it
-      console.log("deleting the image from staging");
     }
 
     tile.remove();
   }
 
-  function addImageTile(src: string, fileName: string) {
+  function addImageTile(src: string, fileName: string): HTMLElement {
     const fragment = imageTileTemplate.content.cloneNode(
       true,
     ) as DocumentFragment;
     const img = fragment.querySelector("img") as HTMLImageElement;
     const tile = fragment.querySelector(".tile") as HTMLElement;
-    tile.dataset.fileName = fileName;
+
     tile.classList.add("loading");
     img.src = src;
     img.alt = fileName;
     gallery.append(fragment);
+
+    return tile;
   }
 
   let statusTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -500,6 +527,7 @@ const { images } = Astro.props;
 
   function saveImageKeys() {
     allImagesInput.value = JSON.stringify(imageKeys);
+    allImagesInput.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
   async function uploadFile(file: File): Promise<string> {

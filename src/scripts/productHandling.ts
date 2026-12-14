@@ -397,13 +397,15 @@ function updateSubmitButton() {
 
   const submitText = submitButton.querySelector(".submit-text");
   if (submitText) {
-    submitText.textContent = variationValidity.valid
-      ? mode === "edit"
-        ? unchanged && !mediaBlocked
-          ? "Нет изменений"
-          : "Сохранить"
-        : "Добавить"
-      : variationValidity.message;
+    submitText.textContent = mediaBlocked
+      ? "Загружаем фото..."
+      : variationValidity.valid
+        ? mode === "edit"
+          ? unchanged && !mediaBlocked
+            ? "Нет изменений"
+            : "Сохранить"
+          : "Добавить"
+        : variationValidity.message;
   }
 }
 
@@ -577,13 +579,15 @@ productForm.addEventListener("change", (event) => {
   updateSubmitButton();
   scheduleDraftSave();
 });
-// productForm.addEventListener("media-state-change", (event) => {
-//   const state = (
-//     event as CustomEvent<{ uploading: boolean; hasError: boolean }>
-//   ).detail;
-//   mediaBlocked = state.uploading || state.hasError;
-//   updateSubmitButton();
-// });
+
+productForm.addEventListener("media-state-change", (event) => {
+  const { uploading } = (event as CustomEvent<{ uploading: boolean }>).detail;
+
+  mediaBlocked = uploading;
+  productForm.setAttribute("aria-busy", String(uploading));
+  updateSubmitButton();
+});
+
 // TODO: perhaps make this to be the case only for errored actions? i.e. for e.g. a page refresh not to be affected by this
 window.addEventListener("pageshow", restoreDraft);
 

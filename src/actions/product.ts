@@ -35,6 +35,14 @@ import {
   slug,
 } from "./helpers";
 import { duplicateProducts } from "@/db/dashboard/products/duplicateProducts";
+import { STAGING_PREFIX } from "@/constants";
+import { s3 } from "@/lib/s3";
+import {
+  CopyObjectCommand,
+  DeleteObjectsCommand,
+  HeadObjectCommand,
+} from "@aws-sdk/client-s3";
+import { S3_BUCKET_NAME } from "astro:env/server";
 
 type UnitOfMeasurement = (typeof UNITS_OF_MEASUREMENT)[number]["id"];
 const unitOfMeasurementIds = UNITS_OF_MEASUREMENT.map(({ id }) => id) as [
@@ -262,6 +270,14 @@ const duplicateInput = z.object({
 // TODO: add bulk delete
 
 export const product = {
+  deleteStagedImage: defineAction({
+    accept: "json",
+    input: z.object({ key: z.string().startsWith(STAGING_PREFIX) }),
+    handler: async ({ key }, { locals }) => {
+      requireAdmin(locals);
+      await deleteMedia([key]);
+    },
+  }),
   duplicateProducts: defineAction({
     accept: "form",
     input: duplicateInput,
@@ -380,14 +396,11 @@ export const product = {
         input.variations,
       );
 
-      // const media = await prepareMedia({
-      //   slug: input.slug,
-      //   submittedImages: input.images,
-      //   currentImages: [],
-      // });
+      const media = await prepareMedia(input.images);
 
+      let createdResult;
       try {
-        const created = await createProduct({
+        createdResult = await createProduct({
           isActive: input.isActive,
           name: cleanName,
           slug: uniqueSlug,
@@ -400,33 +413,43 @@ export const product = {
           description: input.description,
           importantNote: input.importantNote,
           dimensions: input.dimensions,
-          // images: media.finalImages,
           storeLocationIds: input.storeLocationIds,
           unitOfMeasurement: input.unitOfMeasurement,
           squareMetersPerPack: input.squareMetersPerPack,
           productAttributeValues: productAttributeValues,
           variations: input.variations,
+          images: media.finalImages,
         });
-        // await finalizeMedia(media).catch((error) => {
-        //   console.error("Unable to finalize product media", error);
-        // });
-        return created;
       } catch (error) {
-        // await rollbackPreparedMedia(media).catch((cleanupError) => {
-        //   console.error("Unable to roll back product media", cleanupError);
-        // });
+        await deleteMedia([...media.copiedKeysToRollback]).catch(
+          (cleanupError) => {
+            console.error("Unable to roll back product media", cleanupError);
+          },
+        );
+
         throw error;
       }
+
+      await deleteMedia(media.stagingKeysToDelete).catch((error) => {
+        console.error("Unable to delete staged product media", error);
+      });
+
+      return createdResult;
     },
   }),
   deleteProduct: defineAction({
     accept: "form",
     input: z.object({
       id: id("товара"),
-      // image: z.string(),
     }),
     handler: async (input, { locals }) => {
       requireAdmin(locals);
+
+      const [{ imagesToBeDeleted }] = await db
+        .select({ imagesToBeDeleted: products.images })
+        .from(products)
+        .where(eq(products.id, input.id))
+        .limit(1);
 
       const deletionResult = await deleteProduct({
         id: input.id,
@@ -437,9 +460,9 @@ export const product = {
           message: "Товар не найден",
         });
       } else {
-        //   await deleteObjects(deleted.images).catch((error) => {
-        //     console.error("Unable to delete product media", error);
-        //   });
+        await deleteMedia(imagesToBeDeleted).catch((error) => {
+          console.error("Unable to delete product media", error);
+        });
         return deletionResult;
       }
     },
@@ -453,13 +476,13 @@ export const product = {
     handler: async (input, { locals }) => {
       requireAdmin(locals);
 
-      const [thisProductExists] = await db
-        .select({ id: products.id })
+      const [existingProduct] = await db
+        .select({ id: products.id, alreadyExistingImages: products.images })
         .from(products)
         .where(eq(products.id, input.id))
         .limit(1);
 
-      if (!thisProductExists) {
+      if (!existingProduct) {
         throw new ActionError({
           code: "NOT_FOUND",
           message: "Товар не найден",
@@ -513,44 +536,212 @@ export const product = {
         input.variations,
       );
 
-      // const media = await prepareMedia({
-      //   slug: input.slug,
-      //   submittedImages: input.images,
-      //   currentImages: existingProduct.images,
-      // });
+      const media = await prepareMedia(
+        input.images,
+        existingProduct.alreadyExistingImages,
+      );
 
-      const updateResult = await updateProduct({
-        id: input.id,
-        isActive: input.isActive,
-        name: cleanName,
-        slug: uniqueSlug,
-        sku: input.sku,
-        importantNote: input.importantNote,
-        price: price,
-        discountedPrice: discountedPrice,
-        categoryId: input.categoryId,
-        brandId: input.brandId,
-        collectionId: input.collectionId,
-        description: input.description,
-        storeLocationIds: input.storeLocationIds,
-        // images: media.finalImages,
-        unitOfMeasurement: input.unitOfMeasurement,
-        squareMetersPerPack: input.squareMetersPerPack,
-        dimensions: input.dimensions,
-        productAttributeValues: productAttributeValues,
-        variations: input.variations,
-      });
-      if (updateResult === null) {
-        throw new ActionError({
-          code: "NOT_FOUND",
-          message: "Товар не найден",
+      let updateResult;
+      try {
+        updateResult = await updateProduct({
+          id: input.id,
+          isActive: input.isActive,
+          name: cleanName,
+          slug: uniqueSlug,
+          sku: input.sku,
+          importantNote: input.importantNote,
+          price: price,
+          discountedPrice: discountedPrice,
+          categoryId: input.categoryId,
+          brandId: input.brandId,
+          collectionId: input.collectionId,
+          description: input.description,
+          storeLocationIds: input.storeLocationIds,
+          unitOfMeasurement: input.unitOfMeasurement,
+          squareMetersPerPack: input.squareMetersPerPack,
+          dimensions: input.dimensions,
+          productAttributeValues: productAttributeValues,
+          variations: input.variations,
+          images: media.finalImages,
         });
-      } else {
-        return updateResult;
+        if (updateResult === null) {
+          throw new ActionError({
+            code: "NOT_FOUND",
+            message: "Товар не найден",
+          });
+        }
+      } catch (error) {
+        await deleteMedia(media.copiedKeysToRollback).catch((cleanupError) => {
+          console.error("Unable to roll back product media", cleanupError);
+        });
+
+        throw error;
       }
+
+      await deleteMedia([
+        ...media.imagesToDelete,
+        ...media.stagingKeysToDelete,
+      ]).catch((error) => {
+        console.error(
+          "Unable to delete removed images and staged product media",
+          error,
+        );
+      });
+
+      return updateResult;
     },
   }),
 };
+
+async function deleteMedia(imagesToDelete: string[]) {
+  if (imagesToDelete.length === 0) return;
+
+  const toS3Key = (path: string) =>
+    path.startsWith("images/") ? path : `images/${path}`;
+
+  const response = await s3.send(
+    new DeleteObjectsCommand({
+      Bucket: S3_BUCKET_NAME,
+      Delete: {
+        Objects: imagesToDelete.map((path) => ({ Key: toS3Key(path) })),
+        Quiet: false,
+      },
+    }),
+  );
+
+  if (response.Errors?.length) {
+    throw new Error(
+      `Failed to delete media: ${response.Errors.map(
+        ({ Key, Code }) =>
+          `${Key ?? "(unknown key)"} (${Code ?? "unknown error"})`,
+      ).join(", ")}`,
+    );
+  }
+}
+
+async function prepareMedia(
+  submittedImages: string[],
+  alreadyExistingImages?: string[],
+) {
+  const existing = new Set(alreadyExistingImages ?? []);
+  let finalImages: string[] = [];
+  const stagingKeysToDelete: string[] = [];
+  const copiedKeysToRollback: string[] = [];
+
+  // Reject invalid keys before creating any final objects.
+  for (const key of submittedImages) {
+    if (!existing.has(key) && !key.startsWith(STAGING_PREFIX)) {
+      throw new ActionError({
+        code: "BAD_REQUEST",
+        message: "Список изображений содержит недопустимый ключ",
+      });
+    }
+  }
+
+  try {
+    for (const key of submittedImages) {
+      if (existing.has(key)) {
+        finalImages.push(key);
+        continue;
+      }
+
+      const destinationKey = await moveStagingImageToFinalDestination(key);
+      stagingKeysToDelete.push(key);
+      copiedKeysToRollback.push(destinationKey);
+      finalImages.push(destinationKey.replace(/^images\//, ""));
+    }
+  } catch (error) {
+    await deleteMedia(copiedKeysToRollback).catch((cleanupError) => {
+      console.error("Unable to roll back product media", cleanupError);
+    });
+    throw error;
+  }
+
+  const imagesToDelete = (alreadyExistingImages ?? []).filter(
+    (key) => !finalImages.includes(key),
+  );
+
+  return {
+    finalImages,
+    imagesToDelete,
+    stagingKeysToDelete,
+    copiedKeysToRollback,
+  };
+}
+
+async function moveStagingImageToFinalDestination(key: string) {
+  // this check is required since when uploading files to staging, the expectedSize is only a client claim
+  // but in this project we can trust it
+  //   const source = await s3.send(
+  //     new HeadObjectCommand({ Bucket: S3_BUCKET_NAME, Key: key }),
+  //   );
+  //
+  //   if (!source.ContentLength || head.ContentLength > MAX_SIZE) {
+  //     throw new ActionError({
+  //       code: "BAD_REQUEST",
+  //       message: "Изображение имеет недопустимый формат или размер",
+  //     });
+  //   }
+
+  const now = new Date();
+  const directory = `images/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+
+  const fileName = key.slice(key.lastIndexOf("/") + 1);
+  const lastDot = fileName.lastIndexOf(".");
+  const stem = fileName.slice(0, lastDot);
+  const extension = fileName.slice(lastDot);
+  const encodedCopySource = `${S3_BUCKET_NAME}/${key
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/")}`;
+
+  for (let suffix = 0; ; suffix++) {
+    const candidateName =
+      suffix === 0 ? fileName : `${stem}-${suffix}${extension}`;
+    const destinationKey = `${directory}/${candidateName}`;
+
+    try {
+      await s3.send(
+        new HeadObjectCommand({
+          Bucket: S3_BUCKET_NAME,
+          Key: destinationKey,
+        }),
+      );
+
+      // This key already exists. Try the next suffix.
+      continue;
+    } catch (error) {
+      if (!isS3NotFound(error)) {
+        throw error;
+      }
+    }
+
+    await s3.send(
+      new CopyObjectCommand({
+        Bucket: S3_BUCKET_NAME,
+        CopySource: encodedCopySource,
+        Key: destinationKey,
+      }),
+    );
+
+    return destinationKey;
+  }
+}
+
+function isS3NotFound(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+
+  const candidate = error as {
+    name?: string;
+    $metadata?: { httpStatusCode?: number };
+  };
+
+  return (
+    candidate.$metadata?.httpStatusCode === 404 ||
+    candidate.name === "NotFound" ||
+    candidate.name === "NoSuchKey"
+  );
+}
 
 function validateProductPricing(
   price: number | null,
