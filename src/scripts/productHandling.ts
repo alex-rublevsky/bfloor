@@ -398,7 +398,7 @@ function updateSubmitButton() {
   const submitText = submitButton.querySelector(".submit-text");
   if (submitText) {
     submitText.textContent = mediaBlocked
-      ? "Загружаем фото..."
+      ? "Обновляем фото..."
       : variationValidity.valid
         ? mode === "edit"
           ? unchanged && !mediaBlocked
