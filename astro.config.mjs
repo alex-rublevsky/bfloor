@@ -94,6 +94,8 @@ export default defineConfig({
     concurrency: 1,
   },
 
+  trailingSlash: "always",
+
   prefetch: {
     prefetchAll: true,
     defaultStrategy: "viewport",
