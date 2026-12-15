@@ -171,7 +171,7 @@ const discountedPrice = discountedValue
           <dt>Категория:</dt>
           <dd>
             <a
-              href={`/catalog/${product.category.slug}`}
+              href={`/catalog/${product.category.slug}/`}
               data-pagefind-filter="Категория">
               {product.category.name}
             </a>
@@ -218,7 +218,7 @@ const discountedPrice = discountedValue
       product.collection ? (
         <div class="description-row">
           <dt>Коллекция:</dt>
-          <a href={`/brand/${product.collection.slug}`}>
+          <a href={`/brand/${product.collection.slug}/`}>
             <dd data-pagefind-filter="Коллекция">{product.collection.name}</dd>
           </a>
         </div>
@@ -269,7 +269,7 @@ const discountedPrice = discountedValue
                 <>
                   {index > 0 ? ", " : null}
                   <a
-                    href="/contact"
+                    href="/contact/"
                     data-pagefind-filter={`В наличии:${storeLocation}`}>
                     {
                       STORE_LOCATIONS.find(
@@ -288,9 +288,9 @@ const discountedPrice = discountedValue
                 <div popover id="locations">
                   <p>
                     {"Можем переместить товар на "}
-                    <a href="/contact">{transferLocation?.address}</a>
+                    <a href="/contact/">{transferLocation?.address}</a>
                     {" или "}
-                    <a href="/delivery">{" сделать доставку"}</a>
+                    <a href="/delivery/">{" сделать доставку"}</a>
                   </p>
                 </div>
               </>

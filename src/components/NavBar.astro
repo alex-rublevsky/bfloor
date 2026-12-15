@@ -10,7 +10,7 @@ import { Icon } from "astro-icon/components";
     <a href="/" class="self-center">
       <Icon class="h-6 w-auto" name="logo" title="Лого BeautyFloor" />
     </a>
-    <Button href="/catalog"> Каталог</Button>
+    <Button href="/catalog/"> Каталог</Button>
   </div>
   <!-- TODO: integrate number of items in the placeholder  -->
 
@@ -20,26 +20,26 @@ import { Icon } from "astro-icon/components";
     <pagefind-input placeholder="Поиск"></pagefind-input>
   </div> -->
   <div class="desktopLinks">
-    <a href="/services" class="text-link">Укладка</a>
-    <a href="/delivery" class="text-link">Доставка</a>
-    <a href="/contact" class="text-link">Контакты и Адреса</a>
-    <a href="/about" class="text-link">О компании</a>
+    <a href="/services/" class="text-link">Укладка</a>
+    <a href="/delivery/" class="text-link">Доставка</a>
+    <a href="/contact/" class="text-link">Контакты и Адреса</a>
+    <a href="/about/" class="text-link">О компании</a>
     <!-- <Button>
       <Icon name="phone" title="phone" />
     </Button> -->
     <!-- TODO: make this show up only when admin tag is present -->
-    <!-- <Button size="md" href="/dashboard">Админка</Button> -->
+    <!-- <Button size="md" href="/dashboard/">Админка</Button> -->
   </div>
   <div class="hidden sm:flex gap-xs md:hidden">
     <Button popovertarget="top-menu">Ещё</Button>
   </div>
   <div id="top-menu" popover class="menu">
-    <a href="/services" class="text-link">Укладка</a>
-    <Button variant="ghost" href="/delivery">Доставка</Button>
-    <Button variant="ghost" href="/contact">Контакты и Адреса</Button>
-    <Button variant="ghost" href="/about">О компании</Button>
+    <a href="/services/" class="text-link">Укладка</a>
+    <Button variant="ghost" href="/delivery/">Доставка</Button>
+    <Button variant="ghost" href="/contact/">Контакты и Адреса</Button>
+    <Button variant="ghost" href="/about/">О компании</Button>
     <!-- TODO: make admin button be visible only when admin flag is present -->
-    <!-- <Button href="/dashboard">Админка</Button> -->
+    <!-- <Button href="/dashboard/">Админка</Button> -->
   </div>
 </nav>
 <!-- <div>

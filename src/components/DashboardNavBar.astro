@@ -26,8 +26,8 @@ const navItems = [
 const createItems = [
   {
     label: "Товар",
-    href: "/dashboard",
-    hrefTo: `/dashboard/product/new?${new URLSearchParams({ returnTo }).toString()}`,
+    href: "/dashboard/",
+    hrefTo: `/dashboard/product/new/?${new URLSearchParams({ returnTo }).toString()}`,
     match: "exact" as const,
   },
   {
@@ -52,11 +52,9 @@ const createItems = [
   },
 ];
 
-//"match exact" does not consider /dashboard/ to be dashboard, and hightlights/add respective buttons only when on /dashboard.
+// Exact matching keeps dashboard routes distinct; nested routes use the prefix matcher.
 const isActive = (href: string, match: "exact" | "prefix") =>
-  match === "exact"
-    ? pathname === href
-    : pathname === href || pathname.startsWith(`${href}/`);
+  match === "exact" ? pathname === href : pathname.startsWith(href);
 
 const hasCreateButton = (href: string) => pathname === href;
 ---

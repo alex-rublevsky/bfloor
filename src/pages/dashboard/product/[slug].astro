@@ -16,7 +16,7 @@ const { slug } = Astro.params;
 const product: ProductFormData | null = await getProductBySlug(slug);
 
 if (!product) {
-  return Astro.redirect("/dashboard/product/404");
+  return Astro.redirect("/dashboard/product/404/");
 }
 ---
 

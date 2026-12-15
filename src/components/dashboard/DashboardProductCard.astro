@@ -11,7 +11,7 @@ interface Props {
   returnTo?: string;
 }
 
-const { product, returnTo = "/dashboard" } = Astro.props as Props;
+const { product, returnTo = "/dashboard/" } = Astro.props as Props;
 
 if (!product) {
   return null;
@@ -35,7 +35,7 @@ const discountedPrice = product.discountedPrice
 <article class="entity">
   <Checkbox name="products" value={String(product.id)} />
   <a
-    href={`/dashboard/product/${product.slug}?${new URLSearchParams({ returnTo }).toString()}`}>
+    href={`/dashboard/product/${product.slug}/?${new URLSearchParams({ returnTo }).toString()}`}>
     <div class="entityImageWrapper">
       <div class="selectLabel"></div>
       <div class="entityImage">

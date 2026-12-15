@@ -20,7 +20,7 @@ type Props = {
 };
 const { slug } = Astro.params;
 
-if (!slug) return Astro.redirect("/catalog");
+if (!slug) return Astro.redirect("/catalog/");
 
 export async function getStaticPaths({ paginate }: any) {
   const categories = await getAllCategories();
@@ -45,7 +45,7 @@ export async function getStaticPaths({ paginate }: any) {
   return results.flat();
 }
 
-const categoryBaseUrl = `/catalog/${slug}`;
+const categoryBaseUrl = `/catalog/${slug}/`;
 
 const { page, category } = Astro.props;
 

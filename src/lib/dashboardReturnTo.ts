@@ -1,5 +1,5 @@
 export function getDashboardReturnTo(requestUrl: URL): string {
-  const fallback = "/dashboard";
+  const fallback = "/dashboard/";
   const requested = requestUrl.searchParams.get("returnTo");
   if (!requested) return fallback;
 

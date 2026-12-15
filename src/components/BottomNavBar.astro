@@ -5,18 +5,18 @@ import Button from "@/components/shared/Button.astro";
 <nav>
   <Button href="/" variant="tertiary">Главная</Button>
 
-  <Button href="/catalog">Каталог</Button>
+  <Button href="/catalog/">Каталог</Button>
 
   <Button variant="tertiary" class="hideSpinner" popovertarget="bottom-menu"
     >Ещё</Button
   >
   <div id="bottom-menu" popover class="menu menu--above">
-    <Button variant="ghost" href="/services">Укладка</Button>
-    <Button variant="ghost" href="/delivery">Доставка и Оплата</Button>
-    <Button variant="ghost" href="/contact">Контакты и Адреса</Button>
-    <Button variant="ghost" href="/about">О компании</Button>
+    <Button variant="ghost" href="/services/">Укладка</Button>
+    <Button variant="ghost" href="/delivery/">Доставка и Оплата</Button>
+    <Button variant="ghost" href="/contact/">Контакты и Адреса</Button>
+    <Button variant="ghost" href="/about/">О компании</Button>
     <!-- TODO: make admin button be visible only when admin flag is present -->
-    <!-- <Button size="md" href="/dashboard">Админка</Button> -->
+    <!-- <Button size="md" href="/dashboard/">Админка</Button> -->
   </div>
 </nav>
 

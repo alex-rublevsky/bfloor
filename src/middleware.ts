@@ -17,17 +17,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
       });
 
       if (!session || !session.user) {
-        return context.redirect("/dashboard/login");
+        return context.redirect("/dashboard/login/");
       }
 
       if (!isAdmin(session.user.email)) {
-        return context.redirect("/dashboard/login?error=unauthorized");
+        return context.redirect("/dashboard/login/?error=unauthorized");
       }
       context.locals.user = session.user;
       context.locals.session = session.session;
     } catch (error) {
       console.error("Auth middleware error:", error);
-      return context.redirect("/dashboard/login");
+      return context.redirect("/dashboard/login/");
     }
   }
 

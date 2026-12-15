@@ -59,7 +59,7 @@ const displayPic = user?.image;
           <div class="grid grid-cols-2 gap-2xs w-full mt-md">
             {
               displayName ? (
-                <Button size="lg" href="/dashboard">
+                <Button size="lg" href="/dashboard/">
                   В админку
                 </Button>
               ) : (
@@ -136,7 +136,7 @@ const displayPic = user?.image;
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             provider: "google",
-            callbackURL: "/dashboard",
+            callbackURL: "/dashboard/",
           }),
         });
 
