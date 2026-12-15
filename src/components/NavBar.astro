@@ -62,7 +62,7 @@ import { Icon } from "astro-icon/components";
 
     & .desktopLinks {
       display: none;
-      @media (width > 768px) {
+      @media (width >= 768px) {
         display: flex;
         flex-wrap: wrap;
         justify-content: end;
@@ -70,7 +70,7 @@ import { Icon } from "astro-icon/components";
         white-space: nowrap;
       }
     }
-    @media (width > 768px) {
+    @media (width >= 768px) {
       position: sticky;
       inset: 0;
       z-index: 99;

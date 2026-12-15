@@ -33,7 +33,7 @@ import Button from "@/components/shared/Button.astro";
     display: grid;
     gap: var(--spacing-md);
     align-items: center;
-    @media (width > 768px) {
+    @media (width >= 768px) {
       grid-template-columns: 1fr 1fr;
     }
     & a[href="/about/"] {
