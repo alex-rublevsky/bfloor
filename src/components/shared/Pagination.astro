@@ -17,7 +17,7 @@ const {
 const paginationItems = getPaginationItems(currentPage, length);
 const pageUrl = (pageNumber: number) => {
   if (!queryParam)
-    return pageNumber === 1 ? baseUrl : `${baseUrl}/${pageNumber}`;
+    return pageNumber === 1 ? baseUrl : `${baseUrl}${pageNumber}/`;
 
   const url = new URL(Astro.url);
   if (pageNumber === 1) url.searchParams.delete("page");
