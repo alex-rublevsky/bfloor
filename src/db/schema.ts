@@ -51,6 +51,7 @@ export const attributes = sqliteTable("attributes", {
   id: integer("id").primaryKey(),
   name: text("name").notNull().unique(),
   slug: text("slug").notNull().unique(),
+  order: integer("order").notNull().unique(),
 });
 
 export const attributeValues = sqliteTable(

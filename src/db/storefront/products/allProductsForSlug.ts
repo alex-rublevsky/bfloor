@@ -6,6 +6,14 @@ import type {
   VariationPickerLayer,
 } from "./types";
 
+type OrderedVariationPickerLayer = VariationPickerLayer & {
+  order: number;
+};
+
+type OrderedStorefrontAttribute = StorefrontAttribute & {
+  order: number;
+};
+
 export async function getProductsForSlugPages(): Promise<
   StorefrontProductDetails[]
 > {
@@ -30,6 +38,7 @@ export async function getProductsForSlugPages(): Promise<
               attribute: {
                 columns: {
                   name: true,
+                  order: true,
                 },
               },
               attributeValue: {
@@ -56,6 +65,7 @@ export async function getProductsForSlugPages(): Promise<
           attribute: {
             columns: {
               name: true,
+              order: true,
             },
           },
           attributeValue: {
@@ -69,30 +79,31 @@ export async function getProductsForSlugPages(): Promise<
   });
 
   return products.map((product) => {
-    const attributes = product.productAttributeValues.reduce<
-      StorefrontAttribute[]
-    >((groups, row) => {
-      let group = groups.find(
-        (attribute) => attribute.name === row.attribute.name,
-      );
+    const orderedAttributes = product.productAttributeValues
+      .reduce<OrderedStorefrontAttribute[]>((groups, row) => {
+        let group = groups.find(
+          (attribute) => attribute.name === row.attribute.name,
+        );
 
-      if (!group) {
-        group = {
-          name: row.attribute.name,
-          values: [],
-        };
+        if (!group) {
+          group = {
+            name: row.attribute.name,
+            order: row.attribute.order,
+            values: [],
+          };
+          groups.push(group);
+        }
 
-        groups.push(group);
-      }
+        group.values.push({ name: row.attributeValue.name });
+        return groups;
+      }, [])
+      .sort((a, b) => a.order - b.order);
 
-      group.values.push({
-        name: row.attributeValue.name,
-      });
+    const attributes: StorefrontAttribute[] = orderedAttributes.map(
+      ({ order, ...attribute }) => attribute,
+    );
 
-      return groups;
-    }, []);
-
-    const layerMap = new Map<number, VariationPickerLayer>();
+    const layerMap = new Map<number, OrderedVariationPickerLayer>();
     for (const variation of product.variations) {
       for (const item of variation.variationAttributeValues) {
         let layer = layerMap.get(item.attributeId);
@@ -100,6 +111,7 @@ export async function getProductsForSlugPages(): Promise<
           layer = {
             attributeId: item.attributeId,
             attributeName: item.attribute.name,
+            order: item.attribute.order,
             values: [],
           };
           layerMap.set(item.attributeId, layer);
@@ -115,12 +127,13 @@ export async function getProductsForSlugPages(): Promise<
       }
     }
 
-    const variationLayers = [...layerMap.values()]
-      .map((layer) => ({
+    const variationLayers: VariationPickerLayer[] = [...layerMap.values()]
+      .sort((a, b) => a.order - b.order)
+      .map(({ order, ...layer }) => ({
         ...layer,
         values: layer.values.sort((a, b) => a.valueId - b.valueId),
-      }))
-      .sort((a, b) => a.attributeId - b.attributeId);
+      }));
+
     const variations = product.variations.map((variation) => ({
       id: variation.id,
       price: variation.price,

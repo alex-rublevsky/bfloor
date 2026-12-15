@@ -5,7 +5,7 @@ export async function getAllAttributesWithValues(): Promise<
   AttributeWithValues[]
 > {
   return await db.query.attributes.findMany({
-    orderBy: (attributes, { asc }) => asc(attributes.name),
+    orderBy: (attributes, { asc }) => asc(attributes.order),
     with: {
       attributeValues: {
         orderBy: (attributeValues, { asc }) => asc(attributeValues.name),
