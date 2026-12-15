@@ -3,18 +3,21 @@ import { BASE_IMAGE_URL } from "@/constants";
 import { Image } from "astro:assets";
 ---
 
-<section>
-  <Image
-    src={BASE_IMAGE_URL + "other/ukladka.jpg"}
-    height={1000}
-    width={1333}
-    alt="Фото процесса укладки"
-    class="skeleton"
-    onload="this.closest('.skeleton')?.classList.remove('skeleton')"
-  />
-  <div>
+<section class="no-padding">
+  <div class="ctaImage skeleton">
+    <Image
+      src={BASE_IMAGE_URL + "other/ukladka.jpg"}
+      height={1000}
+      width={1333}
+      alt="Фото процесса укладки"
+      loading="lazy"
+      class="skeleton"
+      onload="this.parentElement?.classList.remove('skeleton')"
+    />
+  </div>
+  <div class="ctaInfo">
     <h2>Позвоните нам или оставьте заявку</h2>
-    <p class="max-w-[60ch]">
+    <p>
       Наши специалисты проконсультируют вас, осуществят <a href="/delivery/"
         >доставку</a
       > по Приморскому краю и уложат любое покрытие из нашего ассортимента
@@ -31,20 +34,38 @@ import { Image } from "astro:assets";
     display: grid;
     gap: var(--spacing-sm);
 
-    & div {
-      justify-content: start;
-      align-content: center;
+    & .ctaImage {
+      aspect-ratio: 1333 / 1000;
+      max-height: 50vh;
     }
 
-    & img {
-      border-radius: var(--radius-sm);
-      max-height: 50vh;
-      width: auto;
-      justify-self: end;
+    & .ctaInfo {
+      justify-content: start;
+      align-content: center;
+      padding-inline: var(--section-padding-x);
+      & p {
+        max-width: 60ch;
+      }
+    }
+
+    @media (width >= 560px) {
+      padding-inline: var(--section-padding-x);
+      & .ctaImage {
+        max-width: 60vw;
+        justify-self: start;
+        border-radius: var(--radius-sm);
+        overflow: clip;
+      }
+      & .ctaInfo {
+        padding-inline: 0;
+      }
     }
 
     @media (width >= 768px) {
-      grid-template-columns: auto auto;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      & .ctaImage {
+        justify-self: end;
+      }
     }
   }
 </style>
