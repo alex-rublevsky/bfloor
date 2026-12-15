@@ -5,29 +5,22 @@ const pathname = Astro.url.pathname;
 const returnTo = pathname + Astro.url.search;
 
 const navItems = [
-  { label: "Товары", href: "/dashboard", match: "exact" as const },
+  { label: "Товары", href: "/dashboard/", match: "exact" as const },
   {
     label: "Категории",
-    href: "/dashboard/categories",
+    href: "/dashboard/categories/",
     match: "exact" as const,
   },
   {
     label: "Производители",
-    href: "/dashboard/brands",
+    href: "/dashboard/brands/",
     match: "exact" as const,
   },
   {
     label: "Атрибуты",
-    href: "/dashboard/attributes",
+    href: "/dashboard/attributes/",
     match: "exact" as const,
   },
-  // { label: "Заказы", href: "/dashboard/orders", match: "prefix" as const },
-  // { label: "Прочее", href: "/dashboard/misc", match: "exact" as const },
-  // {
-  //     label: "Аналитика",
-  //     href: "/dashboard/analytics",
-  //     match: "prefix" as const,
-  // },
 ];
 
 const createItems = [
@@ -39,20 +32,20 @@ const createItems = [
   },
   {
     label: "Категория",
-    href: "/dashboard/categories",
+    href: "/dashboard/categories/",
     commandFor: "category-dialog",
     match: "exact" as const,
   },
   {
     label: "Производитель",
-    href: "/dashboard/brands",
+    href: "/dashboard/brands/",
     dataEntity: "brand",
     commandFor: "brand-dialog",
     match: "exact" as const,
   },
   {
     label: "Атрибут",
-    href: "/dashboard/attributes",
+    href: "/dashboard/attributes/",
     dataEntity: "attribute",
     commandFor: "attribute-dialog",
     match: "exact" as const,
