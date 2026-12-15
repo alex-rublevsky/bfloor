@@ -54,7 +54,7 @@ const cardImage = images[0]
           src={BASE_IMAGE_URL + img}
           loading="eager"
           class="skeleton"
-          onload="this.closest('.skeleton')?.classList.remove('skeleton')"
+          onload="this.classList.remove('skeleton')"
         />
       ))
     }
@@ -69,80 +69,93 @@ const cardImage = images[0]
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
     gap: var(--spacing-3xs);
+    width: fit-content;
+
+    & img#mainImage {
+      display: none;
+      object-fit: contain;
+      object-position: top left;
+      max-height: calc(100dvh - 10rem);
+      aspect-ratio: auto;
+
+      &.skeleton {
+        aspect-ratio: 1;
+      }
+
+      &[data-index="0"] {
+        display: block;
+      }
+
+      /*on smaller screens the image gets full width to be centered by object-position property*/
+      @media (width >= 768px) {
+        &:not(.skeleton) {
+          width: fit-content;
+        }
+      }
+      /*this is to be synced with the 95rem media query in the product slug file.
+      makes the skelton into a square */
+      /*@media (width > 95rem) {
+        &.skeleton {
+          width: calc(100dvh - 10rem);
+        }
+      }*/
+      @media (width < 768px) {
+        object-position: top center;
+        max-height: calc(60dvh);
+      }
+    }
+
+    & button {
+      position: relative;
+      /*border-radius: var(--radius-sm);*/
+      overflow: clip;
+      &:active::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: color-mix(in oklch, var(--muted) 15%, transparent);
+        pointer-events: none;
+      }
+      &:has(img.is-active)::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: var(--border-width-thick) solid var(--accent);
+        pointer-events: none;
+        /*border-radius: var(--radius-sm);*/
+      }
+    }
+
+    #previewRow {
+      display: grid;
+      gap: var(--spacing-3xs);
+      & .previewButton {
+        aspect-ratio: 1;
+        width: clamp(4rem, 7vw, 5rem);
+        scroll-snap-align: center;
+        & img#preview {
+          object-fit: cover;
+          height: 100%;
+          width: 100%;
+        }
+      }
+    }
 
     @media (width < 1024px) {
       position: relative;
       top: 0;
-      margin-inline: auto;
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: 1fr auto;
+      & #previewRow {
+        display: flex;
+        flex-direction: row;
+        order: 1;
+        width: 100%;
+        overflow-x: scroll;
+        scroll-behavior: smooth;
+        scroll-snap-type: x proximity;
+      }
     }
-  }
-  button:active::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: color-mix(in oklch, var(--muted) 15%, transparent);
-    pointer-events: none;
-  }
-
-  img#mainImage {
-    display: none;
-    /*TODO: make this responsive through cqh*/
-    object-fit: contain;
-    /*height: 100%;*/
-    width: fit-content;
-    object-position: top left;
-    max-height: calc(100dvh - 10rem);
-
-    &[data-index="0"] {
-      display: block;
-    }
-    @media (width < 768px) {
-      object-position: top center;
-      max-height: calc(60dvh);
-    }
-  }
-
-  button {
-    position: relative;
-    /*border-radius: var(--radius-sm);*/
-    overflow: clip;
-  }
-
-  button:has(img.is-active)::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border: var(--border-width-thick) solid var(--accent);
-    pointer-events: none;
-    /*border-radius: var(--radius-sm);*/
-  }
-  #previewRow {
-    display: grid;
-    gap: var(--spacing-3xs);
-
-    @media (width < 1024px) {
-      display: flex;
-      flex-direction: row;
-      order: 1;
-      width: 100%;
-      overflow-x: scroll;
-      scroll-behavior: smooth;
-      scroll-snap-type: x proximity;
-    }
-  }
-
-  .previewButton {
-    aspect-ratio: 1;
-    width: clamp(4rem, 7vw, 5rem);
-    scroll-snap-align: center;
-  }
-
-  img#preview {
-    object-fit: cover;
-    height: 100%;
-    width: 100%;
   }
 </style>
 <script>
