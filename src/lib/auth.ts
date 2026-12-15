@@ -22,6 +22,9 @@ export const auth = betterAuth({
   }),
   baseURL: PUBLIC_BETTER_AUTH_URL,
   secret: SECRET_BETTER_AUTH,
+  advanced: {
+    skipTrailingSlashes: true,
+  },
   trustedOrigins: [
     "http://localhost:4321",
     "http://localhost:4322",

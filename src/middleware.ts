@@ -6,11 +6,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const isAction = pathname.startsWith("/_actions/");
   const isApi = pathname.startsWith("/api/");
+  const isAuthApi = pathname.startsWith("/api/auth/");
   const isAdminPage =
     pathname.startsWith("/dashboard") &&
     !pathname.startsWith("/dashboard/login");
 
-  if (isAdminPage || isAction || isApi) {
+  if (isAdminPage || isAction || (isApi && !isAuthApi)) {
     try {
       const session = await auth.api.getSession({
         headers: context.request.headers,
