@@ -9,7 +9,7 @@ import ErrorBlock from "@/components/shared/ErrorBlock.astro";
 const attributesWithValues = await getAllAttributesWithValues();
 ---
 
-<!-- TODO: add a button to "check for redundant attributes" that are not connected to any product/variation -->
+{/* TODO: add a button to "check for redundant attributes" that are not connected to any product/variation */}
 <DashboardLayout>
   <main>
     {
@@ -94,7 +94,7 @@ const attributesWithValues = await getAllAttributesWithValues();
             class="aspect-square"
             size="sm"
             aria-label="Закрыть">
-            <!-- TODO: for all other icon buttons set aria hidden to true and aria label on the button itself -->
+            {/* TODO: for all other icon buttons set aria hidden to true and aria label on the button itself */}
             <Icon name="x" title="Закрыть" aria-hidden="true" />
           </Button>
         </div>
@@ -123,7 +123,7 @@ const attributesWithValues = await getAllAttributesWithValues();
             <span class="submit-button-text"></span>
           </Button>
 
-          <!-- !creating &&  -->
+          {/* !creating &&  */}
           <Button id="delete-button" variant="destructive"> Удалить </Button>
         </div>
       </form>

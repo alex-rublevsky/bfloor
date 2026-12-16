@@ -51,12 +51,12 @@ const discountedPrice = discountedValue
   : undefined;
 ---
 
-<!-- TODO: add table every 2nd row styling like in /services -->
+{/* TODO: add table every 2nd row styling like in /services */}
 <div class="infoBlock">
   <h1>
     {product.name ? product.name : undefined}
   </h1>
-  <!-- TODO: use <output> for showing the total price with quantity: https://youtu.be/HgNDii20FG4?si=XU0n5vSZ9-pEnSjs -->
+  {/* TODO: use <output> for showing the total price with quantity: https://youtu.be/HgNDii20FG4?si=XU0n5vSZ9-pEnSjs */}
   <div
     class="productPrices"
     aria-live="polite"
@@ -102,11 +102,11 @@ const discountedPrice = discountedValue
     <span class="sr-only" data-pagefind-meta="has_variations">
       {variations.length > 0 ? "true" : "false"}
     </span>
-    <!-- TODO: make this visible only when ADMIN_STOREFRONT_FLAG_KEY is present in local storage -->
-    <!-- <Button variant="primary" size="sm" href={editHref}>
+    {/* TODO: make this visible only when ADMIN_STOREFRONT_FLAG_KEY is present in local storage */}
+    {/* <Button variant="primary" size="sm" href={editHref}>
       <Icon name="edit" title="Изменить" />
       Изменить
-    </Button> -->
+    </Button> */}
   </div>
 
   <style>
@@ -179,7 +179,7 @@ const discountedPrice = discountedValue
         </div>
       ) : null
     }
-    <!-- TODO: fix the link to brand when the respective page is implemented href={`/brand/${brand.slug}`} -->
+    {/* TODO: fix the link to brand when the respective page is implemented href={`/brand/${brand.slug}`} */}
 
     {
       brand ? (
@@ -232,7 +232,7 @@ const discountedPrice = discountedValue
         </div>
       ) : null
     }
-    <!-- TODO: fix label not being baseline aligned with the country -->
+    {/* TODO: fix label not being baseline aligned with the country */}
 
     {
       country ? (
@@ -257,7 +257,7 @@ const discountedPrice = discountedValue
         </div>
       ) : null
     }
-    <!-- TODO: seems not to be perfectly aligned by the baseline, just like the country -->
+    {/* TODO: seems not to be perfectly aligned by the baseline, just like the country */}
 
     {
       product.storeLocations.length > 0 ? (

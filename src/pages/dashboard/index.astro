@@ -48,10 +48,10 @@ const pageSizeOption =
 const pageSize = pageSizeOption.size;
 ---
 
-<!--
+{/*
 TODO: add transition between the initial and confirmation states
 TODO: add readonly input state styling — gray out
--->
+*/}
 <DashboardLayout>
   <main>
     <ProductFiltering
@@ -112,7 +112,7 @@ TODO: add readonly input state styling — gray out
     aria-labelledby="modal-title"
     data-bulk-product-ids>
     <form>
-      <!-- TODO: show how many products are about to be updated -->
+      {/* TODO: show how many products are about to be updated */}
       <h2 id="modal-title">Групповое изменение товаров</h2>
 
       <p id="form-error" role="alert" hidden></p>
@@ -134,8 +134,8 @@ TODO: add readonly input state styling — gray out
           type="number"
           value={""}
         />
-        <!-- TODO: add description and important note via markdown component -->
-        <!-- TODO: add attribute changes -->
+        {/* TODO: add description and important note via markdown component */}
+        {/* TODO: add attribute changes */}
         <fieldset class="storeLocationFields">
           <legend>Наличие в магазинах</legend>
           <div id="store-location-options">
@@ -151,18 +151,18 @@ TODO: add readonly input state styling — gray out
             Все значения магазинов будут удалены и перезаписаны на выбранные
           </p>
         </fieldset>
-        <!-- TODO: add isActive changes -->
+        {/* TODO: add isActive changes */}
       </div>
 
       <div id="confirmationInfo" hidden>
-        <!-- TODO: добавить логику формы слова товаров/товара  -->
+        {/* TODO: добавить логику формы слова товаров/товара  */}
         <p>
           У <span class="text-accent" id="countOfProductsToEdit"></span> товаров будут
           изменены значения: <span class="text-accent" id="fieldsToBeEdited"
           ></span>
         </p>
 
-        <!-- TODO: make the note display only when some selected products have variations -->
+        {/* TODO: make the note display only when some selected products have variations */}
         <p class="text-foreground-muted small-paragraph">
           Значения вариаций изменены не будут, только общие значения товара
         </p>

@@ -12,23 +12,23 @@ import { Icon } from "astro-icon/components";
     </a>
     <Button href="/catalog/"> Каталог</Button>
   </div>
-  <!-- TODO: integrate number of items in the placeholder  -->
+  {/* TODO: integrate number of items in the placeholder  */}
 
-  <!-- TODO: make the search stable, fix indexing of images, titles, etc. -->
-  <!-- <div class="flex-1">
+  {/* TODO: make the search stable, fix indexing of images, titles, etc. */}
+  {/* <div class="flex-1">
     <PagefindConfig excerpt-length="10" />
     <pagefind-input placeholder="Поиск"></pagefind-input>
-  </div> -->
+  </div> */}
   <div class="desktopLinks">
     <a href="/services/" class="text-link">Укладка</a>
     <a href="/delivery/" class="text-link">Доставка</a>
     <a href="/contact/" class="text-link">Контакты и Адреса</a>
     <a href="/about/" class="text-link">О компании</a>
-    <!-- <Button>
+    {/* <Button>
       <Icon name="phone" title="phone" />
-    </Button> -->
-    <!-- TODO: make this show up only when admin tag is present -->
-    <!-- <Button size="md" href="/dashboard/">Админка</Button> -->
+    </Button> */}
+    {/* TODO: make this show up only when admin tag is present */}
+    {/* <Button size="md" href="/dashboard/">Админка</Button> */}
   </div>
   <div class="hidden sm:flex gap-xs md:hidden">
     <Button popovertarget="top-menu">Ещё</Button>
@@ -38,14 +38,14 @@ import { Icon } from "astro-icon/components";
     <Button variant="ghost" href="/delivery/">Доставка</Button>
     <Button variant="ghost" href="/contact/">Контакты и Адреса</Button>
     <Button variant="ghost" href="/about/">О компании</Button>
-    <!-- TODO: make admin button be visible only when admin flag is present -->
-    <!-- <Button href="/dashboard/">Админка</Button> -->
+    {/* TODO: make admin button be visible only when admin flag is present */}
+    {/* <Button href="/dashboard/">Админка</Button> */}
   </div>
 </nav>
-<!-- <div>
+{/* <div>
   <pagefind-summary></pagefind-summary>
   <pagefind-results show-images="true"></pagefind-results>
-</div> -->
+</div> */}
 <style>
   nav {
     display: none;

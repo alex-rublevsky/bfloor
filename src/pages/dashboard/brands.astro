@@ -118,7 +118,7 @@ const brandsWithCollections = await getBrandsWithCollections();
           class="aspect-square"
           size="sm"
           aria-label="Закрыть">
-          <!-- TODO: for all other icon buttons set aria hidden to true and aria label on the button itself -->
+          {/* TODO: for all other icon buttons set aria hidden to true and aria label on the button itself */}
           <Icon name="x" title="Закрыть" aria-hidden="true" />
         </Button>
       </div>
@@ -140,7 +140,7 @@ const brandsWithCollections = await getBrandsWithCollections();
           readonly={true}
           required
         />
-        <!-- TODO: integrate the country select fully -->
+        {/* TODO: integrate the country select fully */}
         <Select
           name="countryId"
           label="Страна"
@@ -152,10 +152,10 @@ const brandsWithCollections = await getBrandsWithCollections();
           }))}
           aria-describedby="error-countryId"
         />
-        <!-- error={inputErrors.country} -->
+        {/* error={inputErrors.country} */}
         <div data-brand-field hidden>
-          <!-- Only needed when editing/creating collections -->
-          <!-- TODO: is this brand options from brandsWithCollections appropriate? -->
+          {/* Only needed when editing/creating collections */}
+          {/* TODO: is this brand options from brandsWithCollections appropriate? */}
           <Select
             name="brandId"
             label="Производитель"
@@ -170,12 +170,12 @@ const brandsWithCollections = await getBrandsWithCollections();
       <ErrorBlock error={undefined} hidden />
       <div class="submitCancelButtonRow">
         <Button id="submit-button" type="submit">
-          <!-- disabled={!creating} -->
-          <!-- {creating ? "Добавить" : "Нет изменений"} -->
+          {/* disabled={!creating} */}
+          {/* {creating ? "Добавить" : "Нет изменений"} */}
           <span class="submit-button-text"></span>
         </Button>
 
-        <!-- !creating &&  -->
+        {/* !creating &&  */}
         <Button id="delete-button" variant="destructive"> Удалить </Button>
       </div>
     </form>

@@ -78,7 +78,7 @@ const attributes = await getAllAttributes();
           aria-label="Закрыть"
           size="sm"
           class="aspect-square">
-          <!-- TODO: for all other icon buttons set aria hidden to true and aria label on the button itself -->
+          {/* TODO: for all other icon buttons set aria hidden to true and aria label on the button itself */}
           <Icon name="x" title="Закрыть" aria-hidden="true" />
         </Button>
       </div>
@@ -109,7 +109,7 @@ const attributes = await getAllAttributes();
             value={""}
           />
         </div>
-        <!-- TODO: should aria-describedby also be implemented for the selectlistbox? select? -->
+        {/* TODO: should aria-describedby also be implemented for the selectlistbox? select? */}
         <SelectListBox
           name="hiddenAttributes"
           label="Спрятать атрибуты"
@@ -126,7 +126,7 @@ const attributes = await getAllAttributes();
           <span class="submit-button-text"></span>
         </Button>
 
-        <!-- !creating &&  -->
+        {/* !creating &&  */}
         <Button id="delete-button" variant="destructive"> Удалить </Button>
       </div>
     </form>
