@@ -37,6 +37,7 @@ export const auth = betterAuth({
     google: {
       clientId: PUBLIC_GOOGLE_CLIENT_ID,
       clientSecret: SECRET_GOOGLE_CLIENT,
+      redirectURI: `${PUBLIC_BETTER_AUTH_URL}api/auth/callback/google/`,
     },
   },
   session: {
