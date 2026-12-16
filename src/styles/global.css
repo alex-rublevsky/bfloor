@@ -74,6 +74,7 @@ article.entity {
 }
 .productName {
   line-height: 130%;
+  word-break: break-word;
 }
 
 .productPrices {
