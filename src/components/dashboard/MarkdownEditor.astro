@@ -96,6 +96,17 @@ const { content = "", name, label, lessButtons = false } = Astro.props;
           aria-label="Redo"
         />
       </div>
+      <span class="tiptap-sep" aria-hidden="true"></span>
+
+      <div class="tiptap-group">
+        <Button
+          variant="editorTool"
+          data-action="filePicker"
+          name="pdfFile"
+          title="Выбор файла"
+          aria-label="File Picker"
+        />
+      </div>
     </div>
     <div class="tiptap-editor" data-content={content}></div>
   </div>
