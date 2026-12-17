@@ -427,6 +427,7 @@ blockquote {
 
 .skeleton {
   animation: skeleton-loading 1s linear infinite alternate;
+  cursor: progress;
 }
 
 @keyframes skeleton-loading {
