@@ -267,8 +267,6 @@ const duplicateInput = z.object({
     .max(25, "За один раз можно создать не более 25 копий каждого товара"),
 });
 
-// TODO: add bulk delete
-
 export const product = {
   deleteStagedImage: defineAction({
     accept: "json",
