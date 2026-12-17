@@ -108,10 +108,16 @@ const hasCreateButton = (href: string) => pathname === href;
     >
   </div>
   <div data-selection-actions inert aria-hidden="true">
-    <Button data-selection-edit variant="primary"> Изменить выбранные </Button>
-    <Button data-selection-duplicate variant="primary"> Создать копии </Button>
-    <Button data-selection-all variant="tertiary"> Выбрать все </Button>
-    <Button data-selection-cancel variant="tertiary">
+    <Button data-selection-edit variant="primary" size="sm">
+      Изменить выбранные
+    </Button>
+    <Button data-selection-duplicate variant="primary" size="sm">
+      Создать копии
+    </Button>
+    <Button data-selection-all variant="tertiary" size="sm">
+      Выбрать все
+    </Button>
+    <Button data-selection-cancel variant="tertiary" size="sm">
       Отменить выделение
     </Button>
   </div>
