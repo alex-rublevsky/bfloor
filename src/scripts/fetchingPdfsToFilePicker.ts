@@ -1,4 +1,5 @@
 import { BASE_IMAGE_URL } from "@/constants";
+import { generateToast } from "./toast";
 
 const dialog = document.querySelector<HTMLDialogElement>("#file-picker-dialog");
 const list = dialog?.querySelector<HTMLElement>("#list-of-pdf-files");
@@ -47,6 +48,7 @@ async function loadFiles() {
 
       button.addEventListener("click", async () => {
         await navigator.clipboard.writeText(url);
+        generateToast("Ссылка файла скопирована ✅", "success");
         dialog?.close();
       });
 
