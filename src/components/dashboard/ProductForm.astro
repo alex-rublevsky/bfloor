@@ -123,9 +123,11 @@ const inputErrors =
 
 <section class="pt-xl">
   {/* TODO: can the default html input validation be styled? */}
-  {/* TODO: should i toggle
+  {
+    /* TODO: should i toggle
   form.hasAttribute("data-busy")
-considering that this is a native form? */}
+considering that this is a native form? */
+  }
   <form
     id="product-form"
     method="POST"
@@ -175,7 +177,9 @@ considering that this is a native form? */}
                 error={inputErrors.name}
                 autofocus={creating ? true : false}
               />
-              {/* TODO: fix slug field being able to become focused on click, though it is set to readonly */}
+              {
+                /* TODO: fix slug field being able to become focused on click, though it is set to readonly */
+              }
               <Input
                 name="slug"
                 label="Ярлык"
@@ -189,7 +193,9 @@ considering that this is a native form? */}
             </div>
 
             <div class="inputRowWrapper">
-              {/* TODO: add logic for the price to become not required if variations are present */}
+              {
+                /* TODO: add logic for the price to become not required if variations are present */
+              }
               <Input
                 name="price"
                 label="Цена"
@@ -386,7 +392,9 @@ considering that this is a native form? */}
       </fieldset>
 
       <fieldset id="variationsBlock">
-        {/* TODO: update all names, labels, errors, etc. for all variation fields */}
+        {
+          /* TODO: update all names, labels, errors, etc. for all variation fields */
+        }
         {/* TODO: fix the button to center the icon when the slot is empty */}
         <legend class="flex items-center gap-2xs"
           >Вариации <Button id="addVariationButton" class="p-3xs!"
@@ -746,5 +754,7 @@ considering that this is a native form? */}
 
 <script src="@/scripts/productHandling"></script>
 
-{/* TODO: for data-category-policies and data-collections-by-brandfor instead use a compact JSON script block.  */}
+{
+  /* TODO: for data-category-policies and data-collections-by-brandfor instead use a compact JSON script block.  */
+}
 <script src="@/scripts/productFormVariationHandling.ts"></script>
