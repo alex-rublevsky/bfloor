@@ -643,7 +643,7 @@ const { images } = Astro.props;
   async function uploadFile(file: File): Promise<string> {
     // TODO: if uploading fails, the tile should be fully removed and cleaned up
     // TODO: update generic "Failed to fetch" error
-    const response = await fetch("/api/upload/initiate-put/", {
+    const response = await fetch("/api/files/initiate-put/", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
