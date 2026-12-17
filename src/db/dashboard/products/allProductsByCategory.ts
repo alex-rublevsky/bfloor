@@ -9,6 +9,7 @@ export type DashboardProductCardData = Omit<
   price: number | null;
   discountedPrice: number | null;
   hasVariations: boolean;
+  hasDimensions: boolean;
 };
 
 interface ProductFilters {
@@ -88,6 +89,7 @@ export async function getAllProductsByCategory(
         ? cheapestVariation.discountedPrice
         : product.discountedPrice,
       hasVariations: Boolean(cheapestVariation),
+      hasDimensions: Boolean(product.dimensions?.trim()),
     };
   });
 }

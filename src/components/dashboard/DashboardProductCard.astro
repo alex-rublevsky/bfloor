@@ -38,6 +38,11 @@ const discountedPrice = product.discountedPrice
     href={`/dashboard/product/${product.slug}/?${new URLSearchParams({ returnTo }).toString()}`}>
     <div class="entityImageWrapper">
       <div class="selectLabel"></div>
+      {
+        product.hasDimensions && (
+          <span class="dimensionsLabel">убрать габариты</span>
+        )
+      }
       <div class="entityImage">
         {
           images[0] ? (
@@ -129,8 +134,23 @@ const discountedPrice = product.discountedPrice
   }
 
   .entityImage,
-  .selectLabel {
+  .selectLabel,
+  .dimensionsLabel {
     grid-area: 1/1;
+  }
+
+  .dimensionsLabel {
+    align-self: start;
+    justify-self: end;
+    z-index: 5;
+    margin: var(--spacing-3xs);
+    padding: 0.6em 0.7em;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent);
+    color: var(--background);
+    font-size: var(--text-xs);
+    /*line-height: 1.2;*/
+    pointer-events: none;
   }
 
   .selectLabel {
