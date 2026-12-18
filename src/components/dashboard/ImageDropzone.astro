@@ -41,7 +41,7 @@ const { images } = Astro.props;
       </svg>
       <Icon name="check" title="Успешно" id="successIcon" />
       <Icon name="warning" title="Внимание" id="warningIcon" />
-    </div>Фотки можно перетащить сюда</label
+    </div>Перетащите или вставьте фотки</label
   >
   <ErrorBlock error="" hidden={true} />
 
@@ -199,9 +199,6 @@ const { images } = Astro.props;
   }
 </style>
 
-{
-  /* TODO: update the 20 image limit to also count the currently uploading images */
-}
 <script>
   import {
     BASE_IMAGE_URL,
@@ -505,49 +502,139 @@ const { images } = Astro.props;
           continue;
         }
 
-        if (file.size > MAX_SIZE) {
-          showGalleryError(
-            `Файл больше лимита в 12мб: ${file.size} — ${file.name}`,
-          );
-          continue;
-        }
+        // TODO: fix race condition: If identical file is uploaded twice very quickly,
+        // it is shown in the drop zone twice but has the same name, therefore overriding itself in the bucket.
 
+        // TODO: update the 20 image limit to also count the currently uploading images
         if (imageKeys.length >= 20) {
           showGalleryError("Лимит в 20 фото достигнут");
           break;
         }
 
-        if (imageNames.has(file.name)) {
-          showGalleryError(
-            `Фото с таким названием уже добавлено: ${file.name}`,
-          );
-          continue;
-        }
-
-        const tile = showLocalBlobTilePreview(file);
+        let tile: HTMLElement | undefined;
 
         try {
-          const key = await uploadFile(file);
+          tile = showLocalBlobTilePreview(file);
+
+          let fileToUpload = file;
+
+          if (file.size > MAX_SIZE) {
+            tile.classList.add("compressing");
+            fileToUpload = await convertToWebp(file, MAX_SIZE);
+          }
+
+          const uniqueName = makeUniqueName(fileToUpload.name);
+
+          if (uniqueName !== fileToUpload.name) {
+            fileToUpload = new File([fileToUpload], uniqueName, {
+              type: fileToUpload.type,
+              lastModified: fileToUpload.lastModified,
+            });
+          }
+
+          tile.classList.remove("compressing");
+
+          const key = await uploadFile(fileToUpload);
 
           tile.dataset.imageKey = key;
           imageKeys.push(key);
-          imageNames.add(file.name);
+          imageNames.add(fileToUpload.name);
           saveImageKeys();
 
-          showStatus(`Файл успешно загружен: ${file.name}`, "success");
-
+          showStatus(`Файл успешно загружен: ${fileToUpload.name}`, "success");
           updateLocalBloblPreviewWithActualUrl(tile, key);
         } catch (error) {
           showGalleryError(
             `Ошибка загрузки изображения "${file.name}"${error instanceof Error ? `: ${error.message}` : ""}`,
           );
 
-          cleanUpImageTile(tile);
+          if (tile) cleanUpImageTile(tile);
         }
       }
     } finally {
       setUploadInProgress(false);
     }
+  }
+
+  async function convertToWebp(
+    original: File,
+    maxBytes: number,
+  ): Promise<File> {
+    const qualities = [0.9, 0.82, 0.74, 0.66, 0.58];
+    const bitmap = await createImageBitmap(original);
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+
+    if (!context) {
+      bitmap.close();
+      throw new Error("Не удалось создать canvas");
+    }
+
+    const stem = original.name.replace(/\.[^.]+$/, "") || "image";
+    let lastCandidate: File | undefined;
+
+    try {
+      for (const scale of [1, 0.85, 0.7, 0.55, 0.4]) {
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+        for (const quality of qualities) {
+          const blob = await new Promise<Blob>((resolve, reject) => {
+            canvas.toBlob(
+              (result) => {
+                if (!result) {
+                  reject(new Error("Не удалось преобразовать изображение"));
+                } else if (result.type !== "image/webp") {
+                  reject(new Error("Браузер не поддерживает кодирование WebP"));
+                } else {
+                  resolve(result);
+                }
+              },
+              "image/webp",
+              quality,
+            );
+          });
+
+          lastCandidate = new File([blob], `${stem}.webp`, {
+            type: "image/webp",
+            lastModified: Date.now(),
+          });
+
+          if (lastCandidate.size <= maxBytes) {
+            return lastCandidate;
+          }
+        }
+      }
+    } finally {
+      bitmap.close();
+      // Release the canvas backing store after encoding.
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+
+    const sizeMb = ((lastCandidate?.size ?? 0) / 1024 / 1024).toFixed(1);
+    throw new Error(
+      `Изображение всё ещё больше лимита после сжатия: ${sizeMb} МБ`,
+    );
+  }
+
+  function makeUniqueName(fileName: string): string {
+    const lastDot = fileName.lastIndexOf(".");
+    const stem = lastDot > 0 ? fileName.slice(0, lastDot) : fileName;
+    const extension = lastDot > 0 ? fileName.slice(lastDot) : "";
+
+    let suffix = 1;
+    let candidate = fileName;
+
+    while (imageNames.has(candidate)) {
+      candidate = `${stem}-${suffix}${extension}`;
+      suffix += 1;
+    }
+
+    return candidate;
   }
 
   function setUploadInProgress(uploading: boolean) {
@@ -648,7 +735,7 @@ const { images } = Astro.props;
 
     statusTimeout = setTimeout(() => {
       status.classList.remove("success", "warning");
-      statusText.textContent = "Фотки можно перетащить сюда";
+      statusText.textContent = "Перетащите или вставьте фотки";
     }, 10000);
   }
 
