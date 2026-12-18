@@ -199,7 +199,9 @@ const { images } = Astro.props;
   }
 </style>
 
-{/* TODO: add drag n drop */}
+{
+  /* TODO: update the 20 image limit to also count the currently uploading images */
+}
 <script>
   import {
     BASE_IMAGE_URL,
@@ -258,6 +260,21 @@ const { images } = Astro.props;
   const imageNames = new Set(imageKeys.map(getFileNameFromImageKey));
 
   // TODO: configure bucket's CORS
+  window.addEventListener("paste", (event: ClipboardEvent) => {
+    const file = Array.from(event.clipboardData?.items ?? [])
+      .find((entry) => entry.kind === "file")
+      ?.getAsFile();
+    if (!file) return;
+    const isAllowed = ALLOWED_IMAGE_TYPES.has(file.type);
+    if (!isAllowed) {
+      const ext = file.name.match(/\.[^.]+$/)?.[0] ?? "";
+      showGalleryError(`Формат изображения не поддерживается: ${ext}`);
+      return;
+    }
+
+    event.preventDefault();
+    void handleNewFiles([file]);
+  });
 
   dropArea.addEventListener("drop", (e) => {
     e.preventDefault();
