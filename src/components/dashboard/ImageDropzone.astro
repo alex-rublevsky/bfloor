@@ -762,6 +762,7 @@ const { images, error } = Astro.props;
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
+        mode: "images",
         fileName: file.name,
         contentType: file.type,
         expectedSize: file.size,

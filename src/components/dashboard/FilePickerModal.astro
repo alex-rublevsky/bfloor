@@ -1,0 +1,242 @@
+---
+import { Icon } from "astro-icon/components";
+import Button from "../shared/Button.astro";
+import ErrorBlock from "../shared/ErrorBlock.astro";
+---
+
+<dialog id="file-picker-dialog" aria-labelledby="file-picker-title">
+  <div class="dialogTitleCloseButtonRow">
+    <div>
+      <h2 class="text-md" id="file-picker-title">Выбор файла</h2>
+      <Button variant="primary" size="sm" id="upload-pdf"
+        ><Icon name="plus" title="Добавить" /> Добавить файл</Button
+      >
+    </div>
+    <Button
+      type="button"
+      command="close"
+      commandfor="file-picker-dialog"
+      variant="tertiary"
+      aria-label="Закрыть"
+      size="sm"
+      class="aspect-square">
+      <Icon name="x" aria-hidden="true" />
+    </Button>
+  </div>
+  <input
+    id="pdf-upload-input"
+    type="file"
+    accept="application/pdf,.pdf"
+    hidden
+  />
+
+  <div id="list-of-pdf-files-wrapper" aria-live="polite">
+    <!-- TODO: simulate error block presence, style properly -->
+    <ErrorBlock hidden={true} error="" />
+    <div id="fileUploadingStatus" hidden>
+      <div id="status-content">
+        <div id="status-icons">
+          <svg class="statusTimer" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="circle" cx="50" cy="50" r="46" pathLength="1"
+            ></circle>
+          </svg>
+          <Icon
+            id="loadingIcon"
+            name="spinner"
+            title="Загрузка"
+            class="animate-spin"
+          />
+          <Icon id="successIcon" name="check" title="Успешная загрузка" />
+          <Icon id="warningIcon" name="warning" title="Ошибка" />
+        </div>
+
+        <span id="uploadingStatusText"></span>
+        <Button class="hideSpinner" id="status-error-button">Ок</Button>
+      </div>
+    </div>
+    <div class="pdfButtonsSkeleton" aria-hidden="true">
+      {Array.from({ length: 16 }, () => <div class="skeleton" />)}
+    </div>
+
+    <div id="list-of-pdf-files"></div>
+    <template id="pdf-button-template">
+      <!-- TODO: add popover="hint" to tell this will copy the link -->
+      <Button variant="tertiary">
+        <span data-pdf-name></span>
+        <Icon
+          class="linkIcon"
+          name="link"
+          title="Скопировать ссылку"
+          aria-hidden="true"
+        />
+      </Button>
+    </template>
+  </div>
+</dialog>
+
+<style>
+  #file-picker-dialog {
+    padding-top: 0;
+    padding-inline: 0;
+    & .dialogTitleCloseButtonRow {
+      padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-2xs)
+        var(--spacing-sm);
+      position: sticky;
+      top: 0;
+      background-color: alpha(from var(--background) / 70%);
+      backdrop-filter: blur(0.3rem);
+      z-index: 10;
+      & div {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+        & h2 {
+          padding-bottom: 0;
+        }
+      }
+    }
+
+    & #list-of-pdf-files-wrapper {
+      position: relative;
+      display: grid;
+      gap: var(--spacing-3xs);
+      grid-template-columns: 1fr 1fr;
+      padding-inline: var(--spacing-sm);
+
+      & #fileUploadingStatus {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        z-index: 99;
+        backdrop-filter: blur(0.3rem);
+        background-color: alpha(from var(--background) / 50%);
+
+        & > #status-content {
+          display: grid;
+          justify-items: center;
+          gap: 0.4em;
+
+          & #status-error-button {
+            display: none;
+          }
+          & #status-icons {
+            display: grid;
+            grid-template-areas: "stack";
+            place-items: center;
+            width: 3rem;
+            aspect-ratio: 1;
+
+            & > svg {
+              grid-area: stack;
+              display: none;
+            }
+
+            & > svg#successIcon {
+              width: 65%;
+              height: auto;
+            }
+
+            & > svg#loadingIcon,
+            & > svg#warningIcon {
+              width: 80%;
+              height: auto;
+            }
+
+            & > svg.statusTimer {
+              width: 100%;
+              height: 100%;
+              transform: rotate(-90deg);
+
+              & .circle {
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 4;
+                stroke-dasharray: 1;
+                stroke-dashoffset: 0;
+              }
+            }
+          }
+        }
+        &.loading {
+          color: var(--foreground-muted);
+
+          & #status-content #status-icons svg#loadingIcon {
+            display: block;
+          }
+        }
+
+        &.success {
+          color: var(--success);
+
+          & #status-content #status-icons svg#successIcon,
+          & #status-content #status-icons svg.statusTimer {
+            display: block;
+          }
+
+          & #status-content #status-icons .statusTimer .circle {
+            animation: circle-timer 3s linear forwards;
+          }
+        }
+
+        &.warning {
+          color: var(--destructive);
+
+          & #status-content #status-icons svg#warningIcon,
+          & #status-content #status-error-button {
+            display: block;
+          }
+        }
+      }
+
+      & #list-of-pdf-files {
+        display: contents;
+
+        /*TODO: make the button sizes responsive*/
+        & > button {
+          & .contentWrapper {
+            width: 25ch;
+            & [data-pdf-name] {
+              line-height: 1.15;
+              text-align: left;
+              width: 100%;
+              white-space: wrap;
+              word-break: break-word;
+            }
+            & svg {
+              visibility: hidden;
+              width: 1.5rem;
+              height: auto;
+            }
+          }
+
+          &:hover {
+            & svg.linkIcon {
+              visibility: visible;
+            }
+          }
+        }
+      }
+
+      /*TODO: update the skeleton to copy the exact size of the buttons instead of estimating it*/
+      & .pdfButtonsSkeleton {
+        display: contents;
+
+        & > .skeleton {
+          padding-top: 0.82em;
+          padding-bottom: 0.85em;
+          padding-inline: 0.88em;
+          border-radius: var(--radius-sm);
+          width: 28.5ch;
+          height: 3.5rem;
+        }
+      }
+    }
+  }
+
+  @keyframes circle-timer {
+    to {
+      stroke-dashoffset: 1;
+    }
+  }
+</style>

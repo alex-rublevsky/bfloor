@@ -9,7 +9,12 @@ import { requireAdmin } from "@/lib/api/requireAdmin";
 export const POST: APIRoute = (async ({ request, locals }) => {
   requireAdmin(locals);
 
-  let body: { fileName?: unknown; contentType?: unknown; expectedSize: number };
+  let body: {
+    mode?: unknown;
+    fileName?: unknown;
+    contentType?: unknown;
+    expectedSize?: unknown;
+  };
 
   try {
     body = await request.json();
@@ -18,6 +23,7 @@ export const POST: APIRoute = (async ({ request, locals }) => {
   }
 
   if (
+    (body.mode !== "images" && body.mode !== "pdf") ||
     typeof body.fileName !== "string" ||
     typeof body.contentType !== "string" ||
     typeof body.expectedSize !== "number"
@@ -28,7 +34,13 @@ export const POST: APIRoute = (async ({ request, locals }) => {
     );
   }
 
-  if (!ALLOWED_IMAGE_TYPES.has(body.contentType)) {
+  const isPdf = body.mode === "pdf";
+  if (
+    (isPdf &&
+      (body.contentType !== "application/pdf" ||
+        !body.fileName.toLowerCase().endsWith(".pdf"))) ||
+    (!isPdf && !ALLOWED_IMAGE_TYPES.has(body.contentType))
+  ) {
     return Response.json(
       { error: "Формат файла не поддерживается" },
       { status: 400 },
@@ -53,7 +65,12 @@ export const POST: APIRoute = (async ({ request, locals }) => {
     );
   }
 
-  const key = `images/staging/${body.fileName}`;
+  const fileName = body.fileName.split(/[\\/]/).at(-1);
+  if (!fileName) {
+    return Response.json({ error: "Некорректное имя файла" }, { status: 400 });
+  }
+
+  const key = isPdf ? `pdfs/${fileName}` : `images/staging/${fileName}`;
 
   // TODO: it should query the s3 to check whether such file in such directory exists.
   // if so, add "-1" to the end and check again, etc.
