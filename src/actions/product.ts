@@ -597,11 +597,14 @@ async function deleteMedia(imagesToDelete: string[]) {
   const toS3Key = (path: string) =>
     path.startsWith("images/") ? path : `images/${path}`;
 
+  const uniqueImagesToDelete = new Set(imagesToDelete);
+  const s3KeysToDelete = [...uniqueImagesToDelete].map(toS3Key);
+
   const response = await s3.send(
     new DeleteObjectsCommand({
       Bucket: S3_BUCKET_NAME,
       Delete: {
-        Objects: imagesToDelete.map((path) => ({ Key: toS3Key(path) })),
+        Objects: s3KeysToDelete.map((Key) => ({ Key })),
         Quiet: false,
       },
     }),

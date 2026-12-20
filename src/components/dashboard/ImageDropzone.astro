@@ -418,8 +418,17 @@ const { images, error } = Astro.props;
     }
 
     if (key) {
-      imageKeys = imageKeys.filter((imageKey) => imageKey !== key);
-      imageNames.delete(getFileNameFromImageKey(key));
+      // Remove this tile's occurrence only. Legacy products can contain the
+      // same key more than once, and filtering by key would remove every copy
+      const tileIndex = Array.from(
+        gallery.querySelectorAll<HTMLElement>(".tile"),
+      ).indexOf(tile);
+      //If the tile isn’t found, the result is -1
+      if (tileIndex >= 0) imageKeys.splice(tileIndex, 1);
+
+      if (!imageKeys.includes(key)) {
+        imageNames.delete(getFileNameFromImageKey(key));
+      }
       saveImageKeys();
     }
 
