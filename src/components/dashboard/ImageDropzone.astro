@@ -10,7 +10,7 @@ import ErrorBlock from "../shared/ErrorBlock.astro";
 import { Icon } from "astro-icon/components";
 import ImageTile from "@/components/dashboard/ImageTile.astro";
 
-const { images } = Astro.props;
+const { images, error } = Astro.props;
 ---
 
 <div id="drop-area">
@@ -43,7 +43,7 @@ const { images } = Astro.props;
       <Icon name="warning" title="Внимание" id="warningIcon" />
     </div>Перетащите или вставьте фотки</label
   >
-  <ErrorBlock error="" hidden={true} />
+  <ErrorBlock error={error?.join(" ")} hidden={!error?.length} />
 
   <template id="image-tile-template">
     <ImageTile />
