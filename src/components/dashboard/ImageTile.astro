@@ -136,6 +136,10 @@ const imageSrc = image ? `${BASE_IMAGE_URL}${image}` : undefined;
       content: "Загружаем...";
     }
 
+    .tile.loading.compressing .status .label::before {
+      content: "Сжимаем...";
+    }
+
     &.deleting .status .label::before {
       content: "Удаляем...";
     }
