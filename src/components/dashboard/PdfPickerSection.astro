@@ -10,7 +10,8 @@ interface Props {
 const { files } = Astro.props as Props;
 ---
 
-<div id="filePicker">
+<fieldset id="filePicker">
+  <legend>Файлы</legend>
   <input type="hidden" name="pdfFiles" value={} />
   <div class="fileList">
     {
@@ -45,13 +46,13 @@ const { files } = Astro.props as Props;
   <Button size="sm" data-action="filePicker"
     >Выбрать файлы <Icon name="pdfFile" title="PDF файл" /></Button
   >
-</div>
+</fieldset>
 
 <style>
   #filePicker {
     border-radius: var(--radius-lg);
     border: var(--border-width) solid var(--border);
-    padding: var(--spacing-2xs);
+    padding-top: var(--spacing-3xs);
     display: grid;
     gap: var(--spacing-3xs);
 
