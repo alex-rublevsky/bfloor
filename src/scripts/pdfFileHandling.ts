@@ -23,7 +23,7 @@ if (!dialogPdfList)
 const skeleton = dialogListWrapper.querySelector<HTMLElement>(
   ".pdfButtonsSkeleton",
 );
-const uploadStatus = dialogListWrapper.querySelector<HTMLElement>(
+const uploadStatus = filePickerDialog.querySelector<HTMLElement>(
   "#fileUploadingStatus",
 );
 const statusTimerCircle =
