@@ -158,6 +158,7 @@ export async function getProductsForSlugPages(): Promise<
       discountedPrice: product.discountedPrice,
       description: product.description,
       importantNote: product.importantNote,
+      files: product.files,
       images: product.images,
       updatedAt: product.updatedAt,
       unitOfMeasurement: product.unitOfMeasurement,

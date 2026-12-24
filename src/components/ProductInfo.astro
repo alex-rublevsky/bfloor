@@ -1,7 +1,7 @@
 ---
 import Badge from "@/components/shared/Badge.astro";
 // import LinkifiedText from "@/components/shared/LinkifiedText.astro";
-import { BASE_IMAGE_URL } from "@/constants";
+import { BASE_IMAGE_URL, BASE_PDF_URL } from "@/constants";
 import { STORE_LOCATIONS } from "@/lib/storeLocations";
 import { Image } from "astro:assets";
 import type { StorefrontProductDetails } from "@/db/storefront/products/types";
@@ -10,6 +10,7 @@ import { COUNTRIES } from "@/lib/countries";
 import { marked } from "marked";
 import { Icon } from "astro-icon/components";
 import { getUnitOfMeasurement } from "@/lib/units";
+import Button from "./shared/Button.astro";
 
 interface Props {
   product: StorefrontProductDetails;
@@ -349,6 +350,17 @@ const discountedPrice = discountedValue
       <div class="product-description" set:html={descriptionHTML} />
     )
   }
+  {
+    product.files && (
+      <div class="files">
+        {product.files.map((file) => (
+          <Button size="sm" variant="tertiary" href={BASE_PDF_URL + file}>
+            {file.replace(/\.pdf$/i, "")}
+          </Button>
+        ))}
+      </div>
+    )
+  }
 </div>
 
 <style>
@@ -366,6 +378,12 @@ const discountedPrice = discountedValue
       max-width: 62ch;
       padding-block: var(--spacing-xs);
       padding-inline: var(--spacing-sm);
+    }
+    & .files {
+      margin-top: var(--spacing-md);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-3xs);
     }
   }
 
