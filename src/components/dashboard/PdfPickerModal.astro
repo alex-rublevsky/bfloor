@@ -2,12 +2,13 @@
 import { Icon } from "astro-icon/components";
 import Button from "../shared/Button.astro";
 import ErrorBlock from "../shared/ErrorBlock.astro";
+import Checkbox from "../shared/Checkbox.astro";
 ---
 
 <dialog id="file-picker-dialog" aria-labelledby="file-picker-title">
   <div class="dialogTitleCloseButtonRow">
     <div>
-      <h2 class="text-md" id="file-picker-title">Выбор файла</h2>
+      <h2 class="text-md" id="file-picker-title">Выбор файлов</h2>
       <Button variant="primary" size="sm" id="upload-pdf"
         ><Icon name="plus" title="Добавить" /> Добавить файл</Button
       >
@@ -59,17 +60,12 @@ import ErrorBlock from "../shared/ErrorBlock.astro";
     </div>
 
     <div id="list-of-pdf-files"></div>
-    <template id="pdf-button-template">
-      <!-- TODO: add popover="hint" to tell this will copy the link -->
-      <Button variant="tertiary">
-        <span data-pdf-name></span>
-        <Icon
-          class="linkIcon"
-          name="link"
-          title="Скопировать ссылку"
-          aria-hidden="true"
-        />
-      </Button>
+    <template id="pdf-checkbox-template">
+      <Checkbox>
+        <Button variant="tertiary" size="sm" aria-label="Удалить файл">
+          <Icon name="trash" title="Удалить" aria-hidden="true" />
+        </Button></Checkbox
+      >
     </template>
   </div>
 </dialog>
@@ -78,6 +74,7 @@ import ErrorBlock from "../shared/ErrorBlock.astro";
   #file-picker-dialog {
     padding-top: 0;
     padding-inline: 0;
+
     & .dialogTitleCloseButtonRow {
       padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-2xs)
         var(--spacing-sm);
@@ -103,6 +100,29 @@ import ErrorBlock from "../shared/ErrorBlock.astro";
       grid-template-columns: 1fr 1fr;
       padding-inline: var(--spacing-sm);
 
+      & .checkbox-wrapper {
+        display: grid;
+        grid-auto-flow: column;
+        align-items: center;
+        gap: var(--spacing-3xs);
+        border: var(--border-width) solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: var(--spacing-3xs);
+        &:hover {
+          background-color: var(--border);
+          & button {
+            visibility: visible;
+          }
+        }
+        & button {
+          visibility: hidden;
+          justify-self: end;
+          padding: var(--spacing-3xs);
+        }
+      }
+
+      /*TODO: fix status not showing proprly if there is not enough height.
+      e.g. make it cover the entire modal*/
       & #fileUploadingStatus {
         position: absolute;
         inset: 0;
@@ -120,6 +140,7 @@ import ErrorBlock from "../shared/ErrorBlock.astro";
           & #status-error-button {
             display: none;
           }
+          
           & #status-icons {
             display: grid;
             grid-template-areas: "stack";
@@ -191,31 +212,6 @@ import ErrorBlock from "../shared/ErrorBlock.astro";
 
       & #list-of-pdf-files {
         display: contents;
-
-        /*TODO: make the button sizes responsive*/
-        & > button {
-          & .contentWrapper {
-            width: 25ch;
-            & [data-pdf-name] {
-              line-height: 1.15;
-              text-align: left;
-              width: 100%;
-              white-space: wrap;
-              word-break: break-word;
-            }
-            & svg {
-              visibility: hidden;
-              width: 1.5rem;
-              height: auto;
-            }
-          }
-
-          &:hover {
-            & svg.linkIcon {
-              visibility: visible;
-            }
-          }
-        }
       }
 
       /*TODO: update the skeleton to copy the exact size of the buttons instead of estimating it*/

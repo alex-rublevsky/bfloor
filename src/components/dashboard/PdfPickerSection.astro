@@ -15,24 +15,16 @@ const { files } = Astro.props as Props;
   <div class="fileList">
     {
       files.map((file) => (
-        <div class="selectedPdfFile" data-file-key={file}>
+        <div class="selectedPdfFile" data-file-key={decodeURI(file)}>
           <span>{decodeURI(file).replace(/\.pdf$/i, "")}</span>
-          <div class="buttons">
-            <Button
-              variant="tertiary"
-              size="sm"
-              href={BASE_PDF_URL + file}
-              aria-label={`Посмотреть файл ${decodeURI(file).replace(/\.pdf$/i, "")}`}>
-              <Icon name="eye" title="Посмотреть" aria-hidden="true" />
-            </Button>
-            <Button
-              variant="tertiary"
-              size="sm"
-              data-remove-pdf={file}
-              aria-label={`Удалить файл ${decodeURI(file).replace(/\.pdf$/i, "")}`}>
-              <Icon name="trash" title="Удалить" aria-hidden="true" />
-            </Button>
-          </div>
+
+          <Button
+            variant="tertiary"
+            size="sm"
+            href={BASE_PDF_URL + file}
+            aria-label={`Посмотреть файл ${decodeURI(file).replace(/\.pdf$/i, "")}`}>
+            <Icon name="eye" title="Посмотреть" aria-hidden="true" />
+          </Button>
         </div>
       ))
     }
@@ -72,12 +64,8 @@ const { files } = Astro.props as Props;
           line-height: 1.15;
         }
 
-        & .buttons {
-          display: grid;
-          gap: var(--spacing-3xs);
-          & > * {
-            padding: var(--spacing-3xs);
-          }
+        & a {
+          padding: var(--spacing-3xs);
         }
       }
     }

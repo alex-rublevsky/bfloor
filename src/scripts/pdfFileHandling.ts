@@ -21,8 +21,8 @@ const uploadingStatusText = uploadStatus?.querySelector<HTMLSpanElement>(
 const uploadButton = dialog?.querySelector<HTMLButtonElement>("#upload-pdf");
 const uploadInput =
   dialog?.querySelector<HTMLInputElement>("#pdf-upload-input");
-const pdfButtonTemplate = listWrapper?.querySelector<HTMLTemplateElement>(
-  "#pdf-button-template",
+const pdfCheckboxTemplate = listWrapper?.querySelector<HTMLTemplateElement>(
+  "#pdf-checkbox-template",
 );
 const errorBlock = listWrapper?.querySelector<HTMLElement>(".errorBlock");
 const errorMessage = errorBlock?.querySelector<HTMLElement>("#error-message");
@@ -98,7 +98,13 @@ document
 
 async function loadFiles() {
   // TODO: are all of these checks needed?
-  if (!list || !skeleton || !pdfButtonTemplate || !errorBlock || !errorMessage)
+  if (
+    !list ||
+    !skeleton ||
+    !pdfCheckboxTemplate ||
+    !errorBlock ||
+    !errorMessage
+  )
     throw new Error("Элементы окна загрузки файлов не найдены");
   try {
     filesPromise ??= fetch("/api/files/get-pdfs/")
@@ -124,27 +130,43 @@ async function loadFiles() {
       return;
     }
 
+    const initiallySelectedFiles = new Set(
+      Array.from(
+        document.querySelectorAll<HTMLElement>("#filePicker [data-file-key]"),
+        (element) => element.dataset.fileKey,
+      ).filter((key): key is string => key !== undefined),
+    );
+
     for (const key of files) {
-      const url = `${BASE_PDF_URL}${encodeURIComponent(key)}`;
-      const fragment = pdfButtonTemplate.content.cloneNode(
+      // const url = `${BASE_PDF_URL}${encodeURIComponent(key)}`;
+      const fragment = pdfCheckboxTemplate.content.cloneNode(
         true,
       ) as DocumentFragment;
-      const button = fragment.querySelector("button") as HTMLButtonElement;
-      const buttonText = button.querySelector(
-        "[data-pdf-name]",
-      ) as HTMLSpanElement;
 
-      buttonText.textContent = key.split("/").at(-1) ?? key;
+      const checkboxWrapper = fragment.querySelector(
+        ".checkbox-wrapper",
+      ) as HTMLElement;
 
-      button.setAttribute("aria-label", `Скопировать ссылку: ${key}`);
+      const checkbox = checkboxWrapper.querySelector(
+        "input",
+      ) as HTMLInputElement;
 
-      button.addEventListener("click", async () => {
-        await navigator.clipboard.writeText(url);
-        generateToast("Ссылка файла скопирована ✅", "success");
-        dialog?.close();
+      console.log(key);
+
+      checkbox.checked = initiallySelectedFiles.has(key);
+
+      checkbox.after(key);
+
+      checkboxWrapper.setAttribute("aria-label", `Скопировать ссылку: ${key}`);
+      //
+      checkbox.addEventListener("change", async () => {
+        // TODO: update list of selected files
+        // await navigator.clipboard.writeText(url);
+        // generateToast("Ссылка файла скопирована ✅", "success");
+        // dialog?.close();
       });
-
-      list.append(button);
+      //
+      list.append(checkboxWrapper);
     }
   } catch (error) {
     // TODO: test and style the error block in and all other scenarios
@@ -174,8 +196,11 @@ function setUploadStatus(
     dialog.setAttribute("aria-busy", "true");
     uploadButton.disabled = true;
 
-    for (const button of list.querySelectorAll<HTMLButtonElement>("button")) {
-      button.disabled = true;
+    // TODO: perhaps make the parent disabled for it to be inherited by children? since the delete button should also be disabled
+    for (const checkbox of list.querySelectorAll<HTMLInputElement>(
+      `input[type="checkbox"]`,
+    )) {
+      checkbox.disabled = true;
     }
     uploadStatus.className = "loading";
     uploadStatus.hidden = false;
@@ -219,8 +244,11 @@ function removeStatus() {
   dialog.setAttribute("aria-busy", "false");
   uploadButton.disabled = false;
 
-  for (const button of list.querySelectorAll<HTMLButtonElement>("button")) {
-    button.disabled = false;
+  // TODO: perhaps make the parent disabled for it to be inherited by children? since the delete button should also be disabled
+  for (const checkbox of list.querySelectorAll<HTMLInputElement>(
+    `input[type="checkbox"]`,
+  )) {
+    checkbox.disabled = false;
   }
   uploadStatus.hidden = true;
 

@@ -16,7 +16,7 @@ import SelectListBox from "@/components/shared/SelectListBox.astro";
 import MarkdownEditor from "./MarkdownEditor.astro";
 import { getDashboardReturnTo } from "@/lib/dashboardReturnTo";
 import ErrorBlock from "@/components/shared/ErrorBlock.astro";
-import FilePickerModal from "./FilePickerModal.astro";
+import PdfPickerModal from "@/components/dashboard/PdfPickerModal.astro";
 import PdfPickerSection from "@/components/dashboard/PdfPickerSection.astro";
 
 interface Props {
@@ -568,7 +568,7 @@ considering that this is a native form? */
       </div>
     </form>
   </dialog>
-  <FilePickerModal />
+  <PdfPickerModal />
 </section>
 
 <style>

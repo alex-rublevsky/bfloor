@@ -22,7 +22,8 @@ export const GET: APIRoute = async ({ locals }) => {
     .filter(
       (key): key is string =>
         !!key && key.toLowerCase().endsWith(".pdf") && key !== prefix,
-    );
+    )
+    .map((key) => key.slice(prefix.length));
 
   return Response.json({ files });
 };
