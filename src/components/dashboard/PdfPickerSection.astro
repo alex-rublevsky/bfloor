@@ -28,6 +28,15 @@ const { files } = Astro.props as Props;
         </div>
       ))
     }
+    <template id="selectedPdfFile">
+      <div class="selectedPdfFile" data-file-key={}>
+        <span></span>
+
+        <Button variant="tertiary" size="sm" href={BASE_PDF_URL} aria-label="">
+          <Icon name="eye" title="Посмотреть" aria-hidden="true" />
+        </Button>
+      </div></template
+    >
   </div>
 
   <div class="emptyWrapper" hidden={files.length > 0}>

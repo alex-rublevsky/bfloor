@@ -1,10 +1,29 @@
-const dialog = document.querySelector<HTMLDialogElement>("#file-picker-dialog");
-const listWrapper = dialog?.querySelector<HTMLElement>(
+import { BASE_PDF_URL } from "@/constants";
+
+const filePickerDialog = document.querySelector<HTMLDialogElement>(
+  "#file-picker-dialog",
+);
+if (!filePickerDialog) throw new Error("File picker dialog was not found");
+
+const dialogListWrapper = filePickerDialog.querySelector<HTMLElement>(
   "#list-of-pdf-files-wrapper",
 );
-const list = listWrapper?.querySelector<HTMLElement>("#list-of-pdf-files");
-const skeleton = listWrapper?.querySelector<HTMLElement>(".pdfButtonsSkeleton");
-const uploadStatus = listWrapper?.querySelector<HTMLElement>(
+if (!dialogListWrapper)
+  throw new Error(
+    "dialogPdfList wrapper of the file picker dialog was not found",
+  );
+
+const dialogPdfList =
+  dialogListWrapper.querySelector<HTMLElement>("#list-of-pdf-files");
+if (!dialogPdfList)
+  throw new Error(
+    "dialogPdfList of files of the file picker dialog was not found",
+  );
+
+const skeleton = dialogListWrapper.querySelector<HTMLElement>(
+  ".pdfButtonsSkeleton",
+);
+const uploadStatus = dialogListWrapper.querySelector<HTMLElement>(
   "#fileUploadingStatus",
 );
 const statusTimerCircle =
@@ -15,14 +34,22 @@ const uploadingErrorButton = uploadStatus?.querySelector<HTMLButtonElement>(
 const uploadingStatusText = uploadStatus?.querySelector<HTMLSpanElement>(
   "#uploadingStatusText",
 );
-const uploadButton = dialog?.querySelector<HTMLButtonElement>("#upload-pdf");
+const uploadButton =
+  filePickerDialog.querySelector<HTMLButtonElement>("#upload-pdf");
 const uploadInput =
-  dialog?.querySelector<HTMLInputElement>("#pdf-upload-input");
-const pdfCheckboxTemplate = listWrapper?.querySelector<HTMLTemplateElement>(
-  "#pdf-checkbox-template",
-);
-const errorBlock = listWrapper?.querySelector<HTMLElement>(".errorBlock");
+  filePickerDialog.querySelector<HTMLInputElement>("#pdf-upload-input");
+const dialogPdfCheckboxTemplate =
+  dialogListWrapper.querySelector<HTMLTemplateElement>(
+    "#pdf-checkbox-template",
+  );
+const errorBlock = dialogListWrapper.querySelector<HTMLElement>(".errorBlock");
 const errorMessage = errorBlock?.querySelector<HTMLElement>("#error-message");
+
+const pdfSectionList = document.querySelector(
+  "#filePicker .fileList",
+) as HTMLElement;
+const selectedPdfFileTemplate =
+  pdfSectionList.querySelector<HTMLTemplateElement>("#selectedPdfFile");
 
 let filesPromise: Promise<string[]> | undefined;
 
@@ -30,7 +57,7 @@ uploadButton?.addEventListener("click", () => uploadInput?.click());
 
 uploadInput?.addEventListener("change", async () => {
   const file = uploadInput.files?.[0];
-  if (!file || !list) return;
+  if (!file || !dialogPdfList) return;
 
   if (
     file.type !== "application/pdf" &&
@@ -86,17 +113,98 @@ uploadInput?.addEventListener("change", async () => {
 document
   .querySelector<HTMLButtonElement>('[data-action="filePicker"]')
   ?.addEventListener("click", () => {
-    if (!dialog) return;
-    dialog.showModal();
+    if (!filePickerDialog) return;
+    filePickerDialog.showModal();
     void loadFiles();
   });
+
+dialogPdfList.addEventListener("change", (event) => {
+  const checkbox = event.target;
+
+  if (
+    !(checkbox instanceof HTMLInputElement) ||
+    checkbox.type !== "checkbox" ||
+    filePickerDialog.getAttribute("aria-busy") === "true"
+  ) {
+    return;
+  }
+
+  const checkboxWrapper = checkbox.closest(".checkbox-wrapper");
+  const pdfName =
+    checkboxWrapper?.querySelector<HTMLSpanElement>(".pdf-name")?.innerText;
+
+  if (!pdfName) return;
+
+  if (checkbox.checked) {
+    addSelectedPdf(pdfName);
+  } else {
+    removeSelectedPdf(pdfName);
+  }
+});
+
+dialogPdfList.addEventListener("click", (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+
+  const deleteButton = target.closest<HTMLButtonElement>(
+    "button[data-delete-pdf]",
+  );
+  if (!deleteButton) return;
+
+  // event.preventDefault();
+
+  if (filePickerDialog.getAttribute("aria-busy") === "true") return;
+
+  const pdfName = deleteButton
+    .closest(".checkbox-wrapper")
+    ?.querySelector<HTMLSpanElement>(".pdf-name")?.innerText;
+  if (!pdfName) return;
+
+  // TODO:
+  // - ask for confirmation
+  // - check whether any products have this file selected
+  // - if none do, run do api request to delete the file
+
+  console.log(pdfName);
+});
+
+function addSelectedPdf(pdfName: string) {
+  if (!selectedPdfFileTemplate)
+    throw new Error("Selected Pdf file template was not found");
+
+  const fragment = selectedPdfFileTemplate.content.cloneNode(
+    true,
+  ) as DocumentFragment;
+
+  const item = fragment.querySelector(".selectedPdfFile") as HTMLElement;
+  const link = item.querySelector<HTMLLinkElement>("a")!;
+
+  item.dataset.fileKey = pdfName + ".pdf";
+  item.querySelector("span")!.innerText = pdfName;
+  link.href = BASE_PDF_URL + encodeURIComponent(pdfName) + ".pdf";
+  link.ariaLabel = `Посмотреть файл ${name}`;
+
+  // TODO: add the entry to  hidden input in PdfPickerSection
+
+  pdfSectionList.append(item);
+}
+
+function removeSelectedPdf(pdfName: string) {
+  const item = Array.from(
+    pdfSectionList.querySelectorAll<HTMLElement>(".selectedPdfFile"),
+  ).find((element) => element.dataset.fileKey === pdfName + ".pdf");
+
+  // TODO: remove the entry from hidden input in PdfPickerSection
+
+  item?.remove();
+}
 
 async function loadFiles() {
   // TODO: are all of these checks needed?
   if (
-    !list ||
+    !dialogPdfList ||
     !skeleton ||
-    !pdfCheckboxTemplate ||
+    !dialogPdfCheckboxTemplate ||
     !errorBlock ||
     !errorMessage
   )
@@ -115,7 +223,7 @@ async function loadFiles() {
 
     const files = await filesPromise;
 
-    list.replaceChildren();
+    dialogPdfList.replaceChildren();
     errorBlock.hidden = true;
     errorMessage.textContent = "";
 
@@ -134,7 +242,7 @@ async function loadFiles() {
 
     for (const key of files) {
       // const url = `${BASE_PDF_URL}${encodeURIComponent(key)}`;
-      const fragment = pdfCheckboxTemplate.content.cloneNode(
+      const fragment = dialogPdfCheckboxTemplate.content.cloneNode(
         true,
       ) as DocumentFragment;
 
@@ -145,23 +253,16 @@ async function loadFiles() {
       const checkbox = checkboxWrapper.querySelector(
         "input",
       ) as HTMLInputElement;
-
-      console.log(key);
+      const checkboxLabel = checkboxWrapper.querySelector(
+        ".pdf-name",
+      ) as HTMLSpanElement;
 
       checkbox.checked = initiallySelectedFiles.has(key);
-
-      checkbox.after(key);
+      checkboxLabel.innerText = key.replace(/\.pdf$/i, "");
 
       checkboxWrapper.setAttribute("aria-label", `Скопировать ссылку: ${key}`);
-      //
-      checkbox.addEventListener("change", async () => {
-        // TODO: update list of selected files
-        // await navigator.clipboard.writeText(url);
-        // generateToast("Ссылка файла скопирована ✅", "success");
-        // dialog?.close();
-      });
-      //
-      list.append(checkboxWrapper);
+
+      dialogPdfList.append(checkboxWrapper);
     }
   } catch (error) {
     // TODO: test and style the error block in and all other scenarios
@@ -178,8 +279,8 @@ function setUploadStatus(
   errorMessage?: string,
 ) {
   if (
-    !dialog ||
-    !list ||
+    !filePickerDialog ||
+    !dialogPdfList ||
     !uploadButton ||
     !uploadStatus ||
     !uploadingStatusText
@@ -188,11 +289,11 @@ function setUploadStatus(
   }
 
   if (mode === "loading") {
-    dialog.setAttribute("aria-busy", "true");
+    filePickerDialog.setAttribute("aria-busy", "true");
     uploadButton.disabled = true;
 
     // TODO: perhaps make the parent disabled for it to be inherited by children? since the delete button should also be disabled
-    for (const checkbox of list.querySelectorAll<HTMLInputElement>(
+    for (const checkbox of dialogPdfList.querySelectorAll<HTMLInputElement>(
       `input[type="checkbox"]`,
     )) {
       checkbox.disabled = true;
@@ -232,15 +333,15 @@ function setUploadStatus(
 }
 
 function removeStatus() {
-  if (!dialog || !list || !uploadButton || !uploadStatus) {
+  if (!filePickerDialog || !dialogPdfList || !uploadButton || !uploadStatus) {
     throw new Error("Элементы компонента статуса не найдены");
   }
 
-  dialog.setAttribute("aria-busy", "false");
+  filePickerDialog.setAttribute("aria-busy", "false");
   uploadButton.disabled = false;
 
   // TODO: perhaps make the parent disabled for it to be inherited by children? since the delete button should also be disabled
-  for (const checkbox of list.querySelectorAll<HTMLInputElement>(
+  for (const checkbox of dialogPdfList.querySelectorAll<HTMLInputElement>(
     `input[type="checkbox"]`,
   )) {
     checkbox.disabled = false;

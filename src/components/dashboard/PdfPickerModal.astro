@@ -62,7 +62,12 @@ import Checkbox from "../shared/Checkbox.astro";
     <div id="list-of-pdf-files"></div>
     <template id="pdf-checkbox-template">
       <Checkbox>
-        <Button variant="tertiary" size="sm" aria-label="Удалить файл">
+        <span class="pdf-name"></span>
+        <Button
+          data-delete-pdf
+          variant="tertiary"
+          size="sm"
+          aria-label="Удалить файл">
           <Icon name="trash" title="Удалить" aria-hidden="true" />
         </Button></Checkbox
       >
@@ -140,7 +145,7 @@ import Checkbox from "../shared/Checkbox.astro";
           & #status-error-button {
             display: none;
           }
-          
+
           & #status-icons {
             display: grid;
             grid-template-areas: "stack";
