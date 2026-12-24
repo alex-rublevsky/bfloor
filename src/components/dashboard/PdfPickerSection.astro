@@ -1,0 +1,99 @@
+---
+import Button from "@/components/shared/Button.astro";
+import { BASE_PDF_URL } from "@/constants";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  files: string[];
+}
+
+const { files } = Astro.props as Props;
+---
+
+<div id="filePicker">
+  <input type="hidden" name="pdfFiles" value={} />
+  <div class="fileList">
+    {
+      files.map((file) => (
+        <div class="selectedPdfFile" data-file-key={file}>
+          <span>{decodeURI(file).replace(/\.pdf$/i, "")}</span>
+          <div class="buttons">
+            <Button
+              variant="tertiary"
+              size="sm"
+              href={BASE_PDF_URL + file}
+              aria-label={`Посмотреть файл ${decodeURI(file).replace(/\.pdf$/i, "")}`}>
+              <Icon name="eye" title="Посмотреть" aria-hidden="true" />
+            </Button>
+            <Button
+              variant="tertiary"
+              size="sm"
+              data-remove-pdf={file}
+              aria-label={`Удалить файл ${decodeURI(file).replace(/\.pdf$/i, "")}`}>
+              <Icon name="trash" title="Удалить" aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="emptyWrapper" hidden={files.length > 0}>
+    <span>Пока нет файлов</span>
+  </div>
+  <Button size="sm" data-action="filePicker"
+    >Выбрать файлы <Icon name="pdfFile" title="PDF файл" /></Button
+  >
+</div>
+
+<style>
+  #filePicker {
+    border-radius: var(--radius-lg);
+    border: var(--border-width) solid var(--border);
+    padding: var(--spacing-2xs);
+
+    & .fileList {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--spacing-2xs);
+      .selectedPdfFile {
+        display: grid;
+        gap: var(--spacing-3xs);
+        grid-auto-flow: column;
+        padding: var(--spacing-2xs);
+        border-radius: var(--radius-sm);
+        border: var(--border-width) solid var(--border);
+
+        &:hover {
+          background-color: var(--border);
+        }
+
+        & span {
+          line-height: 1.15;
+        }
+
+        & .buttons {
+          display: grid;
+          gap: var(--spacing-3xs);
+          & > * {
+            padding: var(--spacing-3xs);
+          }
+        }
+      }
+    }
+
+    & .emptyWrapper {
+      padding-top: var(--spacing-2xs);
+      text-align: center;
+
+      & span {
+        user-select: none;
+        color: var(--foreground-muted);
+      }
+    }
+
+    & button[data-action="filePicker"] {
+      justify-self: end;
+    }
+  }
+</style>
