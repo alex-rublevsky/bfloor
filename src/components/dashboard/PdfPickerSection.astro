@@ -12,7 +12,7 @@ const { files } = Astro.props as Props;
 
 <fieldset id="filePicker">
   <legend>Файлы</legend>
-  <input type="hidden" name="pdfFiles" value={JSON.stringify(files)} />
+  <input type="hidden" name="files" value={JSON.stringify(files)} />
   <div class="fileList">
     {
       files.map((file) => (

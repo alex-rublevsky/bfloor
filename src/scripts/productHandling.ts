@@ -560,6 +560,7 @@ function restoreDraft() {
 
   productForm.dispatchEvent(new Event("product-form-restore-images"));
   productForm.dispatchEvent(new Event("product-form-restore-variations"));
+  productForm.dispatchEvent(new Event("product-form-restore-pdfs"));
   updateSubmitButton();
 }
 

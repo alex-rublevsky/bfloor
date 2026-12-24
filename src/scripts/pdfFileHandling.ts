@@ -55,8 +55,10 @@ const selectedPdfFileTemplate =
   pdfSectionList.querySelector<HTMLTemplateElement>("#selectedPdfFile");
 
 const selectedPdfFilesInput = pdfSection.querySelector<HTMLInputElement>(
-  'input[name="pdfFiles"]',
+  'input[name="files"]',
 );
+
+const emptyPdfMessage = pdfSection.querySelector<HTMLElement>(".emptyWrapper");
 
 let filesPromise: Promise<string[]> | undefined;
 
@@ -141,6 +143,9 @@ dialogPdfList.addEventListener("change", (event) => {
   } else {
     removeSelectedPdf(checkbox.value);
   }
+  syncSelectedPdfFiles();
+  //for draft restoration
+  selectedPdfFilesInput?.dispatchEvent(new Event("input", { bubbles: true }));
 });
 
 dialogPdfList.addEventListener("click", (event) => {
@@ -169,6 +174,10 @@ dialogPdfList.addEventListener("click", (event) => {
   console.log(pdfName);
 });
 
+pdfSection
+  .closest("form")
+  ?.addEventListener("product-form-restore-pdfs", restoreSelectedPdfs);
+
 function addSelectedPdf(pdfName: string) {
   if (!selectedPdfFileTemplate)
     throw new Error("Selected Pdf file template was not found");
@@ -186,7 +195,7 @@ function addSelectedPdf(pdfName: string) {
   link.ariaLabel = `Посмотреть файл ${pdfName.replace(/\.pdf$/i, "")}`;
 
   pdfSectionList.append(item);
-  syncSelectedPdfFiles();
+  // syncSelectedPdfFiles();
 }
 
 function removeSelectedPdf(pdfName: string) {
@@ -195,7 +204,7 @@ function removeSelectedPdf(pdfName: string) {
   ).find((element) => element.dataset.fileKey === pdfName);
 
   item?.remove();
-  syncSelectedPdfFiles();
+  // syncSelectedPdfFiles();
 }
 
 function syncSelectedPdfFiles() {
@@ -207,6 +216,44 @@ function syncSelectedPdfFiles() {
   );
 
   selectedPdfFilesInput.value = JSON.stringify(files);
+
+  updateEmptyPdfMessage();
+}
+
+function restoreSelectedPdfs() {
+  if (!selectedPdfFilesInput) return;
+
+  let files: unknown;
+
+  try {
+    files = JSON.parse(selectedPdfFilesInput.value || "[]");
+  } catch {
+    return;
+  }
+
+  if (
+    !Array.isArray(files) ||
+    !files.every((file): file is string => typeof file === "string")
+  ) {
+    return;
+  }
+
+  pdfSectionList
+    .querySelectorAll(".selectedPdfFile")
+    .forEach((item) => item.remove());
+
+  for (const file of files) {
+    addSelectedPdf(file);
+  }
+
+  updateEmptyPdfMessage();
+}
+
+function updateEmptyPdfMessage() {
+  if (emptyPdfMessage) {
+    emptyPdfMessage.hidden =
+      pdfSectionList.querySelector(".selectedPdfFile") !== null;
+  }
 }
 
 async function loadFiles() {
