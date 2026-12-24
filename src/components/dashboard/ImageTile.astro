@@ -9,17 +9,20 @@ interface Props {
 
 const { image } = Astro.props;
 
-const imageSrc = image
-  ? `${BASE_IMAGE_URL}${image.replace(/^images\//, "")}`
-  : undefined;
+const imagePrefix = "images/";
+const imagePath = image?.startsWith(imagePrefix)
+  ? image.slice(imagePrefix.length)
+  : image;
+
+const imageSrc = imagePath ? `${BASE_IMAGE_URL}${imagePath}` : undefined;
 ---
 
 <div class="tile" data-image-key={image}>
   <Button data-delete-image size="sm" variant="destructiveInverted"
-    ><Icon name="trash" title="Удалить" /></Button
+    ><Icon is:inline name="trash" title="Удалить" /></Button
   >
   <div class="status">
-    <Icon name="spinner" title="Загрузка" class="animate-spin" />
+    <Icon is:inline name="spinner" title="Загрузка" class="animate-spin" />
     <span class="label"></span>
   </div>
 
@@ -29,14 +32,14 @@ const imageSrc = image
       size="sm"
       variant="tertiary"
       aria-label="Сдвинуть назад">
-      <Icon name="arrow" title="Сдвинуть назад" /></Button
+      <Icon is:inline name="arrow" title="Сдвинуть назад" /></Button
     >
     <Button
       data-move-right
       size="sm"
       variant="tertiary"
       aria-label="Сдвинуть дальше">
-      <Icon name="arrow" title="Сдвинуть дальше" /></Button
+      <Icon is:inline name="arrow" title="Сдвинуть дальше" /></Button
     >
   </div>
   <img
