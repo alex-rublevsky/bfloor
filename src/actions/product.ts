@@ -138,12 +138,6 @@ const variations = z
   })
   .pipe(z.array(variationSchema));
 
-// TODO: Currently, if uploaded quickly, the same file can be submitted once,
-//   and after saving the product, there is no error showing up, though
-//   the saving doesn't go through. Make sure to implement error component
-//   state to the image drop zone for zot validation to show the error in there
-//
-//look into relevant TODOS in the dropzone file
 const images = z
   .string()
   .transform((raw, ctx) => {
