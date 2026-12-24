@@ -1,11 +1,4 @@
 ---
-// the old setup is:
-// _ImageTile.astro
-// _dropzone-gallery.ts
-// _storage.ts
-// _update-media.ts
-// _upload-url.ts
-// _delete-media.ts
 import ErrorBlock from "../shared/ErrorBlock.astro";
 import { Icon } from "astro-icon/components";
 import ImageTile from "@/components/dashboard/ImageTile.astro";
@@ -241,9 +234,9 @@ const { images, error } = Astro.props;
     "#image-tile-template",
   ) as HTMLTemplateElement;
 
-  let imageKeys: string[];
+  // let imageKeys: string[];
   let activeUploads = 0;
-  let pendingDeletions = 0;
+  let pendingDeletionsPresent = false;
 
   function readImageKeys(): string[] | null {
     try {
@@ -256,11 +249,14 @@ const { images, error } = Astro.props;
     }
   }
 
-  imageKeys = readImageKeys() ?? [];
+  // imageKeys = readImageKeys() ?? [];
 
   updateTileButtons();
 
-  const imageNames = new Set(imageKeys.map(getFileNameFromImageKey));
+  const imageNames = new Set(
+    (readImageKeys() ?? []).map(getFileNameFromImageKey),
+  );
+  const fileSignatures = new Set<string>();
 
   dropArea
     .closest("form")
@@ -268,11 +264,11 @@ const { images, error } = Astro.props;
       const restoredKeys = readImageKeys();
       if (!restoredKeys) return;
 
-      imageKeys = restoredKeys;
       imageNames.clear();
+      fileSignatures.clear();
       gallery.replaceChildren();
 
-      for (const key of imageKeys) {
+      for (const key of restoredKeys) {
         const fileName = getFileNameFromImageKey(key);
         imageNames.add(fileName);
         addImageTile(
@@ -302,32 +298,14 @@ const { images, error } = Astro.props;
     void handleNewFiles([file]);
   });
 
-  dropArea.addEventListener("drop", (e) => {
-    e.preventDefault();
+  dropArea.addEventListener("drop", (event) => {
+    event.preventDefault();
 
-    const files = [...(e.dataTransfer?.items ?? [])]
-      .map((item) => item.getAsFile())
-      .filter((file): file is File => file !== null);
+    const files = Array.from(event.dataTransfer?.files ?? []);
 
-    if (files.length === 0) return;
-
-    const imageItems = files.filter((file) =>
-      ALLOWED_IMAGE_TYPES.has(file.type),
-    );
-
-    if (imageItems.length === 0) {
-      showStatus("Выбранные файлы — не картинки", "warning");
-      return;
+    if (files.length > 0) {
+      void handleNewFiles(files);
     }
-
-    if (imageItems.length !== files.length) {
-      showStatus(
-        "Некоторые выбранные файлы — не картинки. Загружаем только картинки",
-        "warning",
-      );
-    }
-
-    handleNewFiles(imageItems);
   });
 
   dropArea.addEventListener("dragover", (e: DragEvent) => {
@@ -366,9 +344,9 @@ const { images, error } = Astro.props;
     }
   });
 
-  newImageInput.addEventListener("change", async () => {
+  newImageInput.addEventListener("change", () => {
     const files = Array.from(newImageInput.files ?? []);
-    handleNewFiles(files);
+    void handleNewFiles(files);
     newImageInput.value = "";
   });
 
@@ -384,14 +362,7 @@ const { images, error } = Astro.props;
 
     const galleryBusy = isGalleryBusy();
 
-    // TODO: would it be sufficient to only keep galleryBusy in the check below?
-    if (
-      galleryBusy ||
-      tile.classList.contains("loading") ||
-      tile.classList.contains("deleting")
-    ) {
-      return;
-    }
+    if (galleryBusy) return;
 
     if (button.matches("[data-move-left], [data-move-right]")) {
       const tiles = Array.from(gallery.querySelectorAll<HTMLElement>(".tile"));
@@ -409,11 +380,7 @@ const { images, error } = Astro.props;
       }
 
       // Keep the submitted hidden input in the same order as the gallery.
-      imageKeys = Array.from(
-        gallery.querySelectorAll<HTMLElement>(".tile[data-image-key]"),
-        (imageTile) => imageTile.dataset.imageKey!,
-      );
-      saveImageKeys();
+      syncImageKeys();
       updateTileButtons();
       return;
     }
@@ -446,40 +413,34 @@ const { images, error } = Astro.props;
       }
     }
 
-    if (key) {
-      // Remove this tile's occurrence only. Legacy products can contain the
-      // same key more than once, and filtering by key would remove every copy
-      const tileIndex = Array.from(
-        gallery.querySelectorAll<HTMLElement>(".tile"),
-      ).indexOf(tile);
-      //If the tile isn’t found, the result is -1
-      if (tileIndex >= 0) imageKeys.splice(tileIndex, 1);
-
-      if (!imageKeys.includes(key)) {
-        imageNames.delete(getFileNameFromImageKey(key));
-      }
-      saveImageKeys();
-    }
+    const signature = tile.dataset.fileSignature;
+    if (signature) fileSignatures.delete(signature);
 
     cleanUpImageTile(tile);
+    if (key) {
+      const remainingKeys = syncImageKeys();
+      const fileName = getFileNameFromImageKey(key);
+
+      if (
+        !remainingKeys.some(
+          (otherKey) => getFileNameFromImageKey(otherKey) === fileName,
+        )
+      ) {
+        imageNames.delete(fileName);
+      }
+    }
   });
 
   function isGalleryBusy() {
-    return activeUploads > 0 || pendingDeletions > 0;
+    return activeUploads > 0 || pendingDeletionsPresent;
   }
 
   function setDeletionInProgress(deleting: boolean) {
-    pendingDeletions = Math.max(0, pendingDeletions + (deleting ? 1 : -1));
+    const wasBusy = isGalleryBusy();
 
-    dropArea.dispatchEvent(
-      new CustomEvent("media-state-change", {
-        bubbles: true,
-        detail: {
-          uploading: isGalleryBusy(),
-        },
-      }),
-    );
-    updateTileButtons();
+    pendingDeletionsPresent = deleting;
+
+    notifyBusyChange(wasBusy);
   }
 
   function updateTileButtons() {
@@ -487,12 +448,6 @@ const { images, error } = Astro.props;
     const galleryBusy = isGalleryBusy();
 
     tiles.forEach((tile, index) => {
-      // TODO: would it be sufficient to only check the galleryBusy variable here?
-      const tileBusy =
-        galleryBusy ||
-        tile.classList.contains("loading") ||
-        tile.classList.contains("deleting");
-
       const leftButton =
         tile.querySelector<HTMLButtonElement>("[data-move-left]");
       const rightButton =
@@ -501,10 +456,10 @@ const { images, error } = Astro.props;
         "[data-delete-image]",
       );
 
-      if (leftButton) leftButton.disabled = tileBusy || index === 0;
+      if (leftButton) leftButton.disabled = galleryBusy || index === 0;
       if (rightButton)
-        rightButton.disabled = tileBusy || index === tiles.length - 1;
-      if (deleteButton) deleteButton.disabled = tileBusy;
+        rightButton.disabled = galleryBusy || index === tiles.length - 1;
+      if (deleteButton) deleteButton.disabled = galleryBusy;
     });
   }
 
@@ -533,6 +488,9 @@ const { images, error } = Astro.props;
 
     setUploadInProgress(true);
 
+    const uploads: Promise<void>[] = [];
+    let tileCount = gallery.querySelectorAll(".tile").length;
+
     try {
       for (const file of allowed) {
         if (file.size === 0) {
@@ -540,58 +498,79 @@ const { images, error } = Astro.props;
           continue;
         }
 
-        // TODO: fix race condition: If identical file is uploaded twice very quickly,
-        // it is shown in the drop zone twice but has the same name, therefore overriding itself in the bucket.
+        const signature = fileSignature(file);
 
-        // TODO: update the 20 image limit to also count the currently uploading images
-        if (imageKeys.length >= 20) {
+        if (fileSignatures.has(signature)) {
+          showStatus(`Изображение уже добавлено: ${file.name}`, "warning");
+          continue;
+        }
+
+        if (tileCount >= 20) {
           showGalleryError("Лимит в 20 фото достигнут");
           break;
         }
 
-        let tile: HTMLElement | undefined;
+        // Compression changes the extension to .webp. Reserve the resulting
+        // name before any asynchronous work starts.
+        const outputName =
+          file.size > MAX_SIZE ? getWebpName(file.name) : file.name;
+        const uniqueName = makeUniqueName(outputName);
+        imageNames.add(uniqueName);
+        fileSignatures.add(signature);
 
-        try {
-          tile = showLocalBlobTilePreview(file);
+        const tile = addImageTile(URL.createObjectURL(file), file.name);
+        tile.dataset.fileSignature = signature;
 
-          let fileToUpload = file;
-
-          if (file.size > MAX_SIZE) {
-            tile.classList.add("compressing");
-            fileToUpload = await convertToWebp(file, MAX_SIZE);
-          }
-
-          const uniqueName = makeUniqueName(fileToUpload.name);
-
-          if (uniqueName !== fileToUpload.name) {
-            fileToUpload = new File([fileToUpload], uniqueName, {
-              type: fileToUpload.type,
-              lastModified: fileToUpload.lastModified,
-            });
-          }
-
-          tile.classList.remove("compressing");
-
-          const key = await uploadFile(fileToUpload);
-
-          tile.dataset.imageKey = key;
-          imageKeys.push(key);
-          imageNames.add(fileToUpload.name);
-          saveImageKeys();
-
-          showStatus(`Файл успешно загружен: ${fileToUpload.name}`, "success");
-          updateLocalBloblPreviewWithActualUrl(tile, key);
-        } catch (error) {
-          showGalleryError(
-            `Ошибка загрузки изображения "${file.name}"${error instanceof Error ? `: ${error.message}` : ""}`,
-          );
-
-          if (tile) cleanUpImageTile(tile);
-        }
+        tileCount++;
+        uploads.push(uploadTile(file, tile, uniqueName, signature));
       }
+
+      updateTileButtons();
+
+      await Promise.all(uploads);
     } finally {
       setUploadInProgress(false);
     }
+  }
+
+  async function uploadTile(
+    file: File,
+    tile: HTMLElement,
+    uniqueName: string,
+    signature: string,
+  ) {
+    try {
+      let fileToUpload = file;
+      if (file.size > MAX_SIZE) {
+        tile.classList.add("compressing");
+        fileToUpload = await convertToWebp(file, MAX_SIZE);
+      }
+
+      if (uniqueName !== fileToUpload.name) {
+        fileToUpload = new File([fileToUpload], uniqueName, {
+          type: fileToUpload.type,
+          lastModified: fileToUpload.lastModified,
+        });
+      }
+
+      tile.classList.remove("compressing");
+      const key = await uploadFile(fileToUpload);
+      tile.dataset.imageKey = key;
+      syncImageKeys();
+      updateLocalBlobPreviewWithActualUrl(tile, key);
+      showStatus(`Файл успешно загружен: ${uniqueName}`, "success");
+    } catch (error) {
+      imageNames.delete(uniqueName);
+      fileSignatures.delete(signature);
+      cleanUpImageTile(tile);
+      showGalleryError(
+        `Ошибка загрузки изображения "${file.name}"${error instanceof Error ? `: ${error.message}` : ""}`,
+      );
+    }
+  }
+
+  function fileSignature(file: File) {
+    return JSON.stringify([file.name, file.size, file.lastModified, file.type]);
   }
 
   async function convertToWebp(
@@ -608,7 +587,6 @@ const { images, error } = Astro.props;
       throw new Error("Не удалось создать canvas");
     }
 
-    const stem = original.name.replace(/\.[^.]+$/, "") || "image";
     let lastCandidate: File | undefined;
 
     try {
@@ -636,7 +614,7 @@ const { images, error } = Astro.props;
             );
           });
 
-          lastCandidate = new File([blob], `${stem}.webp`, {
+          lastCandidate = new File([blob], getWebpName(original.name), {
             type: "image/webp",
             lastModified: Date.now(),
           });
@@ -659,6 +637,11 @@ const { images, error } = Astro.props;
     );
   }
 
+  function getWebpName(fileName: string) {
+    const stem = fileName.replace(/\.[^.]+$/, "") || "image";
+    return `${stem}.webp`;
+  }
+
   function makeUniqueName(fileName: string): string {
     const lastDot = fileName.lastIndexOf(".");
     const stem = lastDot > 0 ? fileName.slice(0, lastDot) : fileName;
@@ -676,15 +659,26 @@ const { images, error } = Astro.props;
   }
 
   function setUploadInProgress(uploading: boolean) {
-    activeUploads = Math.max(0, activeUploads + (uploading ? 1 : -1));
+    const wasBusy = isGalleryBusy();
+
+    activeUploads += uploading ? 1 : -1;
     dropArea.classList.toggle("uploading", activeUploads > 0);
+
+    notifyBusyChange(wasBusy);
+  }
+
+  function notifyBusyChange(wasBusy: boolean) {
+    const busy = isGalleryBusy();
+
+    if (busy === wasBusy) return;
 
     dropArea.dispatchEvent(
       new CustomEvent("media-state-change", {
         bubbles: true,
-        detail: { uploading: isGalleryBusy() },
+        detail: { uploading: busy },
       }),
     );
+
     updateTileButtons();
   }
 
@@ -702,7 +696,7 @@ const { images, error } = Astro.props;
     galleryErrorMessage.textContent = error;
   }
 
-  function updateLocalBloblPreviewWithActualUrl(
+  function updateLocalBlobPreviewWithActualUrl(
     tile: HTMLElement,
     imageKey: string,
   ) {
@@ -714,18 +708,11 @@ const { images, error } = Astro.props;
     img.src = `${BASE_IMAGE_URL}${imageKey.replace(/^images\//, "")}`;
   }
 
-  function showLocalBlobTilePreview(file: File): HTMLElement {
-    const tile = addImageTile(URL.createObjectURL(file), file.name);
-    updateTileButtons();
-    return tile;
-  }
-
   function cleanUpImageTile(tile: HTMLElement) {
     const img = tile.querySelector("img") as HTMLImageElement;
 
     if (img.src.startsWith("blob:")) {
       URL.revokeObjectURL(img.src);
-      console.log("revoked blob src from an image that failed to upload");
     }
 
     tile.remove();
@@ -785,13 +772,19 @@ const { images, error } = Astro.props;
     }, 10000);
   }
 
-  function saveImageKeys() {
-    allImagesInput.value = JSON.stringify(imageKeys);
+  function syncImageKeys() {
+    const keys = Array.from(
+      gallery.querySelectorAll<HTMLElement>(".tile[data-image-key]"),
+      (tile) => tile.dataset.imageKey!,
+    );
+
+    allImagesInput.value = JSON.stringify(keys);
     allImagesInput.dispatchEvent(new Event("input", { bubbles: true }));
+
+    return keys;
   }
 
   async function uploadFile(file: File): Promise<string> {
-    // TODO: if uploading fails, the tile should be fully removed and cleaned up
     // TODO: update generic "Failed to fetch" error
     const response = await fetch("/api/files/initiate-put/", {
       method: "POST",
@@ -813,7 +806,7 @@ const { images, error } = Astro.props;
 
     const { uploadUrl, key } = await response.json();
 
-    console.log("Ссылка для загрузки получена");
+    // console.log("Ссылка для загрузки получена");
 
     const uploadResponse = await fetch(uploadUrl, {
       method: "PUT",
@@ -827,8 +820,6 @@ const { images, error } = Astro.props;
     if (!uploadResponse.ok) {
       throw new Error(`Ошибка загрузки файла (${uploadResponse.status})`);
     }
-
-    //TODO: inlcude new file in imagesInput's value, remove the loader and busy state
 
     return key;
   }
