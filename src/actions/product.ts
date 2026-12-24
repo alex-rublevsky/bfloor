@@ -160,6 +160,28 @@ const images = z
       }),
   );
 
+const files = z
+  .string()
+  .transform((raw, ctx) => {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      ctx.addIssue({
+        code: "custom",
+        message: "Некорректный список PDF-файлов",
+      });
+      return z.NEVER;
+    }
+  })
+  .pipe(
+    z
+      .array(z.string().min(1))
+      .max(30, "Можно добавить не более 30 файлов")
+      .refine((keys) => new Set(keys).size === keys.length, {
+        message: "Нельзя добавлять файлы с одинаковыми названиями",
+      }),
+  );
+
 const productFields = {
   isActive: z.coerce.boolean(
     "Статус активности товара должен иметь логическое значение",
@@ -194,6 +216,7 @@ const productFields = {
   attributeValueIds,
   variations,
   images,
+  files,
 };
 
 const bulkUpdateInput = z
