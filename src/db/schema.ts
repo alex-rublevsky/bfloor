@@ -118,6 +118,10 @@ export const products = sqliteTable(
     viewCount: integer("view_count").notNull().default(0),
     description: text("description"),
     importantNote: text("important_note"),
+    files: text("files", { mode: "json" })
+      .$type<string[]>()
+      .notNull()
+      .default(sql`'[]'`),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
       .default(sql`(unixepoch())`),
