@@ -12,25 +12,25 @@ const { files } = Astro.props as Props;
 
 <fieldset id="filePicker">
   <legend>Файлы</legend>
-  <input type="hidden" name="pdfFiles" value={} />
+  <input type="hidden" name="pdfFiles" value={JSON.stringify(files)} />
   <div class="fileList">
     {
       files.map((file) => (
-        <div class="selectedPdfFile" data-file-key={decodeURI(file)}>
-          <span>{decodeURI(file).replace(/\.pdf$/i, "")}</span>
+        <div class="selectedPdfFile" data-file-key={file}>
+          <span>{file.replace(/\.pdf$/i, "")}</span>
 
           <Button
             variant="tertiary"
             size="sm"
             href={BASE_PDF_URL + file}
-            aria-label={`Посмотреть файл ${decodeURI(file).replace(/\.pdf$/i, "")}`}>
+            aria-label={`Посмотреть файл ${file.replace(/\.pdf$/i, "")}`}>
             <Icon name="eye" title="Посмотреть" aria-hidden="true" />
           </Button>
         </div>
       ))
     }
     <template id="selectedPdfFile">
-      <div class="selectedPdfFile" data-file-key={}>
+      <div class="selectedPdfFile" data-file-key="">
         <span></span>
 
         <Button variant="tertiary" size="sm" href={BASE_PDF_URL} aria-label="">
