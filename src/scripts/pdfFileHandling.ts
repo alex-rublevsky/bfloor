@@ -87,13 +87,11 @@ uploadInput?.addEventListener("change", async () => {
 });
 
 document
-  .querySelectorAll<HTMLButtonElement>('[data-action="filePicker"]')
-  .forEach((button) => {
-    button.addEventListener("click", () => {
-      if (!dialog) return;
-      dialog.showModal();
-      void loadFiles();
-    });
+  .querySelector<HTMLButtonElement>('[data-action="filePicker"]')
+  ?.addEventListener("click", () => {
+    if (!dialog) return;
+    dialog.showModal();
+    void loadFiles();
   });
 
 async function loadFiles() {
