@@ -1,6 +1,3 @@
-import { BASE_PDF_URL } from "@/constants";
-import { generateToast } from "./toast";
-
 const dialog = document.querySelector<HTMLDialogElement>("#file-picker-dialog");
 const listWrapper = dialog?.querySelector<HTMLElement>(
   "#list-of-pdf-files-wrapper",
