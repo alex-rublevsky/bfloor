@@ -1,5 +1,6 @@
 import { BASE_PDF_URL } from "@/constants";
 
+//dialog
 const filePickerDialog = document.querySelector<HTMLDialogElement>(
   "#file-picker-dialog",
 );
@@ -45,11 +46,17 @@ const dialogPdfCheckboxTemplate =
 const errorBlock = dialogListWrapper.querySelector<HTMLElement>(".errorBlock");
 const errorMessage = errorBlock?.querySelector<HTMLElement>("#error-message");
 
-const pdfSectionList = document.querySelector(
-  "#filePicker .fileList",
-) as HTMLElement;
+//section
+const pdfSection = document.querySelector(
+  "fieldset#filePicker",
+) as HTMLFieldSetElement;
+const pdfSectionList = pdfSection.querySelector(".fileList") as HTMLElement;
 const selectedPdfFileTemplate =
   pdfSectionList.querySelector<HTMLTemplateElement>("#selectedPdfFile");
+
+const selectedPdfFilesInput = pdfSection.querySelector<HTMLInputElement>(
+  'input[name="pdfFiles"]',
+);
 
 let filesPromise: Promise<string[]> | undefined;
 
@@ -129,16 +136,10 @@ dialogPdfList.addEventListener("change", (event) => {
     return;
   }
 
-  const checkboxWrapper = checkbox.closest(".checkbox-wrapper");
-  const pdfName =
-    checkboxWrapper?.querySelector<HTMLSpanElement>(".pdf-name")?.innerText;
-
-  if (!pdfName) return;
-
   if (checkbox.checked) {
-    addSelectedPdf(pdfName);
+    addSelectedPdf(checkbox.value);
   } else {
-    removeSelectedPdf(pdfName);
+    removeSelectedPdf(checkbox.value);
   }
 });
 
@@ -179,24 +180,33 @@ function addSelectedPdf(pdfName: string) {
   const item = fragment.querySelector(".selectedPdfFile") as HTMLElement;
   const link = item.querySelector<HTMLLinkElement>("a")!;
 
-  item.dataset.fileKey = pdfName + ".pdf";
-  item.querySelector("span")!.innerText = pdfName;
-  link.href = BASE_PDF_URL + encodeURIComponent(pdfName) + ".pdf";
-  link.ariaLabel = `Посмотреть файл ${name}`;
-
-  // TODO: add the entry to  hidden input in PdfPickerSection
+  item.dataset.fileKey = pdfName;
+  item.querySelector("span")!.innerText = pdfName.replace(/\.pdf$/i, "");
+  link.href = BASE_PDF_URL + encodeURIComponent(pdfName);
+  link.ariaLabel = `Посмотреть файл ${pdfName.replace(/\.pdf$/i, "")}`;
 
   pdfSectionList.append(item);
+  syncSelectedPdfFiles();
 }
 
 function removeSelectedPdf(pdfName: string) {
   const item = Array.from(
     pdfSectionList.querySelectorAll<HTMLElement>(".selectedPdfFile"),
-  ).find((element) => element.dataset.fileKey === pdfName + ".pdf");
-
-  // TODO: remove the entry from hidden input in PdfPickerSection
+  ).find((element) => element.dataset.fileKey === pdfName);
 
   item?.remove();
+  syncSelectedPdfFiles();
+}
+
+function syncSelectedPdfFiles() {
+  if (!selectedPdfFilesInput) return;
+
+  const files = Array.from(
+    pdfSectionList.querySelectorAll<HTMLElement>(".selectedPdfFile"),
+    (item) => item.dataset.fileKey!,
+  );
+
+  selectedPdfFilesInput.value = JSON.stringify(files);
 }
 
 async function loadFiles() {
@@ -257,6 +267,7 @@ async function loadFiles() {
         ".pdf-name",
       ) as HTMLSpanElement;
 
+      checkbox.value = key;
       checkbox.checked = initiallySelectedFiles.has(key);
       checkboxLabel.innerText = key.replace(/\.pdf$/i, "");
 
