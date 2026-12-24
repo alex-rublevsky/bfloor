@@ -450,16 +450,6 @@ blockquote {
     &:has(.entityImageWrapper) {
       text-decoration: none;
     }
-    &[href$=".pdf" i] .contentWrapper::after {
-      vertical-align: middle;
-      display: inline-block;
-      width: 1.5em;
-      height: 1.5em;
-      margin-left: 0.2em;
-      content: "";
-      background-color: currentColor;
-      mask: url("../icons/pdfFile.svg") center / contain no-repeat;
-    }
   }
   .text-link {
     color: var(--foreground) !important;
