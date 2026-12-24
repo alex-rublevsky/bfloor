@@ -288,6 +288,8 @@ function setUploadStatus(
     throw new Error("Элементы компонента статуса не найдены");
   }
 
+  filePickerDialog.style.pointerEvents = "none";
+
   if (mode === "loading") {
     filePickerDialog.setAttribute("aria-busy", "true");
     uploadButton.disabled = true;
@@ -336,6 +338,8 @@ function removeStatus() {
   if (!filePickerDialog || !dialogPdfList || !uploadButton || !uploadStatus) {
     throw new Error("Элементы компонента статуса не найдены");
   }
+
+  filePickerDialog.style.pointerEvents = "auto";
 
   filePickerDialog.setAttribute("aria-busy", "false");
   uploadButton.disabled = false;
