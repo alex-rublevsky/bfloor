@@ -440,6 +440,7 @@ export const product = {
           productAttributeValues: productAttributeValues,
           variations: input.variations,
           images: media.finalImages,
+          files: input.files,
         });
       } catch (error) {
         await deleteMedia([...media.copiedKeysToRollback]).catch(
@@ -584,6 +585,7 @@ export const product = {
           productAttributeValues: productAttributeValues,
           variations: input.variations,
           images: media.finalImages,
+          files: input.files,
         });
         if (updateResult === null) {
           throw new ActionError({

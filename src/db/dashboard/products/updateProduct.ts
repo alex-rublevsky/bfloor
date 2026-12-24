@@ -61,6 +61,7 @@ export async function updateProduct(
         sku: product.sku,
         name: product.name,
         images: product.images,
+        files: product.files,
         categoryId: product.categoryId,
         brandId: product.brandId,
         collectionId: product.collectionId,
