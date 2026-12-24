@@ -559,6 +559,7 @@ function restoreDraft() {
   syncAttributeState();
 
   productForm.dispatchEvent(new Event("product-form-restore-variations"));
+  productForm.dispatchEvent(new Event("product-form-restore-pdfs"));
   updateSubmitButton();
 }
 
