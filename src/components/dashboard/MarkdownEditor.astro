@@ -8,7 +8,7 @@ interface Props {
 
 import Button from "../shared/Button.astro";
 
-const { content = "", name, label, lessButtons = false } = Astro.props;
+const { content = "", name, label, lessButtons = false } = Astro.props as Props;
 ---
 
 <div class="editor-field">
@@ -94,17 +94,6 @@ const { content = "", name, label, lessButtons = false } = Astro.props;
           name="redo"
           title="Redo (Ctrl+Y)"
           aria-label="Redo"
-        />
-      </div>
-      <span class="tiptap-sep" aria-hidden="true"></span>
-
-      <div class="tiptap-group">
-        <Button
-          variant="editorTool"
-          data-action="filePicker"
-          name="pdfFile"
-          title="Выбор файла"
-          aria-label="File Picker"
         />
       </div>
     </div>
