@@ -59,10 +59,11 @@ const { files } = Astro.props as Props;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: var(--spacing-2xs);
+
       .selectedPdfFile {
         display: grid;
         gap: var(--spacing-3xs);
-        grid-auto-flow: column;
+        grid-template-columns: 1fr auto;
         padding: var(--spacing-2xs);
         border-radius: var(--radius-sm);
         border: var(--border-width) solid var(--border);
