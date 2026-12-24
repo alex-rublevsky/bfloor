@@ -84,4 +84,5 @@ export type StorefrontProductDetails = StorefrontProduct & {
   attributes: StorefrontAttribute[];
   variations: CompactProductVariationForPicker[];
   variationLayers: VariationPickerLayer[];
+  files: Product["files"];
 };
