@@ -558,6 +558,7 @@ function restoreDraft() {
   syncCollectionOptions();
   syncAttributeState();
 
+  productForm.dispatchEvent(new Event("product-form-restore-images"));
   productForm.dispatchEvent(new Event("product-form-restore-variations"));
   updateSubmitButton();
 }
