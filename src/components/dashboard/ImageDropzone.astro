@@ -245,16 +245,45 @@ const { images, error } = Astro.props;
   let activeUploads = 0;
   let pendingDeletions = 0;
 
-  try {
-    imageKeys = JSON.parse(allImagesInput.value);
-  } catch {
-    // TODO: considering that an error of not being able to populate this variable is potentially fatal, should i show the error block?
-    imageKeys = [];
+  function readImageKeys(): string[] | null {
+    try {
+      const keys: unknown = JSON.parse(allImagesInput.value);
+      return Array.isArray(keys) && keys.every((key) => typeof key === "string")
+        ? keys
+        : null;
+    } catch {
+      return null;
+    }
   }
+
+  imageKeys = readImageKeys() ?? [];
 
   updateTileButtons();
 
   const imageNames = new Set(imageKeys.map(getFileNameFromImageKey));
+
+  dropArea
+    .closest("form")
+    ?.addEventListener("product-form-restore-images", () => {
+      const restoredKeys = readImageKeys();
+      if (!restoredKeys) return;
+
+      imageKeys = restoredKeys;
+      imageNames.clear();
+      gallery.replaceChildren();
+
+      for (const key of imageKeys) {
+        const fileName = getFileNameFromImageKey(key);
+        imageNames.add(fileName);
+        addImageTile(
+          `${BASE_IMAGE_URL}${key.replace(/^images\//, "")}`,
+          fileName,
+          key,
+        );
+      }
+
+      updateTileButtons();
+    });
 
   // TODO: configure bucket's CORS
   window.addEventListener("paste", (event: ClipboardEvent) => {
@@ -686,7 +715,9 @@ const { images, error } = Astro.props;
   }
 
   function showLocalBlobTilePreview(file: File): HTMLElement {
-    return addImageTile(URL.createObjectURL(file), file.name);
+    const tile = addImageTile(URL.createObjectURL(file), file.name);
+    updateTileButtons();
+    return tile;
   }
 
   function cleanUpImageTile(tile: HTMLElement) {
@@ -701,19 +732,25 @@ const { images, error } = Astro.props;
     updateTileButtons();
   }
 
-  function addImageTile(src: string, fileName: string): HTMLElement {
+  function addImageTile(
+    src: string,
+    fileName: string,
+    imageKey?: string,
+  ): HTMLElement {
     const fragment = imageTileTemplate.content.cloneNode(
       true,
     ) as DocumentFragment;
     const img = fragment.querySelector("img") as HTMLImageElement;
     const tile = fragment.querySelector(".tile") as HTMLElement;
 
-    tile.classList.add("loading");
+    if (imageKey !== undefined) {
+      tile.dataset.imageKey = imageKey;
+    } else {
+      tile.classList.add("loading");
+    }
     img.src = src;
     img.alt = fileName;
     gallery.append(fragment);
-
-    updateTileButtons();
 
     return tile;
   }
