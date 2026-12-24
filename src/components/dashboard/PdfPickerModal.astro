@@ -34,27 +34,7 @@ import Checkbox from "../shared/Checkbox.astro";
   <div id="list-of-pdf-files-wrapper" aria-live="polite">
     <!-- TODO: simulate error block presence, style properly -->
     <ErrorBlock hidden={true} error="" />
-    <div id="fileUploadingStatus" hidden>
-      <div id="status-content">
-        <div id="status-icons">
-          <svg class="statusTimer" viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="circle" cx="50" cy="50" r="46" pathLength="1"
-            ></circle>
-          </svg>
-          <Icon
-            id="loadingIcon"
-            name="spinner"
-            title="Загрузка"
-            class="animate-spin"
-          />
-          <Icon id="successIcon" name="check" title="Успешная загрузка" />
-          <Icon id="warningIcon" name="warning" title="Ошибка" />
-        </div>
 
-        <span id="uploadingStatusText"></span>
-        <Button class="hideSpinner" id="status-error-button">Ок</Button>
-      </div>
-    </div>
     <div class="pdfButtonsSkeleton" aria-hidden="true">
       {Array.from({ length: 16 }, () => <div class="skeleton" />)}
     </div>
@@ -72,6 +52,26 @@ import Checkbox from "../shared/Checkbox.astro";
         </Button></Checkbox
       >
     </template>
+  </div>
+  <div id="fileUploadingStatus" hidden>
+    <div id="status-content">
+      <div id="status-icons">
+        <svg class="statusTimer" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="circle" cx="50" cy="50" r="46" pathLength="1"></circle>
+        </svg>
+        <Icon
+          id="loadingIcon"
+          name="spinner"
+          title="Загрузка"
+          class="animate-spin"
+        />
+        <Icon id="successIcon" name="check" title="Успешная загрузка" />
+        <Icon id="warningIcon" name="warning" title="Ошибка" />
+      </div>
+
+      <span id="uploadingStatusText"></span>
+      <Button class="hideSpinner" id="status-error-button">Ок</Button>
+    </div>
   </div>
 </dialog>
 
@@ -126,95 +126,6 @@ import Checkbox from "../shared/Checkbox.astro";
         }
       }
 
-      /*TODO: fix status not showing proprly if there is not enough height.
-      e.g. make it cover the entire modal*/
-      & #fileUploadingStatus {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        z-index: 99;
-        backdrop-filter: blur(0.3rem);
-        background-color: alpha(from var(--background) / 50%);
-
-        & > #status-content {
-          display: grid;
-          justify-items: center;
-          gap: 0.4em;
-
-          & #status-error-button {
-            display: none;
-          }
-
-          & #status-icons {
-            display: grid;
-            grid-template-areas: "stack";
-            place-items: center;
-            width: 3rem;
-            aspect-ratio: 1;
-
-            & > svg {
-              grid-area: stack;
-              display: none;
-            }
-
-            & > svg#successIcon {
-              width: 65%;
-              height: auto;
-            }
-
-            & > svg#loadingIcon,
-            & > svg#warningIcon {
-              width: 80%;
-              height: auto;
-            }
-
-            & > svg.statusTimer {
-              width: 100%;
-              height: 100%;
-              transform: rotate(-90deg);
-
-              & .circle {
-                fill: none;
-                stroke: currentColor;
-                stroke-width: 4;
-                stroke-dasharray: 1;
-                stroke-dashoffset: 0;
-              }
-            }
-          }
-        }
-        &.loading {
-          color: var(--foreground-muted);
-
-          & #status-content #status-icons svg#loadingIcon {
-            display: block;
-          }
-        }
-
-        &.success {
-          color: var(--success);
-
-          & #status-content #status-icons svg#successIcon,
-          & #status-content #status-icons svg.statusTimer {
-            display: block;
-          }
-
-          & #status-content #status-icons .statusTimer .circle {
-            animation: circle-timer 3s linear forwards;
-          }
-        }
-
-        &.warning {
-          color: var(--destructive);
-
-          & #status-content #status-icons svg#warningIcon,
-          & #status-content #status-error-button {
-            display: block;
-          }
-        }
-      }
-
       & #list-of-pdf-files {
         display: contents;
       }
@@ -230,6 +141,95 @@ import Checkbox from "../shared/Checkbox.astro";
           border-radius: var(--radius-sm);
           width: 28.5ch;
           height: 3.5rem;
+        }
+      }
+    }
+
+    /*TODO: fix status not showing proprly if there is not enough height.
+    e.g. make it cover the entire modal*/
+    & #fileUploadingStatus {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      z-index: 99;
+      backdrop-filter: blur(0.3rem);
+      background-color: alpha(from var(--background) / 50%);
+
+      & > #status-content {
+        display: grid;
+        justify-items: center;
+        gap: 0.4em;
+
+        & #status-error-button {
+          display: none;
+        }
+
+        & #status-icons {
+          display: grid;
+          grid-template-areas: "stack";
+          place-items: center;
+          width: 3rem;
+          aspect-ratio: 1;
+
+          & > svg {
+            grid-area: stack;
+            display: none;
+          }
+
+          & > svg#successIcon {
+            width: 65%;
+            height: auto;
+          }
+
+          & > svg#loadingIcon,
+          & > svg#warningIcon {
+            width: 80%;
+            height: auto;
+          }
+
+          & > svg.statusTimer {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+
+            & .circle {
+              fill: none;
+              stroke: currentColor;
+              stroke-width: 4;
+              stroke-dasharray: 1;
+              stroke-dashoffset: 0;
+            }
+          }
+        }
+      }
+      &.loading {
+        color: var(--foreground-muted);
+
+        & #status-content #status-icons svg#loadingIcon {
+          display: block;
+        }
+      }
+
+      &.success {
+        color: var(--success);
+
+        & #status-content #status-icons svg#successIcon,
+        & #status-content #status-icons svg.statusTimer {
+          display: block;
+        }
+
+        & #status-content #status-icons .statusTimer .circle {
+          animation: circle-timer 3s linear forwards;
+        }
+      }
+
+      &.warning {
+        color: var(--destructive);
+
+        & #status-content #status-icons svg#warningIcon,
+        & #status-content #status-error-button {
+          display: block;
         }
       }
     }
