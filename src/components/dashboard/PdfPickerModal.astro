@@ -160,6 +160,7 @@ import Checkbox from "../shared/Checkbox.astro";
         display: grid;
         justify-items: center;
         gap: 0.4em;
+        user-select: none;
 
         & #status-error-button {
           display: none;
@@ -204,6 +205,7 @@ import Checkbox from "../shared/Checkbox.astro";
         }
       }
       &.loading {
+        cursor: wait;
         color: var(--foreground-muted);
 
         & #status-content #status-icons svg#loadingIcon {
