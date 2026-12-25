@@ -7,7 +7,6 @@ import { Image } from "astro:assets";
 import type { StorefrontProductDetails } from "@/db/storefront/products/types";
 import type { CompactProductVariationForPicker } from "@/db/storefront/products/types";
 import { COUNTRIES } from "@/lib/countries";
-import { marked } from "marked";
 import { Icon } from "astro-icon/components";
 import { getUnitOfMeasurement } from "@/lib/units";
 import Button from "./shared/Button.astro";
@@ -34,12 +33,6 @@ const country = brand
 const variations = product.variations;
 const defaultVariation = variations[0];
 const variationPayload: CompactProductVariationForPicker[] = variations;
-const descriptionHTML = product.description
-  ? marked.parse(product.description, { async: false })
-  : null;
-const importantNoteHTML = product.importantNote
-  ? marked.parse(product.importantNote, { async: false })
-  : null;
 
 const price = Intl.NumberFormat()
   .format(Number(defaultVariation?.price ?? product.price))
@@ -338,16 +331,16 @@ const discountedPrice = discountedValue
   }
 
   {
-    importantNoteHTML && (
+    product.importantNote && (
       <div class="importantNote">
         <Icon class="text-secondary" name="info" title="Важная информация" />
-        <div set:html={importantNoteHTML} />
+        <div set:html={product.importantNote} />
       </div>
     )
   }
   {
-    descriptionHTML && (
-      <div class="product-description" set:html={descriptionHTML} />
+    product.description && (
+      <div class="product-description" set:html={product.description} />
     )
   }
   {
