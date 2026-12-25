@@ -381,6 +381,10 @@ const discountedPrice = discountedValue
       display: flex;
       flex-wrap: wrap;
       gap: var(--spacing-3xs);
+      & .contentWrapper {
+        white-space: wrap;
+      }
+
       & a[href$=".pdf" i] .contentWrapper::after {
         vertical-align: middle;
         display: inline-block;
