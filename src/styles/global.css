@@ -50,7 +50,7 @@ article.entity {
     transition-property: transform;
     background-color: var(--background);
     height: 100%;
-    min-width: 100%;
+    min-height: 0;
 
     & img {
       height: 100%;
