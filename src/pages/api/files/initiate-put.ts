@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { S3_BUCKET_NAME } from "astro:env/server";
 import { ALLOWED_IMAGE_TYPES, MAX_SIZE } from "@/constants";
-import { s3 } from "@/lib/s3";
+import { s3, storageObjectExists } from "@/lib/s3";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { requireAdmin } from "@/lib/api/requireAdmin";
@@ -72,9 +72,12 @@ export const POST: APIRoute = (async ({ request, locals }) => {
 
   const key = isPdf ? `pdfs/${fileName}` : `images/staging/${fileName}`;
 
-  // TODO: it should query the s3 to check whether such file in such directory exists.
-  // if so, add "-1" to the end and check again, etc.
-
+  if (isPdf && (await storageObjectExists(key))) {
+    return Response.json(
+      { error: "PDF-файл с таким именем уже существует" },
+      { status: 409 },
+    );
+  }
   const command = new PutObjectCommand({
     Bucket: S3_BUCKET_NAME,
     Key: key,
