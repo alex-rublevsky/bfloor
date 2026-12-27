@@ -9,9 +9,14 @@ import { getUnitOfMeasurement } from "@/lib/units";
 interface Props {
   product?: DashboardProductCardData;
   returnTo?: string;
+  showFiles?: boolean;
 }
 
-const { product, returnTo = "/dashboard/" } = Astro.props as Props;
+const {
+  product,
+  returnTo = "/dashboard/",
+  showFiles = false,
+} = Astro.props as Props;
 
 if (!product) {
   return null;
@@ -60,6 +65,15 @@ const discountedPrice = product.discountedPrice
           )
         }
       </div>
+      {
+        showFiles && product.files.length > 0 && (
+          <ol class="fileList" aria-label="Файлы">
+            {product.files.map((file, index) => (
+              <li title={file}>{file}</li>
+            ))}
+          </ol>
+        )
+      }
     </div>
     <div class="productPrices">
       {product.hasVariations ? <span class="fromLabel">от</span> : undefined}
@@ -129,8 +143,29 @@ const discountedPrice = product.discountedPrice
   }
 
   .entityImageWrapper {
+    position: relative;
     display: grid;
     place-items: center;
+  }
+
+  .fileList {
+    position: absolute;
+    inset: auto auto var(--spacing-3xs) var(--spacing-3xs);
+    max-width: calc(100% - 2 * var(--spacing-3xs));
+    list-style: decimal inside;
+    padding: var(--spacing-3xs) var(--spacing-2xs);
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    color: var(--background);
+    font-size: var(--text-xs);
+
+    & li {
+      line-height: 1.6;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+      min-width: 0;
+    }
   }
 
   .entityImage,

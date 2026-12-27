@@ -11,9 +11,18 @@ interface Props {
   pageSize: number;
   totalCount: number;
   problematic: boolean;
+  showFiles: boolean;
 }
-const { categoryId, brandId, collectionId, page, pageSize, totalCount, problematic } =
-  Astro.props;
+const {
+  categoryId,
+  brandId,
+  collectionId,
+  page,
+  pageSize,
+  totalCount,
+  problematic,
+  showFiles,
+} = Astro.props;
 
 const filters = { brandId, collectionId, problematic };
 const products = await getAllProductsByCategory(
@@ -50,6 +59,7 @@ const pageUrl = (pageNumber: number) => {
           {pageProducts.map((product) => (
             <DashboardProductCard
               product={product}
+              showFiles={showFiles}
               returnTo={Astro.url.pathname + Astro.url.search}
             />
           ))}
