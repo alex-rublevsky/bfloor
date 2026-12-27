@@ -65,7 +65,15 @@ export const POST: APIRoute = (async ({ request, locals }) => {
     );
   }
 
-  const fileName = body.fileName.split(/[\\/]/).at(-1);
+  //the default slash in PDFs is updated to be a special
+  // character slash that does not break the timeweb s3 file format
+  // (normal slash either makes a folder or is converted to ":")
+  const fileName = (
+    isPdf ? body.fileName.replace(/\s*\/\s*/g, "／") : body.fileName
+  )
+    .split(/[\\/]/)
+    .at(-1);
+
   if (!fileName) {
     return Response.json({ error: "Некорректное имя файла" }, { status: 400 });
   }
