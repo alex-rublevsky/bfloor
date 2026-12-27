@@ -36,12 +36,8 @@ import {
 } from "./helpers";
 import { duplicateProducts } from "@/db/dashboard/products/duplicateProducts";
 import { STAGING_PREFIX } from "@/constants";
-import { s3 } from "@/lib/s3";
-import {
-  CopyObjectCommand,
-  DeleteObjectsCommand,
-  HeadObjectCommand,
-} from "@aws-sdk/client-s3";
+import { s3, storageObjectExists } from "@/lib/s3";
+import { CopyObjectCommand, DeleteObjectsCommand } from "@aws-sdk/client-s3";
 import { S3_BUCKET_NAME } from "astro:env/server";
 
 type UnitOfMeasurement = (typeof UNITS_OF_MEASUREMENT)[number]["id"];
@@ -726,21 +722,7 @@ async function moveStagingImageToFinalDestination(key: string) {
       suffix === 0 ? fileName : `${stem}-${suffix}${extension}`;
     const destinationKey = `${directory}/${candidateName}`;
 
-    try {
-      await s3.send(
-        new HeadObjectCommand({
-          Bucket: S3_BUCKET_NAME,
-          Key: destinationKey,
-        }),
-      );
-
-      // This key already exists. Try the next suffix.
-      continue;
-    } catch (error) {
-      if (!isS3NotFound(error)) {
-        throw error;
-      }
-    }
+    if (await storageObjectExists(destinationKey)) continue;
 
     await s3.send(
       new CopyObjectCommand({
@@ -752,21 +734,6 @@ async function moveStagingImageToFinalDestination(key: string) {
 
     return destinationKey;
   }
-}
-
-function isS3NotFound(error: unknown): boolean {
-  if (!error || typeof error !== "object") return false;
-
-  const candidate = error as {
-    name?: string;
-    $metadata?: { httpStatusCode?: number };
-  };
-
-  return (
-    candidate.$metadata?.httpStatusCode === 404 ||
-    candidate.name === "NotFound" ||
-    candidate.name === "NoSuchKey"
-  );
 }
 
 function validateProductPricing(
