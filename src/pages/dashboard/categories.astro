@@ -134,6 +134,13 @@ const attributes = await getAllAttributes();
 </DashboardLayout>
 
 <style>
+  .entity {
+    & button[data-mode="edit"],
+    & .entityImageWrapper {
+      width: 100%;
+    }
+  }
+
   .categoryButton {
     border-radius: var(--radius-md);
     overflow: clip;
