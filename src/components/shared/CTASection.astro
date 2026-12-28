@@ -16,13 +16,16 @@ import { Image } from "astro:assets";
     />
   </div>
   <div class="ctaInfo">
-    <h2>Позвоните нам или оставьте заявку</h2>
+    <h2>Доставка и укладка</h2>
     <p>
       Наши специалисты проконсультируют вас, осуществят <a href="/delivery/"
         >доставку</a
-      > по Приморскому краю и уложат любое покрытие из нашего ассортимента
+      > по Приморскому краю, <a class="inline" href="/services/"
+        >демонтаж старого покрытия и укладку любого материала из нашего
+        ассортимента</a
+      >
     </p>
-    <p class="text-md pt-sm">
+    <p class="callInfo">
       Позвонить: <a class="text-md" href="tel:+79025559405">8 902 555 9405</a
       ><span class="text-foreground-muted italic"> Роман</span>
     </p>
@@ -45,6 +48,9 @@ import { Image } from "astro:assets";
       padding-inline: var(--section-padding-x);
       & p {
         max-width: 60ch;
+        &.callInfo {
+          padding-top: var(--spacing-md);
+        }
       }
     }
 
