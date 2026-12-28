@@ -348,7 +348,6 @@ function getFormState() {
   // - missing unchecked values differ from explicit false values;
   // - empty select values may differ from null;
   // - whitespace differences count as changes even if the server trims them;
-  // - generated slug changes are treated as changes;
   // - future file fields are represented only by filename, not file contents;
   // - field order changes can produce false differences.
   // Recommended solution:
@@ -413,17 +412,6 @@ productForm.addEventListener("product-form-ready", () => {
   initialFormState = getFormState();
   updateSubmitButton();
 });
-
-// Auto-generate slug from name
-const nameInput = productForm.querySelector<HTMLInputElement>('[name="name"]');
-const slugInput = productForm.querySelector<HTMLInputElement>('[name="slug"]');
-
-function updateSlug() {
-  if (!nameInput || !slugInput) return;
-  slugInput.value = generateSlug(nameInput.value);
-}
-
-nameInput?.addEventListener("input", updateSlug);
 
 import { PRODUCT_FORM_DRAFT_PREFIX } from "@/lib/formDrafts";
 const formStorageKey = `${PRODUCT_FORM_DRAFT_PREFIX}${location.pathname}`;

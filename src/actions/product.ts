@@ -24,16 +24,10 @@ import {
   collections,
   products,
 } from "@/db/schema";
-import { and, eq, inArray, ne, or } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import type { AttributeSelection } from "@/db/dashboard/products/index";
-import {
-  cleanNameAndValidateSlug,
-  description,
-  id,
-  name,
-  nullableNumber,
-  slug,
-} from "./helpers";
+import { description, id, name, nullableNumber } from "./helpers";
+import { resolveProductSlug } from "@/db/dashboard/products/resolveProductSlug";
 import { duplicateProducts } from "@/db/dashboard/products/duplicateProducts";
 import { STAGING_PREFIX } from "@/constants";
 import { s3, storageObjectExists } from "@/lib/s3";
@@ -183,7 +177,6 @@ const productFields = {
     "Статус активности товара должен иметь логическое значение",
   ),
   name,
-  slug,
   sku,
   categoryId: z
     .int({
@@ -368,15 +361,17 @@ export const product = {
     input: z.object(productFields),
     handler: async (input, { locals }) => {
       requireAdmin(locals);
-      // const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
       const cleanName = input.name.replace(/\s+/g, " ");
 
-      const uniqueSlug = generateUniqueSlug(input.slug, input.collectionId);
-
-      await validateProductUniqueness(
-        cleanName,
-        uniqueSlug,
+      await validateProductNameUniqueness(cleanName, input.collectionId);
+      const { brand, collection } = await resolveBrandAndCollection(
+        input.brandId,
         input.collectionId,
+      );
+      const uniqueSlug = await resolveProductSlug(
+        cleanName,
+        collection?.name ?? null,
+        brand?.name ?? null,
       );
 
       const { price, discountedPrice } = validateProductPricing(
@@ -386,8 +381,6 @@ export const product = {
       );
 
       await validateSKU(input.sku, input.collectionId);
-
-      await validateBrandAndCollection(input.brandId, input.collectionId);
 
       const {
         selections: submittedProductAttributeValues,
@@ -495,7 +488,14 @@ export const product = {
       requireAdmin(locals);
 
       const [existingProduct] = await db
-        .select({ id: products.id, alreadyExistingImages: products.images })
+        .select({
+          id: products.id,
+          name: products.name,
+          slug: products.slug,
+          collectionId: products.collectionId,
+          brandId: products.brandId,
+          alreadyExistingImages: products.images,
+        })
         .from(products)
         .where(eq(products.id, input.id))
         .limit(1);
@@ -507,20 +507,33 @@ export const product = {
         });
       }
 
-      // TODO: slug CAN be different than the name, since the slug is
-      // globally unique while the name is unique within a collection.
-      // Though it should still be 1:1 in the context of all entities other than products
-      // const cleanName = cleanNameAndValidateSlug(input.name, input.slug);
       const cleanName = input.name.replace(/\s+/g, " ");
-      const uniqueSlug = generateUniqueSlug(input.slug, input.collectionId);
-
-      await validateProductUniqueness(
-        cleanName,
-        uniqueSlug,
+      if (
+        cleanName !== existingProduct.name ||
+        input.collectionId !== existingProduct.collectionId
+      ) {
+        await validateProductNameUniqueness(
+          cleanName,
+          input.collectionId,
+          input.id,
+        );
+      }
+      const { brand, collection } = await resolveBrandAndCollection(
+        input.brandId,
         input.collectionId,
-        input.id,
       );
-
+      const unchangedIdentity =
+        cleanName === existingProduct.name &&
+        input.collectionId === existingProduct.collectionId &&
+        input.brandId === existingProduct.brandId;
+      const uniqueSlug = unchangedIdentity
+        ? existingProduct.slug
+        : await resolveProductSlug(
+            cleanName,
+            collection?.name ?? null,
+            brand?.name ?? null,
+            input.id,
+          );
       const { price, discountedPrice } = validateProductPricing(
         input.price,
         input.discountedPrice,
@@ -528,8 +541,6 @@ export const product = {
       );
 
       await validateSKU(input.sku, input.collectionId, input.id);
-
-      await validateBrandAndCollection(input.brandId, input.collectionId);
 
       const {
         selections: submittedProductAttributeValues,
@@ -764,105 +775,91 @@ function validateProductPricing(
   return { price, discountedPrice };
 }
 
-function generateUniqueSlug(slug: string, collectionId: number | null) {
-  if (collectionId) {
-    return slug + "-" + collectionId;
-  } else {
-    return slug;
-  }
-}
-
-async function validateProductUniqueness(
+async function validateProductNameUniqueness(
   name: string,
-  slug: string,
   collectionId: number | null,
   id: number = 0,
 ) {
-  const [suchProductSlugAlreadyExists] = await db
+  if (collectionId === null) return;
+
+  const [existing] = await db
     .select({ id: products.id })
     .from(products)
-    .where(and(eq(products.slug, slug), ne(products.id, id)))
+    .where(
+      and(
+        eq(products.collectionId, collectionId),
+        eq(products.name, name),
+        ne(products.id, id),
+      ),
+    )
     .limit(1);
 
-  if (suchProductSlugAlreadyExists) {
+  if (existing) {
     throw new ActionError({
       code: "CONFLICT",
-      message: "Товар с таким ярлыком уже существует",
+      message: "Товар с таким названием уже существует в этой коллекции",
     });
-  }
-  if (collectionId) {
-    const [suchProductNameAlreadyExists] = await db
-      .select({ id: products.id })
-      .from(products)
-      .where(
-        and(
-          eq(products.collectionId, collectionId),
-          eq(products.name, name),
-          ne(products.id, id),
-        ),
-      )
-      .limit(1);
-
-    if (suchProductNameAlreadyExists) {
-      throw new ActionError({
-        code: "CONFLICT",
-        message: "Товар с таким названием уже существует в этой коллекции",
-      });
-    }
   }
 }
 
-async function validateBrandAndCollection(
+async function resolveBrandAndCollection(
   brandId: number | null,
   collectionId: number | null,
 ) {
-  // TODO: does it make sense to parallelize fetch of brand and collection if both a present?
-  if (!brandId && collectionId) {
+  if (brandId === null && collectionId !== null) {
     throw new ActionError({
       code: "BAD_REQUEST",
       message: "Коллекция не может быть выбрана без производителя",
     });
   }
 
-  if (brandId) {
-    const [existingBrand] = await db
-      .select({
-        id: brands.id,
-      })
-      .from(brands)
-      .where(eq(brands.id, brandId))
-      .limit(1);
-    if (!existingBrand) {
-      throw new ActionError({
-        code: "NOT_FOUND",
-        message: "Выбранного производителя не существует",
-      });
-    }
+  const [brandRows, collectionRows] = await Promise.all([
+    brandId !== null
+      ? db
+          .select({ id: brands.id, name: brands.name })
+          .from(brands)
+          .where(eq(brands.id, brandId))
+          .limit(1)
+      : Promise.resolve([]),
+
+    collectionId !== null
+      ? db
+          .select({
+            id: collections.id,
+            name: collections.name,
+            brandId: collections.brandId,
+          })
+          .from(collections)
+          .where(eq(collections.id, collectionId))
+          .limit(1)
+      : Promise.resolve([]),
+  ]);
+
+  const [brand] = brandRows;
+  const [collection] = collectionRows;
+
+  if (brandId !== null && !brand) {
+    throw new ActionError({
+      code: "NOT_FOUND",
+      message: "Выбранного производителя не существует",
+    });
   }
 
-  if (collectionId) {
-    const [collection] = await db
-      .select({
-        id: collections.id,
-        brandId: collections.brandId,
-      })
-      .from(collections)
-      .where(eq(collections.id, collectionId))
-      .limit(1);
-    if (!collection) {
-      throw new ActionError({
-        code: "NOT_FOUND",
-        message: "Выбранной коллекции не существует",
-      });
-    }
-
-    if (collection.brandId !== brandId) {
-      throw new ActionError({
-        code: "BAD_REQUEST",
-        message: "Выбранная коллекция не принадлежит выбранному производителю",
-      });
-    }
+  if (collectionId !== null && !collection) {
+    throw new ActionError({
+      code: "NOT_FOUND",
+      message: "Выбранной коллекции не существует",
+    });
   }
+
+  if (collection && collection.brandId !== brandId) {
+    throw new ActionError({
+      code: "BAD_REQUEST",
+      message: "Выбранная коллекция не принадлежит выбранному производителю",
+    });
+  }
+
+  return { brand: brand ?? null, collection: collection ?? null };
 }
 
 async function resolveProductAttributeValues(
