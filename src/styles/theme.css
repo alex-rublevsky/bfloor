@@ -372,7 +372,7 @@ legend {
     font-size: var(--step-4);
     font-weight: 450;
     line-height: 120%;
-    padding-bottom: var(--space-sm);
+    padding-bottom: var(--space-md);
   }
 
   h3 {
