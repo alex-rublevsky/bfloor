@@ -23,7 +23,7 @@ interface Props {
   product?: ProductFormData;
 }
 const { product = {} } = Astro.props as Props;
-const creating = !product.slug;
+const creating = product.id === undefined;
 const returnTo = getDashboardReturnTo(Astro.url);
 
 function actionUrl(action: { toString(): string }) {
@@ -182,19 +182,12 @@ considering that this is a native form? */
                 error={inputErrors.name}
                 autofocus={creating ? true : false}
               />
-              {
-                /* TODO: fix slug field being able to become focused on click, though it is set to readonly */
-              }
-              <Input
-                name="slug"
-                label="Ярлык"
-                value={product.slug ? product.slug : ""}
-                aria-describedby="error-slug"
-                required
-                minlength="1"
-                error={inputErrors.slug}
-                readonly={true}
-              />
+              <Checkbox
+                name="isActive"
+                value="1"
+                checked={product.isActive ?? true}>
+                Товар активен
+              </Checkbox>
             </div>
 
             <div class="inputRowWrapper">
@@ -316,12 +309,6 @@ considering that this is a native form? */
                 {inputErrors.storeLocationIds}
               </span>
             </fieldset>
-            <Checkbox
-              name="isActive"
-              value="1"
-              checked={product.isActive ?? true}>
-              Товар активен
-            </Checkbox>
           </div>
         </fieldset>
       </div>
