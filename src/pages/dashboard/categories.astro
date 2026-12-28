@@ -180,7 +180,6 @@ const attributes = await getAllAttributes();
 
 <script>
   import { actions, isInputError } from "astro:actions";
-  import { generateSlug } from "@/lib/slugGeneration";
 
   const modal = document.querySelector("dialog") as HTMLDialogElement;
   const form = document.querySelector<HTMLFormElement>("form");
@@ -406,11 +405,6 @@ const attributes = await getAllAttributes();
       else if (commandEvent.command == "close") {
       }
     });
-  });
-
-  nameInput.addEventListener("input", () => {
-    slugInput.value = generateSlug(nameInput.value);
-    syncSubmitState();
   });
 
   form.addEventListener("change", syncSubmitState);
