@@ -2,6 +2,7 @@
 import Gallery from "@/components/Gallery.astro";
 import ProductInfo from "@/components/ProductInfo.astro";
 import CTASection from "@/components/shared/CTASection.astro";
+import DiscountBanner from "@/components/DiscountBanner.astro";
 import type { StorefrontProductDetails } from "@/db/storefront/products/types";
 import { getProductsForSlugPages } from "@/db/storefront/products/allProductsForSlug";
 import Layout from "@/layouts/Layout.astro";
@@ -49,6 +50,7 @@ const description = product.description ?? SITE_DESCRIPTION;
       <ProductInfo product={product} />
     </section>
     <CTASection />
+    <DiscountBanner />
   </main>
 </Layout>
 
