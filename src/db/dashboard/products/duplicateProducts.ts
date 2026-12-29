@@ -93,6 +93,7 @@ export async function duplicateProducts(
             name,
             slug,
             images: [],
+            files: source.files,
             dimensions: source.dimensions,
             categoryId: source.categoryId,
             brandId: source.brandId,
