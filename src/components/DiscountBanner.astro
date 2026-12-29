@@ -1,0 +1,68 @@
+---
+import { BASE_IMAGE_URL } from "@/constants";
+import { Image } from "astro:assets";
+---
+
+<section>
+  <div class="banner">
+    <Image
+      src={BASE_IMAGE_URL + "categories/sale.webp"}
+      alt="Скидка"
+      width={300}
+      height={300}
+    />
+    <div class="textContent">
+      <h2>Скидка 3%</h2>
+      <h3>Назовите промокод "BF27" при оформлении заказа</h3>
+    </div>
+  </div>
+</section>
+
+<style>
+  .banner {
+    border-radius: var(--radius-lg);
+    background-color: var(--border);
+    border: var(--border-width) solid var(--border);
+    width: fit-content;
+    margin-inline: auto;
+    display: grid;
+    padding-inline: var(--spacing-sm);
+    transition:
+      rotate 100ms ease-out,
+      scale 100ms ease-out,
+      box-shadow 100ms ease-out;
+
+    @media (width >= 550px) {
+      grid-template-columns: auto 1fr;
+      gap: var(--spacing-md);
+      & .textContent {
+        margin-top: 0 !important;
+        padding-block: var(--spacing-md);
+      }
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        rotate: -2deg;
+        scale: 102%;
+        box-shadow: 0 1px 25px 0 alpha(from var(--foreground) / 10%);
+      }
+    }
+
+    & .textContent {
+      margin-top: -2.5rem;
+      margin-bottom: var(--spacing-xs);
+      align-self: center;
+      & h2 {
+        font-size: var(--step-5);
+        padding-bottom: var(--spacing-md);
+        color: var(--accent);
+      }
+      & h3 {
+        color: var(--foreground);
+        width: 25ch;
+        font-size: var(--text-md);
+      }
+    }
+  }
+</style>
