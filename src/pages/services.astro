@@ -40,23 +40,23 @@ import { SITE_TITLE } from "@/constants";
           </tr>
           <tr>
             <td>Демонтаж приклеенных покрытий</td>
-            <td><span class="text-foreground-muted">от </span>200 / м²</td>
+            <td><span>от </span>200 / м²</td>
           </tr>
           <tr>
             <td>Демонтаж свободно лежащих покрытий <u>без сохранения</u></td>
-            <td><span class="text-foreground-muted">от </span>150 / м²</td>
+            <td><span>от </span>150 / м²</td>
           </tr>
           <tr>
             <td>Демонтаж свободно лежащих покрытий <u>с сохранением</u></td>
-            <td><span class="text-foreground-muted">от </span>300 / м²</td>
+            <td><span>от </span>300 / м²</td>
           </tr>
           <tr>
             <td>Демонтаж плинтуса <u>без сохранения</u></td>
-            <td><span class="text-foreground-muted">от </span>75 / м²</td>
+            <td><span>от </span>75 / м²</td>
           </tr>
           <tr>
             <td>Демонтаж плинтуса <u>с сохранением</u></td>
-            <td><span class="text-foreground-muted">от </span>150 / м²</td>
+            <td><span>от </span>150 / м²</td>
           </tr>
           <tr>
             <td>Разбор/демонтаж основания</td>
@@ -103,7 +103,7 @@ import { SITE_TITLE } from "@/constants";
           </tr>
           <tr>
             <td>Укладка <b>ламината</b> / <b>ПВХ</b> <u>ёлочкой</u></td>
-            <td><span class="text-foreground-muted">от </span>1 300 / м²</td>
+            <td><span>от </span>1 300 / м²</td>
           </tr>
           <tr>
             <td
@@ -124,7 +124,7 @@ import { SITE_TITLE } from "@/constants";
               >Укладка <b>паркета</b> / <b>инженерной доски</b> / <b>пробки</b> плавающим
               способом <u>ёлочкой</u></td
             >
-            <td><span class="text-foreground-muted">от </span>1 500 / м²</td>
+            <td><span>от </span>1 500 / м²</td>
           </tr>
         </table>
 
@@ -227,7 +227,7 @@ import { SITE_TITLE } from "@/constants";
           </tr>
         </table>
       </div>
-      <p class="text-foreground-muted py-(--space-xl) max-w-[60ch] text-sm!">
+      <p>
         Описанная схема оказания услуг является типовой. При необходимости она
         корректируется с учетом технологических особенностей и характеристик
         конкретного напольного покрытия.
@@ -360,5 +360,15 @@ import { SITE_TITLE } from "@/constants";
       gap: var(--space-xs);
       align-items: start;
     }
+  }
+  td > span {
+    color: var(--foreground-muted);
+  }
+
+  section > p {
+    color: var(--foreground-muted);
+    padding-block: var(--space-xl);
+    max-width: 60ch;
+    font-size: var(--step--1);
   }
 </style>

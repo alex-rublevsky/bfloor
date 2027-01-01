@@ -20,7 +20,7 @@ const attributes = await getAllAttributes();
     {
       categories.length > 0 ? (
         // TODO: use autogrid here after i simplify it?
-        <section class="pt-(--space-xl) bg-muted/30 autoGrid">
+        <section class="autoGrid">
           <h1 class="sr-only">Категории</h1>
 
           {categories.map((cat) => (
@@ -134,6 +134,11 @@ const attributes = await getAllAttributes();
 </DashboardLayout>
 
 <style>
+  section.autoGrid {
+    padding-top: var(--space-xl);
+    background-color: alpha(from var(--muted) / 30%);
+  }
+
   .entity {
     & button[data-mode="edit"],
     & .entityImageWrapper {
