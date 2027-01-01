@@ -334,7 +334,7 @@ const discountedPrice = discountedValue
   {
     product.importantNote && (
       <div class="importantNote">
-        <Icon class="text-secondary" name="info" title="Важная информация" />
+        <Icon name="info" title="Важная информация" />
         <div set:html={product.importantNote} />
       </div>
     )
@@ -551,7 +551,8 @@ const discountedPrice = discountedValue
       }
     }
 
-    & svg {
+    & svg[data-icon="info"] {
+      color: var(--secondary);
       width: 2rem;
       height: auto;
       padding-bottom: 0.5em;

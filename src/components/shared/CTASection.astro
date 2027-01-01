@@ -27,7 +27,7 @@ import { Image } from "astro:assets";
     </p>
     <p class="callInfo">
       Позвонить: <a class="text-md" href="tel:+79025559405">8 902 555 9405</a
-      ><span class="text-foreground-muted italic"> Роман</span>
+      ><span class="italic name"> Роман</span>
     </p>
   </div>
 </section>
@@ -50,6 +50,9 @@ import { Image } from "astro:assets";
         max-width: 60ch;
         &.callInfo {
           padding-top: var(--space-md);
+          .name {
+            color: var(--foreground-muted);
+          }
         }
       }
     }

@@ -13,6 +13,10 @@ section.embla {
   }
 }
 
+.testimonial-date {
+  color: var(--foreground-muted);
+}
+
 .embla__viewport {
   overflow: hidden;
   width: 100%;
