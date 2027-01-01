@@ -17,11 +17,11 @@ const brandsWithCollections = await getBrandsWithCollections();
   <main>
     {
       brandsWithCollections.length > 0 ? (
-        <section class="pt-(--space-xl) bg-muted/30 autoGrid">
+        <section class="autoGrid">
           <h1 class="sr-only">Производители и коллекции</h1>
           {brandsWithCollections.map((brand) => (
             // TODO: somehow implement the name to be there for search, but not be visible for brand entries
-            <div class="bg-background rounded-md p-(--space-2xs)">
+            <div>
               <article class="entity">
                 <Button
                   command="show-modal"
@@ -32,8 +32,7 @@ const brandsWithCollections = await getBrandsWithCollections();
                   data-name={brand.name}
                   data-slug={brand.slug}
                   data-country-id={brand.countryId ?? ""}
-                  variant="ghost"
-                  class="p-(--space-3xs) rounded-sm hover:bg-muted aspect-square relative">
+                  variant="ghost">
                   <div class="entityImage">
                     {brand.image ? (
                       <Image
@@ -183,12 +182,32 @@ const brandsWithCollections = await getBrandsWithCollections();
 </DashboardLayout>
 
 <style>
-  /*TODO: simplify the span positioning to be like in categories page*/
-  button[data-entity="brand"][data-mode="edit"] {
-    overflow: clip;
-    &:hover img {
-      background-color: var(--muted);
+  main > section.autoGrid {
+    padding-top: var(--space-xl);
+    background-color: color-mix(in oklab, var(--muted) 30%, transparent);
+    & > div {
+      background-color: var(--background);
+      border-radius: var(--radius-md);
+      padding: var(--space-2xs);
     }
+  }
+
+  /*TODO: simplify the span positioning to be like in categories page*/
+  .entity button[data-entity="brand"][data-mode="edit"] {
+    width: 100%;
+    padding: var(--space-3xs);
+    border-radius: var(--radius-sm);
+    aspect-ratio: 1;
+    height: auto;
+    position: relative;
+    overflow: clip;
+    &:hover {
+      background-color: var(--muted);
+      img {
+        background-color: var(--muted);
+      }
+    }
+
     &:hover span {
       display: flex;
       align-items: end;
@@ -196,7 +215,7 @@ const brandsWithCollections = await getBrandsWithCollections();
     }
   }
 
-  button[data-entity="brand"][data-mode="edit"] span {
+  .entity button[data-entity="brand"][data-mode="edit"] span {
     display: none;
     position: absolute;
     bottom: 0;
