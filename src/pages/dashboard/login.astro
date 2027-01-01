@@ -15,107 +15,142 @@ const session = await auth.api.getSession({
 const user = session?.user ?? null;
 const displayName = user?.name || user?.email;
 const displayPic = user?.image;
+const accessDenied = error === "unauthorized";
 ---
 
+<!-- TODO: fix the button and link to match in height styling (the reason is the google icon/loading spinner) -->
 <AuthLayout title="Вход в админку">
-  <main class="grid place-items-center min-h-screen">
+  <main>
     <section>
-      <div class="blockWrapper">
-        <Image
-          src={BASE_IMAGE_URL + "other/bubisha.jpeg"}
-          width={1000}
-          height={1000}
-          alt="Заяц Маскот"
-          loading="eager"
-          class="skeleton bubisha"
-          onload="this.closest('.skeleton')?.classList.remove('skeleton')"
-        />
+      <Image
+        src={BASE_IMAGE_URL + "other/bubisha.jpeg"}
+        width={1000}
+        height={1000}
+        alt="Заяц Маскот"
+        loading="eager"
+        class="skeleton bubisha"
+        onload="this.closest('.skeleton')?.classList.remove('skeleton')"
+      />
 
-        <div id="infoBlock">
-          {
-            displayName ? (
-              <>
-                <h1 class="whitespace-nowrap text-lg! lg:xl! font-thin! text-center text-foreground-muted leading-[1.7] mb-0">
-                  Вы уже авторизованы,
-                </h1>
-                <span class="inline-flex items-center justify-center gap-2">
-                  {displayPic && (
-                    <img
-                      src={displayPic}
-                      alt="Profile picture"
-                      referrerpolicy="no-referrer"
-                      class="size-12 rounded-full object-cover"
-                    />
-                  )}
-                  <span class="text-xl whitespace-nowrap">{displayName}</span>
-                </span>
-              </>
-            ) : (
-              <h1 class="text-xl! font-thin! text-foreground-muted">
-                Вход в админку
-              </h1>
-            )
-          }
-          <div class="grid grid-cols-2 gap-(--space-2xs) w-full mt-(--space-md)">
-            {
-              displayName ? (
-                <Button size="lg" href="/dashboard/">
-                  В админку
-                </Button>
-              ) : (
-                //TODO: fix icon not being in a row
-                <Button size="lg" id="google-signin">
-                  <Icon name="google" title="Google" />
-                  <span data-signin-label>Войти</span>
-                </Button>
-              )
-            }
-            <Button size="lg" variant="tertiary" href="/">
-              &larr; Назад
-            </Button>
-          </div>
-        </div>
-
+      <div id="infoBlock">
         {
-          error === "unauthorized" && (
-            <div class="bg-destructive border-destructive-foreground/50! text-destructive-foreground rounded-md border px-4 py-3">
-              У вас нет доступа
-            </div>
+          displayName ? (
+            <>
+              <h1 role={accessDenied ? "alert" : undefined}>
+                {accessDenied ? "У вас нет доступа," : "Вы уже авторизованы,"}
+              </h1>
+              <div class="profile">
+                {displayPic && (
+                  <img
+                    src={displayPic}
+                    alt="Profile picture"
+                    referrerpolicy="no-referrer"
+                  />
+                )}
+                <span>{displayName}</span>
+              </div>
+            </>
+          ) : (
+            <h1 role={accessDenied ? "alert" : undefined}>
+              {accessDenied ? "У вас нет доступа" : "Вход в админку"}
+            </h1>
           )
         }
+        <div class="buttons">
+          {
+            accessDenied ? null : displayName ? (
+              <Button href="/dashboard/">В админку</Button>
+            ) : (
+              //TODO: fix icon not being in a row
+              <Button id="google-signin">
+                <Icon name="google" title="Google" />
+                <span data-signin-label>Войти</span>
+              </Button>
+            )
+          }
+          <Button variant="tertiary" href="/"> &larr; Назад </Button>
+        </div>
       </div>
     </section>
   </main>
 </AuthLayout>
 
 <style>
-  .blockWrapper {
+  main {
     display: grid;
-    grid-template-columns: auto 1fr;
-    justify-items: center;
-    align-items: center;
-    gap: var(--space-md);
+    place-items: center;
+    min-height: 100vh;
 
-    @media (width < 768px) {
-      translate: 0 -1.4rem;
-      grid-template-columns: auto;
+    section {
+      display: grid;
+      grid-template-columns: auto minmax(30ch, 1fr);
+      justify-items: center;
+      align-items: center;
+      gap: var(--space-md);
+
+      @media (width < 768px) {
+        translate: 0 -1.4rem;
+        grid-template-columns: auto;
+      }
+
+      .bubisha {
+        border-radius: var(--radius-md);
+        width: min(80vw, 60vh);
+      }
+
+      #infoBlock {
+        @media (width >= 768px) {
+          justify-items: start;
+          width: 100%;
+
+          & h1 {
+            text-align: left;
+          }
+
+          & > div {
+            justify-content: flex-start;
+          }
+        }
+
+        h1 {
+          color: var(--foreground-muted);
+          font-size: var(--step-2);
+          padding-bottom: var(--space-xs);
+          font-weight: 100;
+          text-align: center;
+          &[role="alert"] {
+            color: var(--destructive);
+          }
+        }
+
+        & > div.profile {
+          margin-top: var(--space-2xs);
+          display: inline-flex;
+          align-items: center;
+          gap: var(--space-2xs);
+
+          & img {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 9999px;
+            object-fit: cover;
+          }
+
+          & > span {
+            font-size: var(--step-2);
+            white-space: nowrap;
+          }
+        }
+
+        & > div.buttons {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: var(--space-2xs);
+          margin-top: var(--space-xs);
+        }
+      }
     }
-  }
-
-  #infoBlock {
-    display: grid;
-    /*justify-content: center;*/
-
-    justify-items: center;
-  }
-
-  section {
-    padding-left: var(--space-3xs);
-  }
-
-  .bubisha {
-    border-radius: var(--radius-md);
-    width: min(80vw, 60vh);
   }
 </style>
 
