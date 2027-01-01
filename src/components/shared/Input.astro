@@ -107,7 +107,7 @@ TODO: when the input is readonly={true}, the text should be foreground-muted col
   /*this padding is to be synced with select's*/
   input,
   textarea {
-    padding-inline: var(--spacing-xs);
+    padding-inline: var(--space-xs);
     padding-block: 0.5em;
   }
 
@@ -118,7 +118,7 @@ TODO: when the input is readonly={true}, the text should be foreground-muted col
   .input-label {
     pointer-events: none;
     position: absolute;
-    left: var(--spacing-xs);
+    left: var(--space-xs);
     z-index: 1;
     top: 50%;
     translate: 0 -50%;
@@ -135,11 +135,11 @@ TODO: when the input is readonly={true}, the text should be foreground-muted col
   .input-field:focus + .input-label,
   .input-field:not(:placeholder-shown) + .input-label {
     top: 0;
-    translate: calc(-1 * var(--spacing-3xs) / 1.8) -50%;
+    translate: calc(-1 * var(--space-3xs) / 1.8) -50%;
     font-size: var(--text-sm);
     color: var(--foreground);
     background-color: var(--background);
-    padding-inline: var(--spacing-3xs);
+    padding-inline: var(--space-3xs);
   }
 
   .input-field:disabled + .input-label {

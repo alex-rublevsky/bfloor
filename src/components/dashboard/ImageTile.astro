@@ -66,13 +66,13 @@ const imageSrc = imagePath ? `${BASE_IMAGE_URL}${imagePath}` : undefined;
       grid-area: stack;
       z-index: 9;
       place-self: end start;
-      margin: var(--spacing-3xs);
+      margin: var(--space-3xs);
       display: grid;
       grid-auto-flow: column;
-      gap: var(--spacing-3xs);
+      gap: var(--space-3xs);
       width: fit-content;
       & button {
-        padding: var(--spacing-3xs);
+        padding: var(--space-3xs);
 
         &[data-move-left] svg {
           rotate: -90deg;
@@ -94,12 +94,12 @@ const imageSrc = imagePath ? `${BASE_IMAGE_URL}${imagePath}` : undefined;
     }
 
     & [data-delete-image] {
-      padding: var(--spacing-3xs);
+      padding: var(--space-3xs);
       visibility: hidden;
       grid-area: stack;
       width: fit-content;
       justify-self: self-end;
-      margin: var(--spacing-3xs);
+      margin: var(--space-3xs);
       z-index: 9;
     }
 

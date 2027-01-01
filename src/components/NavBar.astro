@@ -30,7 +30,7 @@ import { Icon } from "astro-icon/components";
     {/* TODO: make this show up only when admin tag is present */}
     {/* <Button size="md" href="/dashboard/">Админка</Button> */}
   </div>
-  <div class="hidden sm:flex gap-xs md:hidden">
+  <div class="hidden sm:flex gap-(--space-xs) md:hidden">
     <Button popovertarget="top-menu">Ещё</Button>
   </div>
   <div id="top-menu" popover class="menu">
@@ -56,7 +56,7 @@ import { Icon } from "astro-icon/components";
 
     & .desktopLogoAndCatalog {
       display: flex;
-      gap: var(--spacing-sm);
+      gap: var(--space-sm);
       align-items: center;
     }
 
@@ -66,7 +66,7 @@ import { Icon } from "astro-icon/components";
         display: flex;
         flex-wrap: wrap;
         justify-content: end;
-        gap: var(--spacing-3xs) var(--spacing-xs);
+        gap: var(--space-3xs) var(--space-xs);
         white-space: nowrap;
       }
     }
@@ -79,8 +79,8 @@ import { Icon } from "astro-icon/components";
       display: flex;
       justify-content: space-between;
       align-items: stretch;
-      gap: var(--spacing-2xs);
-      padding: var(--spacing-2xs);
+      gap: var(--space-2xs);
+      padding: var(--space-2xs);
       height: 3.5rem;
     }
   }
@@ -99,7 +99,7 @@ import { Icon } from "astro-icon/components";
       --pf-text-muted: var(--foreground);
       --pf-border: var(--border);
 
-      --pf-input-height: calc(3.5rem - 2 * var(--spacing-2xs));
+      --pf-input-height: calc(3.5rem - 2 * var(--space-2xs));
       --pf-input-font-size: var(--text-sm);
     }
     pagefind-results {
@@ -110,7 +110,7 @@ import { Icon } from "astro-icon/components";
     pagefind-summary {
       --pf-text-muted: var(--foreground-muted);
       --pf-summary-font-size: var(--text-sm);
-      padding-left: var(--spacing-2xs);
+      padding-left: var(--space-2xs);
     }
   }
 </style>

@@ -26,21 +26,21 @@ const { error, hidden = false } = Astro.props;
     border: var(--border-width) solid var(--destructive);
     background-color: var(--destructive-foreground);
     border-radius: var(--radius-md);
-    padding: var(--spacing-3xs);
+    padding: var(--space-3xs);
     height: fit-content;
     width: fit-content;
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
-    gap: var(--spacing-2xs);
+    gap: var(--space-2xs);
     & p {
       width: fit-content;
       max-width: 45ch;
       font-size: var(--text-sm);
-      padding-block: var(--spacing-2xs);
+      padding-block: var(--space-2xs);
     }
     & button {
-      padding: var(--spacing-2xs);
+      padding: var(--space-2xs);
     }
   }
 </style>

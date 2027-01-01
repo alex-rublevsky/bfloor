@@ -227,7 +227,7 @@ import { SITE_TITLE } from "@/constants";
           </tr>
         </table>
       </div>
-      <p class="text-foreground-muted py-xl max-w-[60ch] text-sm!">
+      <p class="text-foreground-muted py-(--space-xl) max-w-[60ch] text-sm!">
         Описанная схема оказания услуг является типовой. При необходимости она
         корректируется с учетом технологических особенностей и характеристик
         конкретного напольного покрытия.
@@ -277,12 +277,12 @@ import { SITE_TITLE } from "@/constants";
 
 <style>
   li {
-    margin-left: var(--spacing-lg);
-    padding-block: var(--spacing-3xs);
+    margin-left: var(--space-lg);
+    padding-block: var(--space-3xs);
   }
 
   table {
-    margin-top: var(--spacing-sm);
+    margin-top: var(--space-sm);
     border-collapse: collapse;
     width: min(fit-content, 100%);
   }
@@ -290,7 +290,7 @@ import { SITE_TITLE } from "@/constants";
   caption {
     font-size: var(--text-lg);
     font-weight: 500;
-    padding-bottom: var(--spacing-3xs) !important;
+    padding-bottom: var(--space-3xs) !important;
   }
 
   caption,
@@ -305,7 +305,7 @@ import { SITE_TITLE } from "@/constants";
   td,
   th,
   caption {
-    padding: var(--spacing-xs);
+    padding: var(--space-xs);
   }
 
   th {
@@ -323,7 +323,7 @@ import { SITE_TITLE } from "@/constants";
 
   @media (width < 768px) {
     section {
-      padding-top: var(--spacing-sm);
+      padding-top: var(--space-sm);
     }
     th,
     td,
@@ -344,12 +344,12 @@ import { SITE_TITLE } from "@/constants";
       display: block;
     }
     td:nth-of-type(1) {
-      padding-top: var(--spacing-xs);
+      padding-top: var(--space-xs);
       padding-bottom: 0;
     }
     td:nth-of-type(2) {
-      padding-top: var(--spacing-2xs);
-      padding-bottom: var(--spacing-xs);
+      padding-top: var(--space-2xs);
+      padding-bottom: var(--space-xs);
     }
   }
 
@@ -357,7 +357,7 @@ import { SITE_TITLE } from "@/constants";
     #tables {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: var(--spacing-xs);
+      gap: var(--space-xs);
       align-items: start;
     }
   }

@@ -13,7 +13,7 @@ export const prerender = true;
   <main>
     <section class="relative no-padding">
       <h1>Каталог</h1>
-      <div class="autoGrid pt-sm">
+      <div class="autoGrid pt-(--space-sm)">
         {
           categories.map((category) => (
             <article class="entity">
@@ -48,10 +48,10 @@ export const prerender = true;
   @media (width < 768px) {
     h1 {
       padding-inline: var(--section-padding-x);
-      padding-top: var(--spacing-sm);
+      padding-top: var(--space-sm);
     }
     h4 {
-      padding-inline: var(--spacing-3xs);
+      padding-inline: var(--space-3xs);
     }
   }
   @media (width >= 768px) {

@@ -20,7 +20,7 @@ const attributes = await getAllAttributes();
     {
       categories.length > 0 ? (
         // TODO: use autogrid here after i simplify it?
-        <section class="pt-xl bg-muted/30 autoGrid">
+        <section class="pt-(--space-xl) bg-muted/30 autoGrid">
           <h1 class="sr-only">Категории</h1>
 
           {categories.map((cat) => (
@@ -159,7 +159,7 @@ const attributes = await getAllAttributes();
       width: 100%;
       place-content: end;
       background: linear-gradient(to bottom, transparent, var(--muted) 60%);
-      padding: var(--spacing-xs);
+      padding: var(--space-xs);
       font-weight: bold;
       grid-area: 1/1;
     }
@@ -167,14 +167,14 @@ const attributes = await getAllAttributes();
       display: block;
     }
     & p {
-      padding: var(--spacing-2xs);
+      padding: var(--space-2xs);
       line-height: 105%;
     }
   }
 
   .dialogInputsBlock div:first-child {
     display: grid;
-    gap: var(--spacing-xs);
+    gap: var(--space-xs);
   }
 </style>
 

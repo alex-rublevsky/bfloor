@@ -46,19 +46,19 @@ const { images, error } = Astro.props;
 <style>
   #drop-area {
     position: sticky;
-    margin-top: var(--spacing-xs);
+    margin-top: var(--space-xs);
     top: 4rem;
-    padding: var(--spacing-2xs);
+    padding: var(--space-2xs);
     border-radius: var(--radius-lg);
     border: var(--border-width) solid var(--border);
     display: grid;
-    gap: var(--spacing-2xs);
+    gap: var(--space-2xs);
 
     & > label#status {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: var(--spacing-3xs);
+      gap: var(--space-3xs);
       user-select: none;
       font-size: var(--text-sm);
       color: var(--foreground-muted);
@@ -130,7 +130,7 @@ const { images, error } = Astro.props;
 
     & .imagesGalleryWrapper {
       display: grid;
-      gap: var(--spacing-3xs);
+      gap: var(--space-3xs);
       grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
 
       & .imagesGallery {
@@ -140,10 +140,10 @@ const { images, error } = Astro.props;
       & .addItemEntry {
         border-radius: var(--radius-md);
         width: 100%;
-        padding: var(--spacing-3xs);
+        padding: var(--space-3xs);
         aspect-ratio: 1;
         display: flex;
-        gap: var(--spacing-xs);
+        gap: var(--space-xs);
         flex-direction: column;
         justify-content: center;
         align-items: center;

@@ -24,7 +24,7 @@
     14rem
   );
   display: grid;
-  gap: var(--spacing-sm) var(--spacing-2xs);
+  gap: var(--space-sm) var(--space-2xs);
   grid-template-columns: repeat(
     auto-fill,
     minmax(min(var(--min-col-size), 100%), 1fr)
@@ -36,7 +36,7 @@ article.entity {
   button {
     display: grid;
     grid-row: span 3;
-    gap: var(--spacing-2xs);
+    gap: var(--space-2xs);
     grid-template-rows: subgrid;
   }
   & .entityImageWrapper {
@@ -70,7 +70,7 @@ article.entity {
 
 .productPrices,
 .productName {
-  padding-inline: var(--spacing-3xs);
+  padding-inline: var(--space-3xs);
 }
 .productName {
   line-height: 130%;
@@ -91,7 +91,7 @@ article.entity {
     }
   }
   .discountedPrice {
-    padding-left: var(--spacing-3xs);
+    padding-left: var(--space-3xs);
     color: var(--foreground-muted);
     font-weight: 350;
     text-decoration: line-through;

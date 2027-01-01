@@ -14,10 +14,10 @@ const attributesWithValues = await getAllAttributesWithValues();
   <main>
     {
       attributesWithValues.length > 0 ? (
-        <section class="pt-xl bg-muted/30 autoGrid">
+        <section class="pt-(--space-xl) bg-muted/30 autoGrid">
           <h1 class="sr-only">Атрибуты</h1>
           {attributesWithValues.map((att) => (
-            <article class="bg-background rounded-md p-2xs">
+            <article class="bg-background rounded-md p-(--space-2xs)">
               <button
                 command="show-modal"
                 commandfor="attribute-dialog"
@@ -61,7 +61,7 @@ const attributesWithValues = await getAllAttributesWithValues();
                   data-entity="attributeValue"
                   data-attribute-id={att.id}
                   data-mode="create"
-                  class="w-full my-2xs"
+                  class="w-full my-(--space-2xs)"
                   variant="tertiary"
                   size="sm">
                   <Icon name="plus" title="Добавить коллекцию" />
@@ -134,7 +134,7 @@ const attributesWithValues = await getAllAttributesWithValues();
 <style>
   button[data-entity="attribute"][data-mode="edit"] {
     width: 100%;
-    padding: var(--spacing-lg) var(--spacing-xs);
+    padding: var(--space-lg) var(--space-xs);
     border-radius: var(--radius-md);
     cursor: pointer;
     position: relative;
@@ -151,7 +151,7 @@ const attributesWithValues = await getAllAttributesWithValues();
       right: 0;
       text-align: center;
       font-weight: bold;
-      padding: var(--spacing-3xs);
+      padding: var(--space-3xs);
       background: linear-gradient(to bottom, transparent, var(--muted) 60%);
       height: 50%;
     }

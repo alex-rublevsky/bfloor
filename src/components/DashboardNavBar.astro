@@ -127,16 +127,16 @@ const hasCreateButton = (href: string) => pathname === href;
   nav {
     display: grid;
     position: fixed;
-    left: var(--spacing-3xs);
-    right: var(--spacing-3xs);
-    top: var(--spacing-3xs);
+    left: var(--space-3xs);
+    right: var(--space-3xs);
+    top: var(--space-3xs);
     z-index: 20;
     pointer-events: none;
 
     & div {
       display: flex;
       flex-direction: row;
-      gap: var(--spacing-3xs);
+      gap: var(--space-3xs);
       justify-content: space-between;
 
       & button {
@@ -160,15 +160,15 @@ const hasCreateButton = (href: string) => pathname === href;
     .leftBlock {
       display: flex;
       flex-direction: row;
-      gap: var(--spacing-3xs);
+      gap: var(--space-3xs);
       pointer-events: auto;
     }
     .navItemsWrapper {
       display: flex;
-      gap: var(--spacing-3xs);
+      gap: var(--space-3xs);
       background-color: color-mix(in oklch, var(--background) 70%, transparent);
       border: 0.1rem solid color-mix(in oklch, var(--muted) 70%, transparent);
-      padding: var(--spacing-3xs);
+      padding: var(--space-3xs);
       backdrop-filter: blur(0.3rem);
       border-radius: var(--radius-sm);
     }
@@ -214,8 +214,8 @@ const hasCreateButton = (href: string) => pathname === href;
   @media (width < 768px) {
     nav {
       top: auto;
-      bottom: var(--spacing-3xs);
-      gap: var(--spacing-3xs);
+      bottom: var(--space-3xs);
+      gap: var(--space-3xs);
     }
 
     .navItemsWrapper {

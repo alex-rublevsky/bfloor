@@ -56,7 +56,7 @@ const displayPic = user?.image;
               </h1>
             )
           }
-          <div class="grid grid-cols-2 gap-2xs w-full mt-md">
+          <div class="grid grid-cols-2 gap-(--space-2xs) w-full mt-(--space-md)">
             {
               displayName ? (
                 <Button size="lg" href="/dashboard/">
@@ -94,7 +94,7 @@ const displayPic = user?.image;
     grid-template-columns: auto 1fr;
     justify-items: center;
     align-items: center;
-    gap: var(--spacing-md);
+    gap: var(--space-md);
 
     @media (width < 768px) {
       translate: 0 -1.4rem;
@@ -110,7 +110,7 @@ const displayPic = user?.image;
   }
 
   section {
-    padding-left: var(--spacing-3xs);
+    padding-left: var(--space-3xs);
   }
 
   .bubisha {

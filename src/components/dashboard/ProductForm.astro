@@ -125,7 +125,7 @@ const inputErrors =
       : {};
 ---
 
-<section class="pt-xl">
+<section class="pt-(--space-xl)">
   {/* TODO: can the default html input validation be styled? */}
   {
     /* TODO: should i toggle
@@ -284,10 +284,10 @@ considering that this is a native form? */
               />
             </div>
           </div>
-          <div class="inputRowWrapper gap-x-md! gap-y-sm!">
+          <div class="inputRowWrapper gap-x-(--space-md)! gap-y-(--space-sm)!">
             <fieldset class="storeLocations">
               <legend class="text-base!">В наличии в магазинах</legend>
-              <div class="flex flex-wrap shrink-0 gap-x-sm gap-y-2xs">
+              <div class="flex flex-wrap shrink-0 gap-x-(--space-sm) gap-y-(--space-2xs)">
                 {
                   STORE_LOCATIONS.map((location) => (
                     <Checkbox
@@ -335,7 +335,7 @@ considering that this is a native form? */
 
       <fieldset>
         <legend>Атрибуты</legend>
-        <div class="flex flex-wrap gap-md">
+        <div class="flex flex-wrap gap-(--space-md)">
           {
             attributesWithValues.map((attribute) => {
               const initiallyHidden = selectedCategoryHiddenAttributes.has(
@@ -389,8 +389,8 @@ considering that this is a native form? */
           /* TODO: update all names, labels, errors, etc. for all variation fields */
         }
         {/* TODO: fix the button to center the icon when the slot is empty */}
-        <legend class="flex items-center gap-2xs"
-          >Вариации <Button id="addVariationButton" class="p-3xs!"
+        <legend class="flex items-center gap-(--space-2xs)"
+          >Вариации <Button id="addVariationButton" class="p-(--space-3xs)!"
             ><Icon name="plus" title="Добавить" /></Button
           ></legend
         >
@@ -459,7 +459,7 @@ considering that this is a native form? */
         </template>
       </fieldset>
     </div>
-    <div class="fixed bottom-2xs right-2xs flex gap-3xs z-10 items-center">
+    <div class="fixed bottom-(--space-2xs) right-(--space-2xs) flex gap-(--space-3xs) z-10 items-center">
       <ErrorBlock error={formError} hidden={!formError} />
 
       <Button id="submit-button" type="submit" disabled>
@@ -568,20 +568,20 @@ considering that this is a native form? */
     & .header {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--spacing-xs);
+      gap: var(--space-xs);
       align-items: center;
-      padding-block: var(--spacing-xs);
+      padding-block: var(--space-xs);
       & h1 {
         font-size: var(--text-lg);
-        padding-bottom: var(--spacing-3xs);
+        padding-bottom: var(--space-3xs);
       }
     }
     & .productMetadata {
       color: var(--foreground-muted);
       display: flex;
       flex-wrap: wrap;
-      gap: var(--spacing-md);
-      margin-block: var(--spacing-md);
+      gap: var(--space-md);
+      margin-block: var(--space-md);
     }
   }
 
@@ -593,7 +593,7 @@ considering that this is a native form? */
     display: grid;
     grid-template-columns: 2fr 3fr;
     align-items: start;
-    gap: var(--spacing-sm);
+    gap: var(--space-sm);
     @container (max-width: 60rem) {
       grid-template-columns: 1fr 1fr;
     }
@@ -603,11 +603,11 @@ considering that this is a native form? */
   }
 
   .markdown-inputs-wrapper {
-    margin-top: var(--spacing-md);
+    margin-top: var(--space-md);
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: start;
-    gap: var(--spacing-sm);
+    gap: var(--space-sm);
 
     @container (max-width: 55rem) {
       grid-template-columns: 1fr;
@@ -616,7 +616,7 @@ considering that this is a native form? */
 
   fieldset {
     &:not(.generalInputs) {
-      margin-top: var(--spacing-md);
+      margin-top: var(--space-md);
     }
     &.storeLocations {
       inline-size: max-content;
@@ -672,11 +672,11 @@ considering that this is a native form? */
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: var(--spacing-md);
+    gap: var(--space-md);
     background-color: color-mix(in oklch, var(--muted) 30%, var(--background));
     & legend {
       border-radius: var(--radius-sm);
-      padding: var(--spacing-3xs);
+      padding: var(--space-3xs);
       background-color: color-mix(
         in oklch,
         var(--muted) 30%,
@@ -694,9 +694,9 @@ considering that this is a native form? */
       flex: 1 1 25rem;
       max-width: 35rem;
       display: grid;
-      gap: var(--spacing-3xs);
+      gap: var(--space-3xs);
       border: var(--border-width) solid var(--border);
-      padding: var(--spacing-2xs);
+      padding: var(--space-2xs);
       border-radius: var(--radius-lg);
       counter-increment: variation;
 
@@ -726,7 +726,7 @@ considering that this is a native form? */
         border: var(--border-width) solid var(--border);
       }
       .variationInputs {
-        margin-bottom: var(--spacing-2xs);
+        margin-bottom: var(--space-2xs);
       }
 
       & .variationInputs,
@@ -734,7 +734,7 @@ considering that this is a native form? */
         display: grid;
         grid-template-columns: 1fr 1fr;
         width: auto;
-        gap: var(--spacing-2xs);
+        gap: var(--space-2xs);
       }
 
       & .variationInputs #delete-variation {
