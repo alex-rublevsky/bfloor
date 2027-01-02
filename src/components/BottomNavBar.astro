@@ -1,5 +1,6 @@
 ---
 import Button from "@/components/shared/Button.astro";
+import { Icon } from "astro-icon/components";
 ---
 
 <nav>
@@ -10,6 +11,14 @@ import Button from "@/components/shared/Button.astro";
   <Button variant="tertiary" class="hideSpinner" popovertarget="bottom-menu"
     >Ещё</Button
   >
+
+  <Button
+    class="phone"
+    variant="secondary"
+    href="tel:89084466740"
+    aria-label="Позвонить">
+    <Icon name="phone" title="phone" />
+  </Button>
   <div id="bottom-menu" popover class="menu menu--above">
     <Button variant="ghost" href="/services/">Укладка</Button>
     <Button variant="ghost" href="/delivery/">Доставка и Оплата</Button>
@@ -36,6 +45,13 @@ import Button from "@/components/shared/Button.astro";
     a,
     .menu {
       pointer-events: auto;
+    }
+
+    /*TODO: fix size */
+    .phone {
+      width: 2.5rem;
+      height: 2.5rem;
+      padding: 0;
     }
   }
 </style>

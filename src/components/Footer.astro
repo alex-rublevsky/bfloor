@@ -1,14 +1,44 @@
+---
+import { BASE_IMAGE_URL } from "@/constants";
+import { Icon } from "astro-icon/components";
+import { Image } from "astro:assets";
+---
+
 <section>
-  <div class="firstBlock small-paragraph">
+  <div class="contactUs">
+    <h6>Свяжитесь с нами:</h6>
+
+    <div>
+      <a
+        href="https://max.ru/u/f9LHodD0cOKn0sckaCgK_SF9iGJ8-Z88uUvxXvBf8oMqSFQ3ej5p5Gg_Pyk"
+        target="_blank"
+        ><Image
+          src={BASE_IMAGE_URL + "other/max-messenger.png"}
+          width={80}
+          height={80}
+          alt="Макс"
+        /></a
+      >
+      <a href="https://wa.me/79084466740?s=t" target="_blank"
+        ><Icon name="whatsapp" title="WhatsApp" /></a
+      >
+      <a href="https://t.me/elenarublevskaia" target="_blank"
+        ><Icon name="telegram" title="Telegram" /></a
+      >
+    </div>
+  </div>
+  <div class="info small-paragraph">
     <p>
       Данный интернет-сайт носит исключительно информационный характер, вся
       информация носит ознакомительный характер и ни при каких условиях не
       является публичной офертой.
     </p>
     <div class="links">
-      {/* TODO:
+      {
+        /* TODO:
        <a href="/privacy-policy/">Политика Конфиденциальности</a>
-       <a>Изменить настройки cookie</a> */}
+       <a>Изменить настройки cookie</a> */
+      }
 
       <p>
         Понравился сайт? <a href="https://t.me/alexrublevsky"
@@ -17,6 +47,7 @@
       </p>
     </div>
   </div>
+
   <dl>
     <div>
       <dt>Магазин напольных покрытий</dt>
@@ -40,15 +71,54 @@
   section {
     padding-top: var(--space-sm);
     padding-bottom: var(--space-2xl);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
+    display: grid;
+    grid-template-areas: "contact" "info" "details";
     gap: var(--space-md);
     @media (width >= 768px) {
       padding-bottom: var(--section-padding-x);
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas: "contact contact" "info details";
+      align-items: end;
     }
-    & .firstBlock {
+    @media (width >= 1200px) {
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-areas: "info contact details";
+    }
+
+    .contactUs {
+      grid-area: contact;
+      justify-self: center;
+      margin-block: var(--space-sm);
+      h6 {
+        text-align: center;
+        color: var(--foreground-muted);
+        margin-bottom: var(--spacing-3xs);
+      }
+      div {
+        display: grid;
+        grid-auto-flow: column;
+        align-items: center;
+        gap: var(--space-3xs);
+
+        a {
+          padding: var(--space-3xs);
+          border: var(--border-width) solid transparent;
+          border-radius: var(--radius-sm);
+
+          &:hover {
+            background-color: alpha(from var(--primary) / 7%);
+            border-color: var(--primary);
+          }
+          svg,
+          img {
+            width: 2rem;
+          }
+        }
+      }
+    }
+
+    div.info {
+      grid-area: info;
       display: grid;
       gap: var(--space-2xs);
       & > p {
@@ -56,32 +126,23 @@
         padding-bottom: var(--space-3xs);
       }
 
-      & a,
+      a,
       p {
         font-size: inherit;
         line-height: inherit;
         max-width: 45ch;
       }
-      & .links {
-        display: grid;
-        gap: var(--space-2xs);
-        & a {
-          display: block;
-        }
-
-        & p a {
-          font-size: inherit;
-          display: inline;
-          color: var(--accent);
-        }
-      }
     }
 
     & dl {
+      grid-area: details;
+      justify-self: start;
+      @media (width >= 768px) {
+        justify-self: end;
+      }
       display: grid;
       gap: var(--space-xs);
       width: fit-content;
-      align-self: flex-end;
 
       & div {
         display: flex;

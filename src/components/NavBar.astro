@@ -11,6 +11,10 @@ import { Icon } from "astro-icon/components";
       <Icon name="logo" title="Лого BeautyFloor" />
     </a>
     <Button href="/catalog/"> Каталог</Button>
+    <div>
+      <a href="tel:89084466740" class="text-link">8 908 446 67 40</a>
+      <!-- <a href="tel:89025559405" class="text-link">8 902 555 94 05</a> -->
+    </div>
   </div>
   {/* TODO: integrate number of items in the placeholder  */}
 
@@ -65,6 +69,12 @@ import { Icon } from "astro-icon/components";
       display: flex;
       gap: var(--space-sm);
       align-items: center;
+
+      div:last-of-type {
+        display: grid;
+        gap: var(--spacing-2xs);
+        white-space: nowrap;
+      }
     }
 
     & .desktopLinks {
