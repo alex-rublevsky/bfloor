@@ -95,6 +95,7 @@ section.embla {
   position: relative;
   line-height: 140%;
   &:hover {
+    text-decoration: none;
     transform: scale(1.02);
     box-shadow:
       0 10px 25px -5px rgba(0, 0, 0, 0.1),
