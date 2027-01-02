@@ -20,14 +20,16 @@ import { Image } from "astro:assets";
     <p>
       Наши специалисты проконсультируют вас, осуществят <a href="/delivery/"
         >доставку</a
-      > по Приморскому краю, <a class="inline" href="/services/"
+      > по Приморскому краю, <a href="/services/"
         >демонтаж старого покрытия и укладку любого материала из нашего
         ассортимента</a
       >
     </p>
     <p class="callInfo">
-      Позвонить: <a href="tel:+79025559405">8 902 555 9405</a
-      ><span class="italic name"> Роман</span>
+      Позвонить: <a href="tel:+79025559405">8 902 555 9405</a><span
+        class="name">
+        {" Роман"}</span
+      >
     </p>
   </div>
 </section>
@@ -46,15 +48,18 @@ import { Image } from "astro:assets";
       justify-content: start;
       align-content: center;
       padding-inline: var(--section-padding-x);
-      & p {
+
+      a[href="/services/"] {
+        display: inline;
+      }
+
+      p {
         max-width: 60ch;
         &.callInfo {
-          > a {
-            font-size: var(--text-md);
-          }
           padding-top: var(--space-md);
           .name {
             color: var(--foreground-muted);
+            font-style: italic;
           }
         }
       }
@@ -62,13 +67,15 @@ import { Image } from "astro:assets";
 
     @media (width >= 560px) {
       padding-inline: var(--section-padding-x);
-      & .ctaImage {
+
+      .ctaImage {
         max-width: 60vw;
         justify-self: start;
         border-radius: var(--radius-sm);
         overflow: clip;
       }
-      & .ctaInfo {
+
+      .ctaInfo {
         padding-inline: 0;
       }
     }
@@ -80,5 +87,4 @@ import { Image } from "astro:assets";
       }
     }
   }
-
 </style>

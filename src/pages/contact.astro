@@ -38,7 +38,7 @@ const contactPhones = [
   <main>
     <section>
       <h1 class="sr-only">Контакты и адреса</h1>
-      <div class="h-90 md:h-full">
+      <div class="contact-map">
         <iframe
           id="map_949370315"
           frameborder="0"
@@ -48,9 +48,9 @@ const contactPhones = [
           sandbox="allow-modals allow-forms allow-scripts allow-same-origin allow-popups allow-top-navigation-by-user-activation"
         ></iframe>
       </div>
-      <div class="md:pt-(--space-sm)">
+      <div class="contact-details">
         <div>
-          <h2 class="leading-none">Контакты</h2>
+          <h2>Контакты</h2>
 
           <div class="card">
             {
@@ -72,8 +72,10 @@ const contactPhones = [
           </div>
         </div>
         <div>
-          <h2 class="leading-none">Адреса</h2>
-          {/* TODO: Add another data entry to the store locations since having a shopping mall name for the Yandex route button does not work properly so the shopping mall name should be kept for all use cases except for the button */}
+          <h2>Адреса</h2>
+          {
+            /* TODO: Add another data entry to the store locations since having a shopping mall name for the Yandex route button does not work properly so the shopping mall name should be kept for all use cases except for the button */
+          }
           {
             STORE_LOCATIONS.map((location) => (
               <div class="card" data-location-id={location.id}>
@@ -85,11 +87,7 @@ const contactPhones = [
                   )}
                   <p>{location.address}</p>
 
-                  {location.description && (
-                    <span class="leading-none">
-                      {location.description}
-                    </span>
-                  )}
+                  {location.description && <span>{location.description}</span>}
                 </div>
 
                 <div class="locationHours">
@@ -101,14 +99,8 @@ const contactPhones = [
                 <Button
                   href={location.mapsLink}
                   target="_blank"
-                  class="mt-(--space-2xs)"
                   variant="secondary">
-                  Построить маршрут{" "}
-                  <Icon
-                    class="size-7 -translate-y-0.5 "
-                    name="2GIS"
-                    title="Яндекс Карты"
-                  />
+                  Построить маршрут <Icon name="2GIS" title="Яндекс Карты" />
                 </Button>
               </div>
             ))
@@ -131,42 +123,76 @@ const contactPhones = [
       grid-template-columns: 1fr;
     }
   }
-  .name {
-    font-style: italic;
-    font-weight: medium;
-    color: var(--muted-foreground);
-  }
-  .card {
-    display: grid;
-    gap: var(--space-xs);
-    background-color: var(--muted);
-    padding: var(--space-xs);
-    white-space: nowrap;
-    margin-bottom: var(--space-sm);
-    & .locationInfo {
-      > span {
-        font-size: var(--text-sm);
-      }
-      display: grid;
-      gap: var(--space-2xs);
-      margin-bottom: var(--space-2xs);
-    }
-    & .locationHours {
-      display: grid;
-      gap: var(--space-xs);
-    }
-  }
-  .contact {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-xs);
-  }
-  .label {
-    font-weight: bold;
-  }
 
   h2 {
     font-size: var(--text-lg);
   }
 
+  .contact-map {
+    height: 22.5rem;
+
+    @media (width >= 768px) {
+      height: 100%;
+    }
+  }
+
+  .contact-details {
+    @media (width >= 768px) {
+      padding-top: var(--space-sm);
+    }
+
+    .card {
+      display: grid;
+      gap: var(--space-xs);
+      background-color: var(--muted);
+      padding: var(--space-xs);
+      white-space: nowrap;
+      margin-bottom: var(--space-sm);
+
+      .contact {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-xs);
+
+        .name {
+          font-style: italic;
+          font-weight: medium;
+          color: var(--muted-foreground);
+        }
+      }
+
+      & > a {
+        margin-top: var(--space-2xs);
+
+        svg[data-icon] {
+          width: 1.75rem;
+          height: 1.75rem;
+          translate: 0 -0.125rem;
+        }
+      }
+
+      .locationInfo {
+        > span {
+          font-size: var(--text-sm);
+        }
+        display: grid;
+        gap: var(--space-2xs);
+        margin-bottom: var(--space-2xs);
+      }
+
+      .locationHours {
+        .label {
+          font-weight: bold;
+        }
+
+        display: grid;
+        gap: var(--space-xs);
+      }
+    }
+
+    h2,
+    .locationInfo > span {
+      line-height: 1;
+    }
+  }
 </style>

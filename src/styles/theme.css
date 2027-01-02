@@ -586,3 +586,9 @@ hr {
     opacity: 1;
   }
 }
+
+.empty-dashboard-page-state {
+  height: 100vh;
+  display: grid;
+  place-items: center;
+}

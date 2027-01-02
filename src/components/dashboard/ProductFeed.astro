@@ -65,7 +65,7 @@ const pageUrl = (pageNumber: number) => {
           ))}
         </section>
         <Pagination
-          class="pt-(--space-lg) pb-(--space-xl) justify-center w-full"
+          class="centered-pagination"
           length={totalPages}
           currentPage={currentPage}
           baseUrl={Astro.url.pathname}
@@ -79,7 +79,7 @@ const pageUrl = (pageNumber: number) => {
         />
       </>
     ) : (
-      <section class="h-screen grid place-items-center">
+      <section class="empty-dashboard-page-state">
         <h1>Товаров не найдено</h1>
       </section>
     )

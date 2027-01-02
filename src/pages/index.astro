@@ -13,14 +13,10 @@ export const prerender = true;
 ---
 
 <Layout>
-  <main class="w-screen">
-    <div class="grid place-items-center">
-      <a class="md:hidden" href="/">
-        <Icon
-          class="w-[70vw] h-auto py-(--space-md)"
-          name="logo"
-          title="Лого BeautyFloor"
-        />
+  <main>
+    <div class="home-logo">
+      <a href="/">
+        <Icon name="logo" title="Лого BeautyFloor" />
       </a>
     </div>
     <Banners />
@@ -30,3 +26,26 @@ export const prerender = true;
     <About />
   </main>
 </Layout>
+
+<style>
+  main {
+    width: 100vw;
+  }
+
+  .home-logo {
+    display: grid;
+    place-items: center;
+
+    a {
+      @media (width >= 768px) {
+        display: none;
+      }
+
+      svg[data-icon="logo"] {
+        width: 70vw;
+        height: auto;
+        padding-block: var(--space-md);
+      }
+    }
+  }
+</style>

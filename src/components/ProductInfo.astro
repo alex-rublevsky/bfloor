@@ -185,7 +185,7 @@ const discountedPrice = discountedValue
 
     {
       brand ? (
-        <div class="description-row items-center">
+        <div class="description-row brand-row">
           <dt>Производитель:</dt>
           <a>
             <dd>
@@ -241,7 +241,7 @@ const discountedPrice = discountedValue
         <div>
           <div class="description-row">
             <dt class="self-center">Страна производства:</dt>
-            <dd class="text-right">
+            <dd class="country-value">
               <span data-pagefind-filter="Страна производства">
                 {country.name}
               </span>
@@ -250,7 +250,7 @@ const discountedPrice = discountedValue
                 width={52.5}
                 height={35}
                 fit="contain"
-                class="skeleton inline ml-(--space-2xs) pointer-events-none w-8 md:w-10"
+                class="skeleton"
                 onload="this.closest('.skeleton')?.classList.remove('skeleton')"
                 alt={"Флаг " + country.name}
               />
@@ -267,7 +267,7 @@ const discountedPrice = discountedValue
       product.storeLocations.length > 0 ? (
         <div class="description-row">
           <dt class="self-center">Доступен на:</dt>
-          <div class="flex flex-row gap-(--space-3xs) items-center">
+          <div class="location-details">
             <dd class="locationEntries">
               {product.storeLocations.map((storeLocation, index) => (
                 <>
@@ -566,6 +566,29 @@ const discountedPrice = discountedValue
     & * {
       font-size: var(--text-sm) !important;
     }
+  }
+
+  .brand-row {
+    align-items: center;
+  }
+
+  .country-value img {
+    display: inline;
+    margin-left: var(--space-2xs);
+    pointer-events: none;
+    user-select: none;
+    width: 2rem;
+
+    @media (width >= 768px) {
+      width: 2.5rem;
+    }
+  }
+
+  .location-details {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3xs);
   }
 </style>
 

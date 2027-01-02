@@ -110,14 +110,10 @@ function formatDate(dateString: string): string {
           variant="tertiary"
           data-embla-prev
           aria-label="Предыдущий отзыв">
-          <Icon
-            name="arrow"
-            title="Предыдущий отзыв"
-            class="size-5 -rotate-90"
-          />
+          <Icon name="arrow" title="Предыдущий отзыв" />
         </Button>
         <Button variant="tertiary" data-embla-next aria-label="Следующий отзыв">
-          <Icon name="arrow" title="Следующий отзыв" class="size-5 rotate-90" />
+          <Icon name="arrow" title="Следующий отзыв" />
         </Button>
       </div>
     </div>
@@ -136,34 +132,33 @@ function formatDate(dateString: string): string {
               <Icon
                 name="externalLink"
                 title="Открыть отзыв"
-                class="size-5 testimonial-card__external-link"
+                class="testimonial-card__external-link"
               />
 
-              <p class="mb-6 line-clamp-10 py-1">{testimonial.content}</p>
-              <div class="flex items-center">
+              <p class="testimonial-content">{testimonial.content}</p>
+              <div class="testimonial-meta">
                 {/*   TODO: why is the picture not fully rounded? */}
-                <div class="relative mr-4 h-12 w-12 overflow-hidden rounded-full">
+                <div class="testimonial-avatar">
                   <Image
                     src={BASE_IMAGE_URL + testimonial.avatar}
                     alt={testimonial.name}
                     width={48}
                     height={48}
-                    class="skeleton size-full object-cover"
+                    class="skeleton"
                     onload="this.closest('.skeleton')?.classList.remove('skeleton')"
                     loading={index === 0 ? "eager" : "lazy"}
                   />
                 </div>
-                <div class="flex flex-col">
-                  <div class="flex items-center gap-3">
-                    <p class="font-medium">{testimonial.name}</p>
+                <div class="testimonial-author">
+                  <div class="testimonial-source">
+                    <p>{testimonial.name}</p>
                     <Icon
                       name={sourceIcon[testimonial.source]}
                       title={testimonial.source}
-                      class="size-6 shrink-0"
                     />
                   </div>
                   {testimonial.date && (
-                    <p class="mt-1 testimonial-date">
+                    <p class="testimonial-date">
                       {formatDate(testimonial.date)}
                     </p>
                   )}

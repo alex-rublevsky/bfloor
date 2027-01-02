@@ -75,7 +75,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
       data-category={category.name}
       data-location-labels={JSON.stringify(locationLabels)}>
       <div class="titlePagination">
-        <h1 class="pb-0">{category.name}</h1>
+        <h1>{category.name}</h1>
         <Pagination
           data-pagination
           length={page.lastPage}
@@ -209,7 +209,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
       </div>
       <Pagination
         data-pagination
-        class="pt-(--space-lg) pb-(--space-xl) justify-center w-full"
+        class="centered-pagination"
         length={page.lastPage}
         currentPage={page.currentPage}
         firstUrl={page.url.first}
@@ -249,6 +249,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
   .titlePagination {
     > h1 {
       font-size: var(--text-xl);
+      padding-bottom: 0;
     }
 
     display: flex;
