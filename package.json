@@ -23,7 +23,6 @@
     "@aws-sdk/s3-request-presigner": "^3.1185.0",
     "@dnd-kit/dom": "^0.5.0",
     "@libsql/client": "^0.17.4",
-    "@tailwindcss/vite": "^4.3.3",
     "@tiptap/core": "^3.31.3",
     "@tiptap/extension-link": "^3.31.3",
     "@tiptap/starter-kit": "^3.31.3",
@@ -37,8 +36,7 @@
     "embla-carousel": "^8.6.0",
     "embla-carousel-autoplay": "^8.6.0",
     "number-flow": "^0.6.2",
-    "sharp": "^0.34.5",
-    "tailwindcss": "^4.3.3"
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

@@ -125,7 +125,7 @@ const inputErrors =
       : {};
 ---
 
-<section class="pt-(--space-xl)">
+<section class="productFormSection">
   {/* TODO: can the default html input validation be styled? */}
   {
     /* TODO: should i toggle
@@ -284,10 +284,10 @@ considering that this is a native form? */
               />
             </div>
           </div>
-          <div class="inputRowWrapper gap-x-(--space-md)! gap-y-(--space-sm)!">
+          <div class="inputRowWrapper locationRow">
             <fieldset class="storeLocations">
               <legend>В наличии в магазинах</legend>
-              <div class="flex flex-wrap shrink-0 gap-x-(--space-sm) gap-y-(--space-2xs)">
+              <div class="locationOptions">
                 {
                   STORE_LOCATIONS.map((location) => (
                     <Checkbox
@@ -335,7 +335,7 @@ considering that this is a native form? */
 
       <fieldset>
         <legend>Атрибуты</legend>
-        <div class="flex flex-wrap gap-(--space-md)">
+        <div class="attributeOptions">
           {
             attributesWithValues.map((attribute) => {
               const initiallyHidden = selectedCategoryHiddenAttributes.has(
@@ -389,8 +389,8 @@ considering that this is a native form? */
           /* TODO: update all names, labels, errors, etc. for all variation fields */
         }
         {/* TODO: fix the button to center the icon when the slot is empty */}
-        <legend class="flex items-center gap-(--space-2xs)"
-          >Вариации <Button id="addVariationButton" class="p-(--space-3xs)!"
+        <legend class="variationLegend"
+          >Вариации <Button id="addVariationButton" class="addVariationButton"
             ><Icon name="plus" title="Добавить" /></Button
           ></legend
         >
@@ -434,7 +434,6 @@ considering that this is a native form? */
                 type="number"
                 step=".001"
               />
-              {/* class="aspect-square" */}
               {/* <Icon name="x" title="Удалить" /> */}
               <Button
                 id="delete-variation"
@@ -459,7 +458,7 @@ considering that this is a native form? */
         </template>
       </fieldset>
     </div>
-    <div class="fixed bottom-(--space-2xs) right-(--space-2xs) flex gap-(--space-3xs) z-10 items-center">
+    <div class="formActions">
       <ErrorBlock error={formError} hidden={!formError} />
 
       <Button id="submit-button" type="submit" disabled>
@@ -477,14 +476,10 @@ considering that this is a native form? */
     </div>
     <div class="productMetadata">
       <p>
-        Последнее изменение товара: <span class="text-inherit"
-          >{formatTime(product.updatedAt)}</span
-        >
+        Последнее изменение товара: <span>{formatTime(product.updatedAt)}</span>
       </p>
       <p>
-        Создание товара: <span class="text-inherit"
-          >{formatTime(product.createdAt)}</span
-        >
+        Создание товара: <span>{formatTime(product.createdAt)}</span>
       </p>
     </div>
   </form>
@@ -501,8 +496,7 @@ considering that this is a native form? */
           commandfor="hide-attribute-dialog"
           variant="tertiary"
           aria-label="Закрыть"
-          size="sm"
-          class="aspect-square">
+          size="sm">
           <Icon name="x" aria-hidden="true" />
         </Button>
       </div>
@@ -525,17 +519,14 @@ considering that this is a native form? */
     <form id="create-attribute-value-form">
       <input type="hidden" name="attributeId" />
       <div class="dialogTitleCloseButtonRow">
-        <h2 id="create-attribute-value-title">
-          Добавить значение
-        </h2>
+        <h2 id="create-attribute-value-title">Добавить значение</h2>
         <Button
           type="button"
           command="close"
           commandfor="create-attribute-value-dialog"
           variant="tertiary"
           aria-label="Закрыть"
-          size="sm"
-          class="aspect-square">
+          size="sm">
           <Icon name="x" aria-hidden="true" />
         </Button>
       </div>
@@ -559,6 +550,48 @@ considering that this is a native form? */
 </section>
 
 <style>
+  .productFormSection {
+    padding-top: var(--space-xl);
+  }
+
+  .inputRowWrapper.locationRow {
+    column-gap: var(--space-md);
+    row-gap: var(--space-sm);
+  }
+
+  .locationOptions,
+  .attributeOptions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .locationOptions {
+    flex-shrink: 0;
+    gap: var(--space-2xs) var(--space-sm);
+  }
+
+  .attributeOptions {
+    gap: var(--space-md);
+  }
+
+  .variationLegend,
+  .formActions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .formActions {
+    position: fixed;
+    inset: auto var(--space-2xs) var(--space-2xs) auto;
+    z-index: 10;
+    gap: var(--space-3xs);
+  }
+
+  .variationLegend .addVariationButton {
+    padding: var(--space-3xs);
+  }
+
   section {
     padding-bottom: 0;
   }

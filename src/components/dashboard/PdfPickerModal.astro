@@ -19,8 +19,7 @@ import Checkbox from "../shared/Checkbox.astro";
       commandfor="file-picker-dialog"
       variant="tertiary"
       aria-label="Закрыть"
-      size="sm"
-      class="aspect-square">
+      size="sm">
       <Icon name="x" aria-hidden="true" />
     </Button>
   </div>
@@ -59,12 +58,7 @@ import Checkbox from "../shared/Checkbox.astro";
         <svg class="statusTimer" viewBox="0 0 100 100" aria-hidden="true">
           <circle class="circle" cx="50" cy="50" r="46" pathLength="1"></circle>
         </svg>
-        <Icon
-          id="loadingIcon"
-          name="spinner"
-          title="Загрузка"
-          class="animate-spin"
-        />
+        <Icon id="loadingIcon" name="spinner" title="Загрузка" />
         <Icon id="successIcon" name="check" title="Успешная загрузка" />
         <Icon id="warningIcon" name="warning" title="Ошибка" />
       </div>
@@ -81,8 +75,7 @@ import Checkbox from "../shared/Checkbox.astro";
     padding-inline: 0;
 
     & .dialogTitleCloseButtonRow {
-      padding: var(--space-sm) var(--space-sm) var(--space-2xs)
-        var(--space-sm);
+      padding: var(--space-sm) var(--space-sm) var(--space-2xs) var(--space-sm);
       position: sticky;
       top: 0;
       background-color: alpha(from var(--background) / 70%);

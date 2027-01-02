@@ -59,8 +59,6 @@ svg[data-icon] {
   background-color: var(--background);
 }
 
-/*.break-balance {text-wrap: balance;}*/
-
 :root {
   --font-sans: var(--font-overused-grotesk), sans-serif;
 
@@ -266,6 +264,7 @@ input:-webkit-autofill:focus {
 html {
   color: var(--foreground);
   font-size: var(--text-base);
+  line-height: 1.5;
   font-family: var(--font-sans);
   overflow-x: hidden;
   background-color: var(--background);
@@ -277,6 +276,7 @@ html {
 
 dialog {
   margin: auto;
+  border: var(--border-width) solid var(--border);
   padding: var(--space-sm);
   background-color: var(--background);
   border-radius: var(--radius-md);
@@ -405,51 +405,39 @@ blockquote {
   line-height: 1.4;
 }
 
-.skeleton {
-  animation: skeleton-loading 1s linear infinite alternate;
-  cursor: progress;
-}
-
-@keyframes skeleton-loading {
-  0% {
-    background-color: color-mix(in oklch, var(--border) 25%, transparent);
+a {
+  color: var(--accent);
+  text-decoration: inherit;
+  display: inline-block;
+  &:hover {
+    text-decoration: underline;
   }
-  100% {
-    background-color: color-mix(in oklch, var(--border) 85%, transparent);
+  &:has(.entityImageWrapper) {
+    text-decoration: none;
   }
 }
+.text-link {
+  color: var(--foreground) !important;
+  &:hover {
+    color: var(--accent) !important;
+  }
+}
+button {
+  display: block;
+  background: transparent;
+  border: 0;
+}
 
-@layer base {
-  a {
-    color: var(--accent);
-    display: inline-block;
-    &:hover {
-      text-decoration: underline;
-    }
-    &:has(.entityImageWrapper) {
-      text-decoration: none;
-    }
-  }
-  .text-link {
-    color: var(--foreground) !important;
-    &:hover {
-      color: var(--accent) !important;
-    }
-  }
-  button {
-    display: block;
-  }
-  a,
-  button {
-    line-height: 0.97;
-    transition: transform 70ms ease-out;
-    cursor: pointer;
-  }
+a,
+button {
+  line-height: 0.97;
+  transition: transform 70ms ease-out;
+  cursor: pointer;
+}
 
-  a:active,
-  button:active {
-    transform: scale(0.97);
-  }
+a:active,
+button:active {
+  transform: scale(0.97);
 }
 
 /*TODO: separte into a different css file; to be imported only in dashboard*/

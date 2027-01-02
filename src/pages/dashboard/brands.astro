@@ -40,21 +40,19 @@ const brandsWithCollections = await getBrandsWithCollections();
                         width={300}
                         height={300}
                         fit="contain"
-                        class="skeleton size-full object-contain mix-blend-darken"
+                        class="skeleton brandLogo"
                         onload="this.closest('.skeleton')?.classList.remove('skeleton')"
                         alt={"Логотип производителя " + brand.name}
                       />
                     ) : (
-                      <h3 class="size-full text-center place-content-center">
-                        {brand.name}
-                      </h3>
+                      <h3>{brand.name}</h3>
                     )}
                   </div>
                   <span>Изменить</span>
                 </Button>
               </article>
 
-              <div class="grid">
+              <div>
                 <div
                   class:list={[
                     "cutoffLines",
@@ -86,7 +84,7 @@ const brandsWithCollections = await getBrandsWithCollections();
                   data-entity="collection"
                   data-brand-id={brand.id}
                   data-mode="create"
-                  class="w-full my-(--space-2xs)"
+                  class="addEntryButton"
                   variant="tertiary"
                   size="sm">
                   <Icon name="plus" title="Добавить коллекцию" />
@@ -114,7 +112,6 @@ const brandsWithCollections = await getBrandsWithCollections();
           command="close"
           commandfor="brand-dialog"
           variant="tertiary"
-          class="aspect-square"
           size="sm"
           aria-label="Закрыть">
           {
@@ -186,6 +183,17 @@ const brandsWithCollections = await getBrandsWithCollections();
 </DashboardLayout>
 
 <style>
+  .brandLogo {
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: darken;
+  }
+
+  .addEntryButton {
+    width: 100%;
+    margin-block: var(--space-2xs);
+  }
+
   main > section.autoGrid {
     padding-top: var(--space-xl);
     background-color: color-mix(in oklab, var(--muted) 30%, transparent);
@@ -207,7 +215,8 @@ const brandsWithCollections = await getBrandsWithCollections();
     overflow: clip;
     &:hover {
       background-color: var(--muted);
-      img {
+
+      .entityImage {
         background-color: var(--muted);
       }
     }

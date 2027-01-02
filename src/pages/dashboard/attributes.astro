@@ -31,7 +31,7 @@ const attributesWithValues = await getAllAttributesWithValues();
                 <h4>{att.name}</h4>
                 <span>Изменить</span>
               </button>
-              <div class="grid">
+              <div>
                 <div
                   class:list={[
                     "cutoffLines",
@@ -63,7 +63,7 @@ const attributesWithValues = await getAllAttributesWithValues();
                   data-entity="attributeValue"
                   data-attribute-id={att.id}
                   data-mode="create"
-                  class="w-full my-(--space-2xs)"
+                  class="addEntryButton"
                   variant="tertiary"
                   size="sm">
                   <Icon name="plus" title="Добавить коллекцию" />
@@ -93,7 +93,6 @@ const attributesWithValues = await getAllAttributesWithValues();
             command="close"
             commandfor="attribute-dialog"
             variant="tertiary"
-            class="aspect-square"
             size="sm"
             aria-label="Закрыть">
             {
@@ -136,6 +135,11 @@ const attributesWithValues = await getAllAttributesWithValues();
 </DashboardLayout>
 
 <style>
+  .addEntryButton {
+    width: 100%;
+    margin-block: var(--space-2xs);
+  }
+
   section.autoGrid {
     padding-top: var(--space-xl);
     background-color: alpha(from var(--muted) / 30%);

@@ -36,7 +36,7 @@ import { SITE_TITLE } from "@/constants";
           <caption>Демонтаж</caption>
           <tr>
             <th>Услуга</th>
-            <th class="whitespace-nowrap">Стоимость р</th>
+            <th class="priceHeading">Стоимость р</th>
           </tr>
           <tr>
             <td>Демонтаж приклеенных покрытий</td>
@@ -68,7 +68,7 @@ import { SITE_TITLE } from "@/constants";
 
           <tr>
             <th>Услуга</th>
-            <th class="whitespace-nowrap">Стоимость р</th>
+            <th class="priceHeading">Стоимость р</th>
           </tr>
           <tr>
             <td>Выравнивание основания финишным ровнителем</td>
@@ -88,7 +88,7 @@ import { SITE_TITLE } from "@/constants";
           <caption>Укладка замковых покрытий</caption>
           <tr>
             <th>Услуга</th>
-            <th class="whitespace-nowrap">Стоимость р</th>
+            <th class="priceHeading">Стоимость р</th>
           </tr>
           <tr>
             <td
@@ -132,7 +132,7 @@ import { SITE_TITLE } from "@/constants";
           <caption>Укладка клеевых покрытий</caption>
           <tr>
             <th>Услуга</th>
-            <th class="whitespace-nowrap">Стоимость р</th>
+            <th class="priceHeading">Стоимость р</th>
           </tr>
           <tr>
             <td>Укладка <b>ПВХ</b></td>
@@ -183,7 +183,7 @@ import { SITE_TITLE } from "@/constants";
           <caption>Монтаж плинтуса</caption>
           <tr>
             <th>Услуга</th>
-            <th class="whitespace-nowrap">Стоимость р</th>
+            <th class="priceHeading">Стоимость р</th>
           </tr>
           <tr>
             <td>Монтаж пластикового плинтуса с фурнитурой</td>
@@ -210,7 +210,7 @@ import { SITE_TITLE } from "@/constants";
           <caption>Дополнительные работы</caption>
           <tr>
             <th>Услуга</th>
-            <th class="whitespace-nowrap">Стоимость р</th>
+            <th class="priceHeading">Стоимость р</th>
           </tr>
 
           <tr>
@@ -234,7 +234,8 @@ import { SITE_TITLE } from "@/constants";
       </p>
       <CTASection />
 
-      {/* <table>
+      {
+        /* <table>
         <caption>Требования к основанию</caption>
         <tr>
           <th>Прочность</th>
@@ -261,21 +262,28 @@ import { SITE_TITLE } from "@/constants";
           <td>Отклонение от плоскости не более 2мм относительно рейки 2м</td>
           <td>СНиП 3.04.01-87, п. 4.24</td>
         </tr>
-      </table> */}
+      </table> */
+      }
 
-      {/*
+      {
+        /*
     <div>
       <Input name="name" label="Имя" />
       <Input name="phone" label="Телефон" type="number" />
       <Checkbox
         >Я даю согласие на обработку своих персональных данных
       </Checkbox>
-    </div> */}
+    </div> */
+      }
     </section>
   </main>
 </Layout>
 
 <style>
+  .priceHeading {
+    white-space: nowrap;
+  }
+
   li {
     margin-left: var(--space-lg);
     padding-block: var(--space-3xs);
@@ -283,7 +291,6 @@ import { SITE_TITLE } from "@/constants";
 
   table {
     margin-top: var(--space-sm);
-    border-collapse: collapse;
     width: min(fit-content, 100%);
   }
 

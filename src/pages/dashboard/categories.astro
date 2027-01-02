@@ -42,7 +42,7 @@ const attributes = await getAllAttributes();
                         src={BASE_IMAGE_URL + cat.image}
                         width={300}
                         height={300}
-                        class="skeleton size-full object-contain"
+                        class="skeleton categoryImage"
                         onload="this.closest('.skeleton')?.classList.remove('skeleton')"
                         alt={"Фото категории " + cat.name}
                       />
@@ -76,8 +76,7 @@ const attributes = await getAllAttributes();
           commandfor="category-dialog"
           variant="tertiary"
           aria-label="Закрыть"
-          size="sm"
-          class="aspect-square">
+          size="sm">
           {
             /* TODO: for all other icon buttons set aria hidden to true and aria label on the button itself */
           }
@@ -138,6 +137,11 @@ const attributes = await getAllAttributes();
 </DashboardLayout>
 
 <style>
+  .categoryImage {
+    height: 100%;
+    object-fit: contain;
+  }
+
   section.autoGrid {
     padding-top: var(--space-xl);
     background-color: alpha(from var(--muted) / 30%);

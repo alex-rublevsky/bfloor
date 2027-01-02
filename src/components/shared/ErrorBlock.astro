@@ -11,7 +11,7 @@ const { error, hidden = false } = Astro.props;
 ---
 
 <div class="errorBlock" hidden={hidden} role="status">
-  <Icon class="size-8" name="warning" title="Ошибка" />
+  <Icon name="warning" title="Ошибка" />
   <p id="error-message" role="alert" class="small-paragraph">
     {error}
   </p>
@@ -21,6 +21,10 @@ const { error, hidden = false } = Astro.props;
 </div>
 
 <style>
+  svg[data-icon="warning"] {
+    width: 2rem;
+  }
+
   .errorBlock {
     color: var(--destructive);
     border: var(--border-width) solid var(--destructive);

@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import node from "@astrojs/node";
 import sitemap from "@astrojs/sitemap";
 import icon from "astro-icon";
-import tailwindcss from "@tailwindcss/vite";
 import {
   defineConfig,
   envField,
@@ -83,7 +82,6 @@ export default defineConfig({
     },
   },
   vite: {
-    plugins: [tailwindcss()],
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),

@@ -90,7 +90,6 @@ const composedClass = `${variantClass ? ` ${variantClass}` : ""}${sizeClass ? ` 
         aria-hidden="true"
         name="spinner"
         title="Загрузка"
-        class="spinner size-5 animate-spin"
       />
     </button>
   )
@@ -124,14 +123,18 @@ const composedClass = `${variantClass ? ` ${variantClass}` : ""}${sizeClass ? ` 
     text-decoration: none;
   }
 
+
+
   button {
     grid-template-areas: "stack";
     place-items: center;
     .contentWrapper,
-    .spinner {
+    svg[data-icon="spinner"] {
       grid-area: stack;
     }
-    .spinner {
+    svg[data-icon="spinner"] {
+      width: 1.25rem;
+      height: 1.25rem;
       visibility: hidden;
     }
 
@@ -139,13 +142,13 @@ const composedClass = `${variantClass ? ` ${variantClass}` : ""}${sizeClass ? ` 
       .contentWrapper {
         visibility: hidden;
       }
-      .spinner {
+      svg[data-icon="spinner"] {
         visibility: visible;
       }
     }
     /*this is for pagination arrow buttons that become larger than needed because of invisible loader*/
     &.hideSpinner {
-      .spinner {
+      svg[data-icon="spinner"] {
         display: none;
       }
     }

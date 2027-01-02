@@ -240,7 +240,7 @@ const discountedPrice = discountedValue
       country ? (
         <div>
           <div class="description-row">
-            <dt class="self-center">Страна производства:</dt>
+            <dt class="centeredLabel">Страна производства:</dt>
             <dd class="country-value">
               <span data-pagefind-filter="Страна производства">
                 {country.name}
@@ -266,7 +266,7 @@ const discountedPrice = discountedValue
     {
       product.storeLocations.length > 0 ? (
         <div class="description-row">
-          <dt class="self-center">Доступен на:</dt>
+          <dt class="centeredLabel">Доступен на:</dt>
           <div class="location-details">
             <dd class="locationEntries">
               {product.storeLocations.map((storeLocation, index) => (
@@ -357,6 +357,10 @@ const discountedPrice = discountedValue
 </div>
 
 <style>
+  .centeredLabel {
+    align-self: center;
+  }
+
   h1 {
     font-size: var(--text-lg);
   }
@@ -465,7 +469,12 @@ const discountedPrice = discountedValue
     & .brand-name {
       color: inherit;
     }
+
     & .brand-image {
+      height: auto;
+      max-height: 3.5rem;
+      width: fit-content;
+      max-width: 10rem;
       translate: var(--space-3xs);
       padding: var(--space-3xs);
       &:hover {
@@ -484,6 +493,7 @@ const discountedPrice = discountedValue
       justify-content: space-between;
       gap: var(--space-2xs);
       padding-block: 0.65em;
+      /*align-items: center;*/
 
       & .locationEntries {
         text-align: right;
@@ -571,15 +581,18 @@ const discountedPrice = discountedValue
     align-items: center;
   }
 
-  .country-value img {
-    display: inline;
-    margin-left: var(--space-2xs);
-    pointer-events: none;
-    user-select: none;
-    width: 2rem;
+  .country-value {
+    display: inline-flex;
+    align-items: center;
+    img {
+      margin-left: var(--space-2xs);
+      pointer-events: none;
+      user-select: none;
+      width: 2rem;
 
-    @media (width >= 768px) {
-      width: 2.5rem;
+      @media (width >= 768px) {
+        width: 2.5rem;
+      }
     }
   }
 
