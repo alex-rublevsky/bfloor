@@ -39,7 +39,7 @@ section.embla {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1.5rem;
-  padding: 0 var(--section-padding-x);
+  padding-inline: var(--section-padding-x);
   gap: 1rem;
   flex-wrap: wrap;
 }
@@ -51,7 +51,7 @@ section.embla {
   min-width: 0;
 
   & h2 {
-    padding-bottom: 0;
+    margin-bottom: 0;
   }
 }
 
