@@ -8,7 +8,7 @@ import Checkbox from "../shared/Checkbox.astro";
 <dialog id="file-picker-dialog" aria-labelledby="file-picker-title">
   <div class="dialogTitleCloseButtonRow">
     <div>
-      <h2 class="text-md" id="file-picker-title">Выбор файлов</h2>
+      <h2 id="file-picker-title">Выбор файлов</h2>
       <Button variant="primary" size="sm" id="upload-pdf"
         ><Icon name="plus" title="Добавить" /> Добавить файл</Button
       >
@@ -19,8 +19,7 @@ import Checkbox from "../shared/Checkbox.astro";
       commandfor="file-picker-dialog"
       variant="tertiary"
       aria-label="Закрыть"
-      size="sm"
-      class="aspect-square">
+      size="sm">
       <Icon name="x" aria-hidden="true" />
     </Button>
   </div>
@@ -59,12 +58,7 @@ import Checkbox from "../shared/Checkbox.astro";
         <svg class="statusTimer" viewBox="0 0 100 100" aria-hidden="true">
           <circle class="circle" cx="50" cy="50" r="46" pathLength="1"></circle>
         </svg>
-        <Icon
-          id="loadingIcon"
-          name="spinner"
-          title="Загрузка"
-          class="animate-spin"
-        />
+        <Icon id="loadingIcon" name="spinner" title="Загрузка" />
         <Icon id="successIcon" name="check" title="Успешная загрузка" />
         <Icon id="warningIcon" name="warning" title="Ошибка" />
       </div>
@@ -81,8 +75,7 @@ import Checkbox from "../shared/Checkbox.astro";
     padding-inline: 0;
 
     & .dialogTitleCloseButtonRow {
-      padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-2xs)
-        var(--spacing-sm);
+      padding: var(--space-sm) var(--space-sm) var(--space-2xs) var(--space-sm);
       position: sticky;
       top: 0;
       background-color: alpha(from var(--background) / 70%);
@@ -91,9 +84,9 @@ import Checkbox from "../shared/Checkbox.astro";
       & div {
         display: flex;
         align-items: center;
-        gap: var(--spacing-xs);
+        gap: var(--space-xs);
         & h2 {
-          padding-bottom: 0;
+          margin-bottom: 0;
         }
       }
     }
@@ -101,10 +94,10 @@ import Checkbox from "../shared/Checkbox.astro";
     & #list-of-pdf-files-wrapper {
       position: relative;
       display: grid;
-      gap: var(--spacing-3xs);
+      gap: var(--space-3xs);
       grid-template-columns: 1fr 1fr;
 
-      padding-inline: var(--spacing-sm);
+      padding-inline: var(--space-sm);
       @media (width < 768px) {
         grid-template-columns: 1fr;
       }
@@ -114,10 +107,10 @@ import Checkbox from "../shared/Checkbox.astro";
         display: grid;
         grid-template-columns: auto 1fr auto;
         align-items: center;
-        gap: var(--spacing-2xs);
+        gap: var(--space-2xs);
         border: var(--border-width) solid var(--border);
         border-radius: var(--radius-sm);
-        padding: var(--spacing-2xs);
+        padding: var(--space-2xs);
         max-width: 35ch;
 
         & span.pdf-name {
@@ -131,7 +124,7 @@ import Checkbox from "../shared/Checkbox.astro";
 
         & button[data-delete-pdf] {
           visibility: hidden;
-          padding: var(--spacing-3xs);
+          padding: var(--space-3xs);
         }
 
         &:hover {
@@ -197,17 +190,14 @@ import Checkbox from "../shared/Checkbox.astro";
 
           & > svg#successIcon {
             width: 65%;
-            height: auto;
           }
 
           & > svg#loadingIcon,
           & > svg#warningIcon {
             width: 80%;
-            height: auto;
           }
 
           & > svg.statusTimer {
-            width: 100%;
             height: 100%;
             transform: rotate(-90deg);
 
@@ -258,5 +248,9 @@ import Checkbox from "../shared/Checkbox.astro";
     to {
       stroke-dashoffset: 1;
     }
+  }
+
+  #file-picker-title {
+    font-size: var(--text-md);
   }
 </style>

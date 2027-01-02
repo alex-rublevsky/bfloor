@@ -11,7 +11,7 @@ import Button from "@/components/shared/Button.astro";
     height={1416}
     alt="Директор"
     loading="lazy"
-    class="skeleton rounded-lg w-full"
+    class="skeleton"
     onload="this.closest('.skeleton')?.classList.remove('skeleton')"
     style="view-transition-name: about-image;"
   />
@@ -31,14 +31,20 @@ import Button from "@/components/shared/Button.astro";
 <style>
   section {
     display: grid;
-    gap: var(--spacing-md);
+    gap: var(--space-md);
     align-items: center;
+
     @media (width >= 768px) {
       grid-template-columns: 1fr 1fr;
     }
-    & a[href="/about/"] {
+
+    a[href="/about/"] {
       width: min-content;
-      margin-top: var(--spacing-sm);
+      margin-top: var(--space-sm);
+    }
+
+    img {
+      border-radius: var(--radius-lg);
     }
   }
 </style>

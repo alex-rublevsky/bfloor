@@ -65,7 +65,7 @@ const pageUrl = (pageNumber: number) => {
           ))}
         </section>
         <Pagination
-          class="pt-lg pb-xl justify-center w-full"
+          class="centered-pagination"
           length={totalPages}
           currentPage={currentPage}
           baseUrl={Astro.url.pathname}
@@ -79,8 +79,8 @@ const pageUrl = (pageNumber: number) => {
         />
       </>
     ) : (
-      <section class="h-screen grid place-items-center">
-        <h1 class="text-lg!">Товаров не найдено</h1>
+      <section class="empty-dashboard-page-state">
+        <h1>Товаров не найдено</h1>
       </section>
     )
   }
@@ -89,5 +89,9 @@ const pageUrl = (pageNumber: number) => {
 <style>
   .autoGrid:has(:global(.checkbox-input:checked)) :global(.checkbox-wrapper) {
     visibility: visible;
+  }
+
+  h1:not(.sr-only) {
+    font-size: var(--text-lg);
   }
 </style>

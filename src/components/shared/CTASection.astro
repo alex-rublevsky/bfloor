@@ -20,14 +20,16 @@ import { Image } from "astro:assets";
     <p>
       Наши специалисты проконсультируют вас, осуществят <a href="/delivery/"
         >доставку</a
-      > по Приморскому краю, <a class="inline" href="/services/"
+      > по Приморскому краю, <a href="/services/"
         >демонтаж старого покрытия и укладку любого материала из нашего
         ассортимента</a
       >
     </p>
     <p class="callInfo">
-      Позвонить: <a class="text-md" href="tel:+79025559405">8 902 555 9405</a
-      ><span class="text-foreground-muted italic"> Роман</span>
+      Позвонить: <a href="tel:+79025559405">8 902 555 9405</a><span
+        class="name">
+        {" Роман"}</span
+      >
     </p>
   </div>
 </section>
@@ -35,7 +37,7 @@ import { Image } from "astro:assets";
 <style>
   section {
     display: grid;
-    gap: var(--spacing-sm);
+    gap: var(--space-sm);
 
     & .ctaImage {
       aspect-ratio: 1333 / 1000;
@@ -46,23 +48,34 @@ import { Image } from "astro:assets";
       justify-content: start;
       align-content: center;
       padding-inline: var(--section-padding-x);
-      & p {
+
+      a[href="/services/"] {
+        display: inline;
+      }
+
+      p {
         max-width: 60ch;
         &.callInfo {
-          padding-top: var(--spacing-md);
+          padding-top: var(--space-md);
+          .name {
+            color: var(--foreground-muted);
+            font-style: italic;
+          }
         }
       }
     }
 
     @media (width >= 560px) {
       padding-inline: var(--section-padding-x);
-      & .ctaImage {
+
+      .ctaImage {
         max-width: 60vw;
         justify-self: start;
         border-radius: var(--radius-sm);
         overflow: clip;
       }
-      & .ctaInfo {
+
+      .ctaInfo {
         padding-inline: 0;
       }
     }

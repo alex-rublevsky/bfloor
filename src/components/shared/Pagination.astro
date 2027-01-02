@@ -26,8 +26,10 @@ const pageUrl = (pageNumber: number) => {
 };
 ---
 
-{/* TODO: show only a few number buttons when there are many to be displayed — e.g.
-on mobile there is horizontal scroll because of it. */}
+{
+  /* TODO: show only a few number buttons when there are many to be displayed — e.g.
+on mobile there is horizontal scroll because of it. */
+}
 <template data-filtered-pagination-link>
   <Button size="pagination" variant="secondary" href="#" data-filtered-page>
     <span data-pagination-label></span>
@@ -109,7 +111,7 @@ on mobile there is horizontal scroll because of it. */}
   nav {
     display: flex;
     flex-direction: row;
-    gap: var(--spacing-3xs);
+    gap: var(--space-3xs);
   }
 
   nav[hidden] {
@@ -118,6 +120,13 @@ on mobile there is horizontal scroll because of it. */}
 
   :global(.paginationEllipsis) {
     align-self: center;
-    padding-inline: var(--spacing-3xs);
+    padding-inline: var(--space-3xs);
+  }
+
+  .centered-pagination {
+    width: 100%;
+    justify-content: center;
+    padding-top: var(--space-lg);
+    padding-bottom: var(--space-xl);
   }
 </style>

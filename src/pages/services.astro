@@ -36,27 +36,27 @@ import { SITE_TITLE } from "@/constants";
           <caption>Демонтаж</caption>
           <tr>
             <th>Услуга</th>
-            <th class="whitespace-nowrap">Стоимость р</th>
+            <th class="priceHeading">Стоимость р</th>
           </tr>
           <tr>
             <td>Демонтаж приклеенных покрытий</td>
-            <td><span class="text-foreground-muted">от </span>200 / м²</td>
+            <td><span>от </span>200 / м²</td>
           </tr>
           <tr>
             <td>Демонтаж свободно лежащих покрытий <u>без сохранения</u></td>
-            <td><span class="text-foreground-muted">от </span>150 / м²</td>
+            <td><span>от </span>150 / м²</td>
           </tr>
           <tr>
             <td>Демонтаж свободно лежащих покрытий <u>с сохранением</u></td>
-            <td><span class="text-foreground-muted">от </span>300 / м²</td>
+            <td><span>от </span>300 / м²</td>
           </tr>
           <tr>
             <td>Демонтаж плинтуса <u>без сохранения</u></td>
-            <td><span class="text-foreground-muted">от </span>75 / м²</td>
+            <td><span>от </span>75 / м²</td>
           </tr>
           <tr>
             <td>Демонтаж плинтуса <u>с сохранением</u></td>
-            <td><span class="text-foreground-muted">от </span>150 / м²</td>
+            <td><span>от </span>150 / м²</td>
           </tr>
           <tr>
             <td>Разбор/демонтаж основания</td>
@@ -68,7 +68,7 @@ import { SITE_TITLE } from "@/constants";
 
           <tr>
             <th>Услуга</th>
-            <th class="whitespace-nowrap">Стоимость р</th>
+            <th class="priceHeading">Стоимость р</th>
           </tr>
           <tr>
             <td>Выравнивание основания финишным ровнителем</td>
@@ -88,7 +88,7 @@ import { SITE_TITLE } from "@/constants";
           <caption>Укладка замковых покрытий</caption>
           <tr>
             <th>Услуга</th>
-            <th class="whitespace-nowrap">Стоимость р</th>
+            <th class="priceHeading">Стоимость р</th>
           </tr>
           <tr>
             <td
@@ -103,7 +103,7 @@ import { SITE_TITLE } from "@/constants";
           </tr>
           <tr>
             <td>Укладка <b>ламината</b> / <b>ПВХ</b> <u>ёлочкой</u></td>
-            <td><span class="text-foreground-muted">от </span>1 300 / м²</td>
+            <td><span>от </span>1 300 / м²</td>
           </tr>
           <tr>
             <td
@@ -124,7 +124,7 @@ import { SITE_TITLE } from "@/constants";
               >Укладка <b>паркета</b> / <b>инженерной доски</b> / <b>пробки</b> плавающим
               способом <u>ёлочкой</u></td
             >
-            <td><span class="text-foreground-muted">от </span>1 500 / м²</td>
+            <td><span>от </span>1 500 / м²</td>
           </tr>
         </table>
 
@@ -132,7 +132,7 @@ import { SITE_TITLE } from "@/constants";
           <caption>Укладка клеевых покрытий</caption>
           <tr>
             <th>Услуга</th>
-            <th class="whitespace-nowrap">Стоимость р</th>
+            <th class="priceHeading">Стоимость р</th>
           </tr>
           <tr>
             <td>Укладка <b>ПВХ</b></td>
@@ -183,7 +183,7 @@ import { SITE_TITLE } from "@/constants";
           <caption>Монтаж плинтуса</caption>
           <tr>
             <th>Услуга</th>
-            <th class="whitespace-nowrap">Стоимость р</th>
+            <th class="priceHeading">Стоимость р</th>
           </tr>
           <tr>
             <td>Монтаж пластикового плинтуса с фурнитурой</td>
@@ -210,7 +210,7 @@ import { SITE_TITLE } from "@/constants";
           <caption>Дополнительные работы</caption>
           <tr>
             <th>Услуга</th>
-            <th class="whitespace-nowrap">Стоимость р</th>
+            <th class="priceHeading">Стоимость р</th>
           </tr>
 
           <tr>
@@ -227,14 +227,15 @@ import { SITE_TITLE } from "@/constants";
           </tr>
         </table>
       </div>
-      <p class="text-foreground-muted py-xl max-w-[60ch] text-sm!">
+      <p>
         Описанная схема оказания услуг является типовой. При необходимости она
         корректируется с учетом технологических особенностей и характеристик
         конкретного напольного покрытия.
       </p>
       <CTASection />
 
-      {/* <table>
+      {
+        /* <table>
         <caption>Требования к основанию</caption>
         <tr>
           <th>Прочность</th>
@@ -261,36 +262,42 @@ import { SITE_TITLE } from "@/constants";
           <td>Отклонение от плоскости не более 2мм относительно рейки 2м</td>
           <td>СНиП 3.04.01-87, п. 4.24</td>
         </tr>
-      </table> */}
+      </table> */
+      }
 
-      {/*
+      {
+        /*
     <div>
       <Input name="name" label="Имя" />
       <Input name="phone" label="Телефон" type="number" />
       <Checkbox
         >Я даю согласие на обработку своих персональных данных
       </Checkbox>
-    </div> */}
+    </div> */
+      }
     </section>
   </main>
 </Layout>
 
 <style>
+  .priceHeading {
+    white-space: nowrap;
+  }
+
   li {
-    margin-left: var(--spacing-lg);
-    padding-block: var(--spacing-3xs);
+    margin-left: var(--space-lg);
+    padding-block: var(--space-3xs);
   }
 
   table {
-    margin-top: var(--spacing-sm);
-    border-collapse: collapse;
+    margin-top: var(--space-sm);
     width: min(fit-content, 100%);
   }
 
   caption {
     font-size: var(--text-lg);
     font-weight: 500;
-    padding-bottom: var(--spacing-3xs) !important;
+    padding-bottom: var(--space-3xs) !important;
   }
 
   caption,
@@ -305,7 +312,7 @@ import { SITE_TITLE } from "@/constants";
   td,
   th,
   caption {
-    padding: var(--spacing-xs);
+    padding: var(--space-xs);
   }
 
   th {
@@ -323,7 +330,7 @@ import { SITE_TITLE } from "@/constants";
 
   @media (width < 768px) {
     section {
-      padding-top: var(--spacing-sm);
+      padding-top: var(--space-sm);
     }
     th,
     td,
@@ -344,12 +351,11 @@ import { SITE_TITLE } from "@/constants";
       display: block;
     }
     td:nth-of-type(1) {
-      padding-top: var(--spacing-xs);
-      padding-bottom: 0;
+      padding-top: var(--space-xs);
     }
     td:nth-of-type(2) {
-      padding-top: var(--spacing-2xs);
-      padding-bottom: var(--spacing-xs);
+      padding-top: var(--space-2xs);
+      padding-bottom: var(--space-xs);
     }
   }
 
@@ -357,8 +363,18 @@ import { SITE_TITLE } from "@/constants";
     #tables {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: var(--spacing-xs);
+      gap: var(--space-xs);
       align-items: start;
     }
+  }
+  td > span {
+    color: var(--foreground-muted);
+  }
+
+  section > p {
+    color: var(--foreground-muted);
+    padding-block: var(--space-xl);
+    max-width: 60ch;
+    font-size: var(--text-sm);
   }
 </style>

@@ -17,11 +17,11 @@ const brandsWithCollections = await getBrandsWithCollections();
   <main>
     {
       brandsWithCollections.length > 0 ? (
-        <section class="pt-xl bg-muted/30 autoGrid">
+        <section class="autoGrid">
           <h1 class="sr-only">Производители и коллекции</h1>
           {brandsWithCollections.map((brand) => (
             // TODO: somehow implement the name to be there for search, but not be visible for brand entries
-            <div class="bg-background rounded-md p-2xs">
+            <div>
               <article class="entity">
                 <Button
                   command="show-modal"
@@ -32,8 +32,7 @@ const brandsWithCollections = await getBrandsWithCollections();
                   data-name={brand.name}
                   data-slug={brand.slug}
                   data-country-id={brand.countryId ?? ""}
-                  variant="ghost"
-                  class="p-3xs rounded-sm hover:bg-muted aspect-square relative">
+                  variant="ghost">
                   <div class="entityImage">
                     {brand.image ? (
                       <Image
@@ -41,21 +40,19 @@ const brandsWithCollections = await getBrandsWithCollections();
                         width={300}
                         height={300}
                         fit="contain"
-                        class="skeleton size-full object-contain mix-blend-darken"
+                        class="skeleton brandLogo"
                         onload="this.closest('.skeleton')?.classList.remove('skeleton')"
                         alt={"Логотип производителя " + brand.name}
                       />
                     ) : (
-                      <h3 class="size-full text-center place-content-center">
-                        {brand.name}
-                      </h3>
+                      <h3>{brand.name}</h3>
                     )}
                   </div>
                   <span>Изменить</span>
                 </Button>
               </article>
 
-              <div class="grid">
+              <div>
                 <div
                   class:list={[
                     "cutoffLines",
@@ -87,7 +84,7 @@ const brandsWithCollections = await getBrandsWithCollections();
                   data-entity="collection"
                   data-brand-id={brand.id}
                   data-mode="create"
-                  class="w-full my-2xs"
+                  class="addEntryButton"
                   variant="tertiary"
                   size="sm">
                   <Icon name="plus" title="Добавить коллекцию" />
@@ -98,8 +95,8 @@ const brandsWithCollections = await getBrandsWithCollections();
           ))}
         </section>
       ) : (
-        <section class="h-screen grid place-items-center">
-          <h1 class="text-lg!">Производителей не найдено</h1>
+        <section class="empty-dashboard-page-state">
+          <h1>Производителей не найдено</h1>
         </section>
       )
     }
@@ -109,16 +106,17 @@ const brandsWithCollections = await getBrandsWithCollections();
       <input type="hidden" name="id" />
 
       <div class="dialogTitleCloseButtonRow">
-        <h2 class="text-md" id="modal-title"></h2>
+        <h2 id="modal-title"></h2>
 
         <Button
           command="close"
           commandfor="brand-dialog"
           variant="tertiary"
-          class="aspect-square"
           size="sm"
           aria-label="Закрыть">
-          {/* TODO: for all other icon buttons set aria hidden to true and aria label on the button itself */}
+          {
+            /* TODO: for all other icon buttons set aria hidden to true and aria label on the button itself */
+          }
           <Icon name="x" title="Закрыть" aria-hidden="true" />
         </Button>
       </div>
@@ -155,7 +153,9 @@ const brandsWithCollections = await getBrandsWithCollections();
         {/* error={inputErrors.country} */}
         <div data-brand-field hidden>
           {/* Only needed when editing/creating collections */}
-          {/* TODO: is this brand options from brandsWithCollections appropriate? */}
+          {
+            /* TODO: is this brand options from brandsWithCollections appropriate? */
+          }
           <Select
             name="brandId"
             label="Производитель"
@@ -183,12 +183,44 @@ const brandsWithCollections = await getBrandsWithCollections();
 </DashboardLayout>
 
 <style>
-  /*TODO: simplify the span positioning to be like in categories page*/
-  button[data-entity="brand"][data-mode="edit"] {
-    overflow: clip;
-    &:hover img {
-      background-color: var(--muted);
+  .brandLogo {
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: darken;
+  }
+
+  .addEntryButton {
+    width: 100%;
+    margin-block: var(--space-2xs);
+  }
+
+  main > section.autoGrid {
+    padding-top: var(--space-xl);
+    background-color: color-mix(in oklab, var(--muted) 30%, transparent);
+    & > div {
+      background-color: var(--background);
+      border-radius: var(--radius-md);
+      padding: var(--space-2xs);
     }
+  }
+
+  /*TODO: simplify the span positioning to be like in categories page*/
+  .entity button[data-entity="brand"][data-mode="edit"] {
+    width: 100%;
+    padding: var(--space-3xs);
+    border-radius: var(--radius-sm);
+    aspect-ratio: 1;
+    height: auto;
+    position: relative;
+    overflow: clip;
+    &:hover {
+      background-color: var(--muted);
+
+      .entityImage {
+        background-color: var(--muted);
+      }
+    }
+
     &:hover span {
       display: flex;
       align-items: end;
@@ -196,16 +228,24 @@ const brandsWithCollections = await getBrandsWithCollections();
     }
   }
 
-  button[data-entity="brand"][data-mode="edit"] span {
+  .entity button[data-entity="brand"][data-mode="edit"] span {
     display: none;
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
     text-align: center;
-    padding: var(--spacing-xs);
+    padding: var(--space-xs);
     background: linear-gradient(to bottom, transparent, var(--muted) 60%);
     height: 50%;
+  }
+
+  h1:not(.sr-only) {
+    font-size: var(--text-lg);
+  }
+
+  #modal-title {
+    font-size: var(--text-md);
   }
 </style>
 

@@ -1,5 +1,4 @@
 ---
-import Badge from "@/components/shared/Badge.astro";
 // import LinkifiedText from "@/components/shared/LinkifiedText.astro";
 import { BASE_IMAGE_URL, BASE_PDF_URL } from "@/constants";
 import { STORE_LOCATIONS } from "@/lib/storeLocations";
@@ -111,8 +110,8 @@ const discountedPrice = discountedValue
 
   <style>
     .productPrices {
-      padding-top: var(--spacing-3xs);
-      padding-bottom: var(--spacing-2xs);
+      padding-top: var(--space-3xs);
+      padding-bottom: var(--space-2xs);
       padding-inline: 0;
       .price {
         font-size: var(--text-lg);
@@ -186,7 +185,7 @@ const discountedPrice = discountedValue
 
     {
       brand ? (
-        <div class="description-row items-center">
+        <div class="description-row brand-row">
           <dt>Производитель:</dt>
           <a>
             <dd>
@@ -241,9 +240,9 @@ const discountedPrice = discountedValue
       country ? (
         <div>
           <div class="description-row">
-            <dt class="self-center">Страна производства:</dt>
-            <dd class="text-right">
-              <span class="text-sm" data-pagefind-filter="Страна производства">
+            <dt class="centeredLabel">Страна производства:</dt>
+            <dd class="country-value">
+              <span data-pagefind-filter="Страна производства">
                 {country.name}
               </span>
               <Image
@@ -251,7 +250,7 @@ const discountedPrice = discountedValue
                 width={52.5}
                 height={35}
                 fit="contain"
-                class="skeleton inline ml-2xs pointer-events-none w-8 md:w-10"
+                class="skeleton"
                 onload="this.closest('.skeleton')?.classList.remove('skeleton')"
                 alt={"Флаг " + country.name}
               />
@@ -267,8 +266,8 @@ const discountedPrice = discountedValue
     {
       product.storeLocations.length > 0 ? (
         <div class="description-row">
-          <dt class="self-center">Доступен на:</dt>
-          <div class="flex flex-row gap-3xs items-center">
+          <dt class="centeredLabel">Доступен на:</dt>
+          <div class="location-details">
             <dd class="locationEntries">
               {product.storeLocations.map((storeLocation, index) => (
                 <>
@@ -334,7 +333,7 @@ const discountedPrice = discountedValue
   {
     product.importantNote && (
       <div class="importantNote">
-        <Icon class="text-secondary" name="info" title="Важная информация" />
+        <Icon name="info" title="Важная информация" />
         <div set:html={product.importantNote} />
       </div>
     )
@@ -358,6 +357,10 @@ const discountedPrice = discountedValue
 </div>
 
 <style>
+  .centeredLabel {
+    align-self: center;
+  }
+
   h1 {
     font-size: var(--text-lg);
   }
@@ -367,21 +370,21 @@ const discountedPrice = discountedValue
     margin-inline: auto;
     padding-inline: var(--section-padding-x);
 
-    padding-block: var(--spacing-2xs);
+    padding-block: var(--space-2xs);
     @media (width >= 768px) {
       max-width: 62ch;
-      padding-block: var(--spacing-xs);
-      padding-inline: var(--spacing-sm);
+      padding-block: var(--space-xs);
+      padding-inline: var(--space-sm);
     }
     .product-description {
       display: grid;
-      gap: var(--spacing-md);
+      gap: var(--space-md);
     }
     & .files {
-      margin-top: var(--spacing-md);
+      margin-top: var(--space-md);
       display: flex;
       flex-wrap: wrap;
-      gap: var(--spacing-3xs);
+      gap: var(--space-3xs);
       & .contentWrapper {
         white-space: wrap;
       }
@@ -401,8 +404,8 @@ const discountedPrice = discountedValue
 
   .variationPicker {
     display: grid;
-    gap: var(--spacing-2xs);
-    padding-block: var(--spacing-xs);
+    gap: var(--space-2xs);
+    padding-block: var(--space-xs);
   }
 
   .variationFacet {
@@ -413,20 +416,20 @@ const discountedPrice = discountedValue
     legend {
       font-size: var(--text-sm);
       font-weight: 600;
-      padding-bottom: var(--spacing-3xs);
+      padding-bottom: var(--space-3xs);
     }
   }
 
   .variationOptions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--spacing-3xs);
+    gap: var(--space-3xs);
   }
 
   .variationOption {
     border: var(--border-width) solid var(--muted);
     border-radius: var(--radius-sm);
-    padding: var(--spacing-3xs) var(--spacing-2xs);
+    padding: var(--space-3xs) var(--space-2xs);
     cursor: pointer;
     transition:
       opacity 150ms ease,
@@ -455,7 +458,7 @@ const discountedPrice = discountedValue
   }
 
   dl {
-    padding-block: var(--spacing-xs);
+    padding-block: var(--space-xs);
     display: grid;
 
     & a,
@@ -466,9 +469,14 @@ const discountedPrice = discountedValue
     & .brand-name {
       color: inherit;
     }
+
     & .brand-image {
-      translate: var(--spacing-3xs);
-      padding: var(--spacing-3xs);
+      height: auto;
+      max-height: 3.5rem;
+      width: fit-content;
+      max-width: 10rem;
+      translate: var(--space-3xs);
+      padding: var(--space-3xs);
       &:hover {
         background-color: var(--muted);
       }
@@ -483,8 +491,9 @@ const discountedPrice = discountedValue
       display: flex;
       flex-direction: row;
       justify-content: space-between;
-      gap: var(--spacing-2xs);
+      gap: var(--space-2xs);
       padding-block: 0.65em;
+      /*align-items: center;*/
 
       & .locationEntries {
         text-align: right;
@@ -501,10 +510,10 @@ const discountedPrice = discountedValue
   }
 
   #locationsPopoverTrigger {
-    margin-left: var(--spacing-3xs);
+    margin-left: var(--space-3xs);
     background-color: var(--border);
-    width: var(--spacing-md);
-    height: var(--spacing-md);
+    width: var(--space-md);
+    height: var(--space-md);
     border-radius: var(--radius-sm);
     border: var(--border-width) solid var(--muted);
     color: var(--primary);
@@ -527,7 +536,7 @@ const discountedPrice = discountedValue
   }
 
   [popover]#locations {
-    padding: var(--spacing-xs);
+    padding: var(--space-xs);
     position-area: y-end span-x-start;
 
     & p {
@@ -539,33 +548,59 @@ const discountedPrice = discountedValue
 
   .importantNote {
     background-color: color-mix(in oklch, var(--border) 25%, transparent);
-    padding: var(--spacing-2xs);
+    padding: var(--space-2xs);
     border: var(--border-width) solid var(--border);
-    margin-block: var(--spacing-sm);
+    margin-block: var(--space-sm);
     & div {
       display: grid;
-      gap: var(--spacing-sm);
+      gap: var(--space-sm);
 
       & p {
         line-height: 125%;
       }
     }
 
-    & svg {
+    & svg[data-icon="info"] {
+      color: var(--secondary);
       width: 2rem;
-      height: auto;
       padding-bottom: 0.5em;
     }
 
     @container (width >= 35ch) {
       display: grid;
       grid-template-columns: auto 1fr;
-      gap: var(--spacing-3xs);
+      gap: var(--space-3xs);
     }
 
     & * {
       font-size: var(--text-sm) !important;
     }
+  }
+
+  .brand-row {
+    align-items: center;
+  }
+
+  .country-value {
+    display: inline-flex;
+    align-items: center;
+    img {
+      margin-left: var(--space-2xs);
+      pointer-events: none;
+      user-select: none;
+      width: 2rem;
+
+      @media (width >= 768px) {
+        width: 2.5rem;
+      }
+    }
+  }
+
+  .location-details {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3xs);
   }
 </style>
 

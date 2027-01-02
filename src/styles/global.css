@@ -1,4 +1,3 @@
-@import "tailwindcss";
 @import "./theme.css";
 
 @view-transition {
@@ -24,7 +23,7 @@
     14rem
   );
   display: grid;
-  gap: var(--spacing-sm) var(--spacing-2xs);
+  gap: var(--space-sm) var(--space-2xs);
   grid-template-columns: repeat(
     auto-fill,
     minmax(min(var(--min-col-size), 100%), 1fr)
@@ -36,7 +35,7 @@ article.entity {
   button {
     display: grid;
     grid-row: span 3;
-    gap: var(--spacing-2xs);
+    gap: var(--space-2xs);
     grid-template-rows: subgrid;
   }
   & .entityImageWrapper {
@@ -70,7 +69,7 @@ article.entity {
 
 .productPrices,
 .productName {
-  padding-inline: var(--spacing-3xs);
+  padding-inline: var(--space-3xs);
 }
 .productName {
   line-height: 130%;
@@ -91,7 +90,7 @@ article.entity {
     }
   }
   .discountedPrice {
-    padding-left: var(--spacing-3xs);
+    padding-left: var(--space-3xs);
     color: var(--foreground-muted);
     font-weight: 350;
     text-decoration: line-through;
@@ -120,4 +119,43 @@ article.entity {
     width: 40%;
     height: 40%;
   }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+svg[data-icon="spinner"] {
+  animation: loading-spin 1s linear infinite;
+}
+
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.skeleton {
+  animation: skeleton-loading 1s linear infinite alternate;
+  cursor: progress;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-color: color-mix(in oklch, var(--border) 25%, transparent);
+  }
+  100% {
+    background-color: color-mix(in oklch, var(--border) 85%, transparent);
+  }
+}
+
+table {
+  border-collapse: collapse;
 }

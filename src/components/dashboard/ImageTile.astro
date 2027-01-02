@@ -22,7 +22,7 @@ const imageSrc = imagePath ? `${BASE_IMAGE_URL}${imagePath}` : undefined;
     ><Icon is:inline name="trash" title="Удалить" /></Button
   >
   <div class="status">
-    <Icon is:inline name="spinner" title="Загрузка" class="animate-spin" />
+    <Icon is:inline name="spinner" title="Загрузка" />
     <span class="label"></span>
   </div>
 
@@ -66,13 +66,13 @@ const imageSrc = imagePath ? `${BASE_IMAGE_URL}${imagePath}` : undefined;
       grid-area: stack;
       z-index: 9;
       place-self: end start;
-      margin: var(--spacing-3xs);
+      margin: var(--space-3xs);
       display: grid;
       grid-auto-flow: column;
-      gap: var(--spacing-3xs);
+      gap: var(--space-3xs);
       width: fit-content;
       & button {
-        padding: var(--spacing-3xs);
+        padding: var(--space-3xs);
 
         &[data-move-left] svg {
           rotate: -90deg;
@@ -90,16 +90,15 @@ const imageSrc = imagePath ? `${BASE_IMAGE_URL}${imagePath}` : undefined;
 
     & img {
       grid-area: stack;
-      width: 100%;
     }
 
     & [data-delete-image] {
-      padding: var(--spacing-3xs);
+      padding: var(--space-3xs);
       visibility: hidden;
       grid-area: stack;
       width: fit-content;
       justify-self: self-end;
-      margin: var(--spacing-3xs);
+      margin: var(--space-3xs);
       z-index: 9;
     }
 
@@ -114,7 +113,6 @@ const imageSrc = imagePath ? `${BASE_IMAGE_URL}${imagePath}` : undefined;
 
       & > svg {
         width: 2rem;
-        height: auto;
         opacity: 0.8;
       }
       & > .label::before {

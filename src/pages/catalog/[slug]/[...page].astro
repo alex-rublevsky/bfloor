@@ -54,7 +54,8 @@ const locationLabels = Object.fromEntries(
 );
 ---
 
-{/*
+{
+  /*
 TODO: is it possible to make the filters persistent between /catalog/ pages?
 currently they flash
 
@@ -65,7 +66,8 @@ TODO: add counts to filter blocks, e.g. 12 brands
 TODO: disable scroll while viewing filters on mobile
 
 TODO: add bottom padding to the mobile filters screen, make sure it is scrollable
- */}
+ */
+}
 <Layout title={category.name}>
   <main>
     <section
@@ -73,7 +75,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
       data-category={category.name}
       data-location-labels={JSON.stringify(locationLabels)}>
       <div class="titlePagination">
-        <h1 class="text-xl pb-0">{category.name}</h1>
+        <h1>{category.name}</h1>
         <Pagination
           data-pagination
           length={page.lastPage}
@@ -129,16 +131,21 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
               <div class="filter-options"></div>
             </fieldset>
           </template>
-          {/* checkboxes are used instead of multiple select listbox for user experince:
+          {
+            /* checkboxes are used instead of multiple select listbox for user experince:
         for a listbox to select multiple options command needs to be pressed which
-        is not obvious */}
+        is not obvious */
+          }
           <template id="filter-option-template">
             <Checkbox><span class="filter-option-label"></span></Checkbox>
           </template>
         </aside>
-        {/* TODO: when there is only one row of products on desktop, their heights are full screen. fix */}
+        {
+          /* TODO: when there is only one row of products on desktop, their heights are full screen. fix */
+        }
         <div id="staticFeed" class="autoGrid">
-          {/* {
+          {
+            /* {
           products ? (
             products.length > 0 ? (
               products.map((product: any) => <ProductCard product={product} />)
@@ -148,7 +155,8 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
           ) : (
             <p>Товаров не найдено</p>
           )
-        } */}
+        } */
+          }
           {
             ((page as any).data || []).map((product: any) => (
               <ProductCard product={product} />
@@ -189,7 +197,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
                 <span data-card-unit class="currencyAndUnit"></span>
               </div>
 
-              <p class="productName text-sm" data-card-name></p>
+              <p class="productName" data-card-name></p>
             </a>
           </article>
         </template>
@@ -201,7 +209,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
       </div>
       <Pagination
         data-pagination
-        class="pt-lg pb-xl justify-center w-full"
+        class="centered-pagination"
         length={page.lastPage}
         currentPage={page.currentPage}
         firstUrl={page.url.first}
@@ -225,7 +233,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
     #catalogFilters h3 {
       padding-inline: var(--section-padding-x);
       padding-top: var(--section-padding-x);
-      padding-bottom: var(--spacing-sm);
+      margin-bottom: var(--space-sm);
     }
   }
 
@@ -239,55 +247,60 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
   }
 
   .titlePagination {
+    > h1 {
+      font-size: var(--text-xl);
+      margin-bottom: 0;
+    }
+
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: var(--spacing-2xs) var(--spacing-md);
-    padding-block: var(--spacing-xs) var(--spacing-md);
+    gap: var(--space-2xs) var(--space-md);
+    padding-block: var(--space-xs) var(--space-md);
     padding-inline: var(--section-padding-x);
   }
 
   #mobileFiltersButton {
     position: fixed;
-    inset: auto var(--spacing-3xs) 3.5rem auto;
+    inset: auto var(--space-3xs) 3.5rem auto;
     z-index: 100;
     @media (width >= 768px) {
       display: none;
     }
     @media (width >= 500px) {
-      inset: auto var(--spacing-3xs) var(--spacing-3xs) auto;
+      inset: auto var(--space-3xs) var(--space-3xs) auto;
     }
   }
 
   #filtersBlock {
     display: grid;
-    gap: var(--spacing-md);
+    gap: var(--space-md);
 
     @media (width >= 768px) {
-      gap: var(--spacing-sm);
+      gap: var(--space-sm);
     }
   }
 
   #filtersLoading {
     display: grid;
-    gap: var(--spacing-2xs);
+    gap: var(--space-2xs);
 
     @media (width < 768px) {
-      gap: var(--spacing-md);
+      gap: var(--space-md);
     }
   }
 
   .filterSkeletonWrapper {
     display: grid;
-    gap: var(--spacing-3xs);
+    gap: var(--space-3xs);
   }
 
   .filterSkeleton {
     display: grid;
-    gap: var(--spacing-3xs);
-    padding: var(--spacing-2xs);
+    gap: var(--space-3xs);
+    padding: var(--space-2xs);
     width: 100%;
     border-radius: var(--radius-md);
 
@@ -300,7 +313,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
     width: 55%;
     height: 1.25rem;
     border-radius: var(--radius-sm);
-    margin-inline: var(--spacing-2xs);
+    margin-inline: var(--space-2xs);
 
     @media (width < 768px) {
       width: 35%;
@@ -316,8 +329,8 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
 
   .catalogSkeletonText {
     display: grid;
-    gap: var(--spacing-3xs);
-    padding-top: var(--spacing-2xs);
+    gap: var(--space-3xs);
+    padding-top: var(--space-2xs);
   }
 
   .catalogSkeletonLine {
@@ -330,7 +343,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
   }
 
   aside {
-    padding: 0 var(--spacing-2xs) var(--spacing-2xs) var(--spacing-2xs);
+    padding: 0 var(--space-2xs) var(--space-2xs) var(--space-2xs);
     min-width: 28ch;
 
     @media (width < 768px) {
@@ -341,7 +354,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
       height: 100dvh;
       z-index: 20;
       overflow-y: auto;
-      padding: 0 0 var(--spacing-2xl) 0;
+      padding: 0 0 var(--space-2xl) 0;
 
       &.mobileFiltersOpen {
         display: block;
@@ -365,7 +378,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
   /*TODO: make the scrollbar always visible on mobile*/
   .filter {
     padding-top: 0;
-    padding-bottom: var(--spacing-3xs);
+    padding-bottom: var(--space-3xs);
     padding-inline: 0;
 
     @media (width < 768px) {
@@ -379,18 +392,18 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
     overflow-y: auto;
     border-radius: 0;
     display: grid;
-    padding-top: var(--spacing-2xs);
+    padding-top: var(--space-2xs);
 
     @media (width < 768px) {
       display: flex;
-      gap: var(--spacing-3xs);
-      padding-bottom: var(--spacing-3xs);
-      padding-inline: var(--spacing-3xs);
+      gap: var(--space-3xs);
+      padding-bottom: var(--space-3xs);
+      padding-inline: var(--space-3xs);
     }
   }
 
   :global(.checkbox-wrapper) {
-    padding: var(--spacing-2xs);
+    padding: var(--space-2xs);
 
     &:hover {
       background-color: var(--muted);
@@ -398,15 +411,17 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
 
     @media (width < 768px) {
       border: var(--border-width) solid var(--border);
-      padding-inline: var(--spacing-xs) !important;
-      padding-block: var(--spacing-2xs) !important;
+      padding-inline: var(--space-xs) !important;
+      padding-block: var(--space-2xs) !important;
       border-radius: var(--radius-sm);
       background-color: color-mix(in oklch, var(--muted) 15%, transparent);
     }
   }
 </style>
 
-{/* TODO: add "load more" feature or make the filtration work with pagination */}
+{
+  /* TODO: add "load more" feature or make the filtration work with pagination */
+}
 
 <script>
   import { initCatalogFiltering } from "@/scripts/catalogFiltering";

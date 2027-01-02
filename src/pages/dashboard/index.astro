@@ -49,10 +49,12 @@ const pageSizeOption =
 const pageSize = pageSizeOption.size;
 ---
 
-{/*
+{
+  /*
 TODO: add transition between the initial and confirmation states
 TODO: add readonly input state styling — gray out
-*/}
+*/
+}
 <DashboardLayout>
   <main>
     <ProductFiltering
@@ -80,12 +82,10 @@ TODO: add readonly input state styling — gray out
     id="duplicate-products-dialog"
     aria-labelledby="duplicate-modal-title">
     <form id="duplicate-products-form">
-      <h2 class="text-md" id="duplicate-modal-title">
-        Создать копии для{" "}<span
-          class="text-accent"
-          id="duplicate-product-count"></span>{" "}<span
-          class="text-md!"
-          id="duplicate-product-noun"></span>
+      <h2 id="duplicate-modal-title">
+        Создать копии для{" "}<span id="duplicate-product-count"></span>{
+          " "
+        }<span id="duplicate-product-noun"></span>
       </h2>
       <ErrorBlock error={undefined} hidden />
       <input id="duplicate-product-ids" name="ids" type="hidden" value="[]" />
@@ -161,14 +161,17 @@ TODO: add readonly input state styling — gray out
 
       <div id="confirmationInfo" hidden>
         {/* TODO: добавить логику формы слова товаров/товара  */}
+        {/* TODO: добавить пробел перед названием значения */}
+
         <p>
-          У <span class="text-accent" id="countOfProductsToEdit"></span> товаров будут
-          изменены значения: <span class="text-accent" id="fieldsToBeEdited"
-          ></span>
+          У <span id="countOfProductsToEdit"></span> товаров будут изменены значения:
+          <span id="fieldsToBeEdited"></span>
         </p>
 
-        {/* TODO: make the note display only when some selected products have variations */}
-        <p class="text-foreground-muted small-paragraph">
+        {
+          /* TODO: make the note display only when some selected products have variations */
+        }
+        <p class="small-paragraph">
           Значения вариаций изменены не будут, только общие значения товара
         </p>
       </div>
@@ -193,38 +196,54 @@ TODO: add readonly input state styling — gray out
 <style>
   #modal-title {
     font-size: var(--text-md);
-    padding-bottom: var(--spacing-xs);
+    margin-bottom: var(--space-xs);
   }
 
   #confirmationInfo {
     display: grid;
-    gap: var(--spacing-3xs);
-    padding-block: var(--spacing-2xs);
+    gap: var(--space-3xs);
+    padding-block: var(--space-3xs);
     max-width: 50ch;
+    p {
+      margin-bottom: var(--space-2xs);
+    }
   }
 
   #form-error {
-    padding-bottom: var(--spacing-sm);
+    padding-bottom: var(--space-sm);
   }
 
   .storeLocationFields {
     grid-column: span 2;
     #store-location-options {
       display: flex;
-      gap: var(--spacing-xs);
+      gap: var(--space-xs);
     }
     & p {
       color: var(--accent);
       font-size: var(--text-sm);
       max-width: 35ch;
-      padding-top: var(--spacing-3xs);
+      padding-top: var(--space-3xs);
     }
   }
 
   @media (width >= 768) {
     main {
-      padding-top: var(--spacing-xl);
+      padding-top: var(--space-xl);
     }
+  }
+  #duplicate-modal-title,
+  #duplicate-product-noun {
+    font-size: var(--text-md);
+  }
+
+  #duplicate-modal-title > span:first-of-type,
+  #confirmationInfo > p > span {
+    color: var(--accent);
+  }
+
+  #confirmationInfo > p.small-paragraph {
+    color: var(--foreground-muted);
   }
 </style>
 

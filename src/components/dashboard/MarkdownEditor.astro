@@ -12,7 +12,7 @@ const { content = "", name, label, lessButtons = false } = Astro.props as Props;
 ---
 
 <div class="editor-field">
-  {label && <label class="text-base">{label}</label>}
+  {label && <label>{label}</label>}
   <div class="tiptap-wrapper">
     <div class="tiptap-toolbar" role="toolbar" aria-label="Text formatting">
       <div class="tiptap-group">
@@ -229,7 +229,7 @@ const { content = "", name, label, lessButtons = false } = Astro.props as Props;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--spacing-3xs);
+    gap: var(--space-3xs);
     padding: 0.25rem;
     border-bottom: var(--border-width) solid var(--border);
     background: color-mix(in oklch, var(--muted) 10%, transparent);
@@ -238,7 +238,7 @@ const { content = "", name, label, lessButtons = false } = Astro.props as Props;
   .tiptap-group {
     display: flex;
     align-items: center;
-    gap: var(--spacing-3xs);
+    gap: var(--space-3xs);
   }
 
   .tiptap-sep {
@@ -250,7 +250,7 @@ const { content = "", name, label, lessButtons = false } = Astro.props as Props;
 
   .tiptap-editor {
     min-height: 8rem;
-    padding: var(--spacing-xs);
+    padding: var(--space-xs);
   }
 
   .tiptap-wrapper.has-content {
@@ -320,5 +320,9 @@ const { content = "", name, label, lessButtons = false } = Astro.props as Props;
     height: 0;
     color: var(--muted-foreground);
     pointer-events: none;
+  }
+
+  .editor-field > label {
+    font-size: var(--text-base);
   }
 </style>

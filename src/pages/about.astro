@@ -48,13 +48,15 @@ import { BASE_IMAGE_URL, SITE_TITLE } from "@/constants";
           class="skeleton"
           onload="this.closest('.skeleton')?.classList.remove('skeleton')"
         />
-        <span class="text-right mr-10">Рублевская Елена Валерьевна</span>
+        <span>Рублевская Елена Валерьевна</span>
       </div>
-      {/* <p class="text-md">
+      {
+        /* <p>
       Вы всегда можете написать мне лично на <a href="mailto:romavg@mail.ru"
         >romavg@mail.ru</a
       >
-    </p> */}
+    </p> */
+      }
       <p>
         Мы занимаемся розничными и оптовыми заказами с частными лицами и
         организациями, а также архитектурными бюро и студиями дизайна.
@@ -70,7 +72,7 @@ import { BASE_IMAGE_URL, SITE_TITLE } from "@/constants";
         height={1500}
         alt="Заяц Маскот"
         loading="lazy"
-        class="skeleton rounded-lg"
+        class="skeleton"
         onload="this.closest('.skeleton')?.classList.remove('skeleton')"
       />
       <label> Наш маскот — зайка</label>
@@ -82,37 +84,40 @@ import { BASE_IMAGE_URL, SITE_TITLE } from "@/constants";
   section {
     max-width: 75ch;
     margin-inline: auto;
-    padding-bottom: var(--spacing-2xl);
+    padding-bottom: var(--space-2xl);
 
-    & p,
+    p,
     h1 {
       padding-inline: var(--section-padding-x);
     }
 
-    & p {
-      padding-bottom: var(--spacing-md);
+    p {
+      padding-bottom: var(--space-md);
     }
 
-    & img {
+    /*TODO: fix the border radius appearing to be different than in the about section
+    TODO: the padding and margin are making the view transition "ghosty" — move them to a wrapper*/
+    img {
       border-radius: var(--radius-lg);
       padding: var(--section-padding-x);
-      margin-bottom: var(--spacing-xs);
+      margin-bottom: var(--space-xs);
     }
+
     label {
       padding: var(--section-padding-x);
       color: var(--foreground-muted);
     }
+
     .quote {
       display: grid;
       grid-template-columns: repeat(2, auto);
       grid-template-rows: repeat(2, auto);
       background-color: color-mix(in oklch, var(--muted) 40%, transparent);
-      padding-left: var(--spacing-md);
-      padding-right: var(--spacing-md);
-      padding-top: var(--spacing-xs);
-      padding-bottom: 0;
-      margin-top: var(--spacing-lg);
-      margin-bottom: var(--spacing-xl);
+      padding-left: var(--space-md);
+      padding-right: var(--space-md);
+      padding-top: var(--space-xs);
+      margin-top: var(--space-lg);
+      margin-bottom: var(--space-xl);
       margin-inline: auto;
       border-left: 0.4rem solid var(--accent);
       max-width: min(55ch, 91%);
@@ -143,10 +148,14 @@ import { BASE_IMAGE_URL, SITE_TITLE } from "@/constants";
         grid-row: 2/2;
         width: 100%;
         text-align: right;
-        margin-top: var(--spacing-sm);
+        margin-top: var(--space-sm);
         white-space: nowrap;
         font-size: var(--text-sm);
       }
     }
+  }
+
+  .quote span {
+    margin-right: 2.5rem;
   }
 </style>

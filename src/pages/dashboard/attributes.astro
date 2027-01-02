@@ -9,15 +9,17 @@ import ErrorBlock from "@/components/shared/ErrorBlock.astro";
 const attributesWithValues = await getAllAttributesWithValues();
 ---
 
-{/* TODO: add a button to "check for redundant attributes" that are not connected to any product/variation */}
+{
+  /* TODO: add a button to "check for redundant attributes" that are not connected to any product/variation */
+}
 <DashboardLayout>
   <main>
     {
       attributesWithValues.length > 0 ? (
-        <section class="pt-xl bg-muted/30 autoGrid">
+        <section class="autoGrid">
           <h1 class="sr-only">Атрибуты</h1>
           {attributesWithValues.map((att) => (
-            <article class="bg-background rounded-md p-2xs">
+            <article>
               <button
                 command="show-modal"
                 commandfor="attribute-dialog"
@@ -29,7 +31,7 @@ const attributesWithValues = await getAllAttributesWithValues();
                 <h4>{att.name}</h4>
                 <span>Изменить</span>
               </button>
-              <div class="grid">
+              <div>
                 <div
                   class:list={[
                     "cutoffLines",
@@ -61,7 +63,7 @@ const attributesWithValues = await getAllAttributesWithValues();
                   data-entity="attributeValue"
                   data-attribute-id={att.id}
                   data-mode="create"
-                  class="w-full my-2xs"
+                  class="addEntryButton"
                   variant="tertiary"
                   size="sm">
                   <Icon name="plus" title="Добавить коллекцию" />
@@ -72,8 +74,8 @@ const attributesWithValues = await getAllAttributesWithValues();
           ))}
         </section>
       ) : (
-        <section class="h-screen grid place-items-center">
-          <h1 class="text-lg!">Аттрибутов не найдено</h1>
+        <section class="empty-dashboard-page-state">
+          <h1>Аттрибутов не найдено</h1>
         </section>
       )
     }
@@ -85,16 +87,17 @@ const attributesWithValues = await getAllAttributesWithValues();
         <input type="hidden" name="attributeId" />
 
         <div class="dialogTitleCloseButtonRow">
-          <h2 class="text-md" id="modal-title"></h2>
+          <h2 id="modal-title"></h2>
 
           <Button
             command="close"
             commandfor="attribute-dialog"
             variant="tertiary"
-            class="aspect-square"
             size="sm"
             aria-label="Закрыть">
-            {/* TODO: for all other icon buttons set aria hidden to true and aria label on the button itself */}
+            {
+              /* TODO: for all other icon buttons set aria hidden to true and aria label on the button itself */
+            }
             <Icon name="x" title="Закрыть" aria-hidden="true" />
           </Button>
         </div>
@@ -132,34 +135,58 @@ const attributesWithValues = await getAllAttributesWithValues();
 </DashboardLayout>
 
 <style>
-  button[data-entity="attribute"][data-mode="edit"] {
+  .addEntryButton {
     width: 100%;
-    padding: var(--spacing-lg) var(--spacing-xs);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    position: relative;
-    text-align: left;
-    overflow: hidden;
-    &:hover {
-      background-color: var(--muted);
+    margin-block: var(--space-2xs);
+  }
+
+  section.autoGrid {
+    padding-top: var(--space-xl);
+    background-color: alpha(from var(--muted) / 30%);
+
+    article {
+      background-color: var(--background);
+      border-radius: var(--radius-md);
+      padding: var(--space-2xs);
+
+      button[data-entity="attribute"][data-mode="edit"] {
+        width: 100%;
+        padding: var(--space-lg) var(--space-xs);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        position: relative;
+        text-align: left;
+        overflow: hidden;
+        &:hover {
+          background-color: var(--muted);
+        }
+        & span {
+          display: none;
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          text-align: center;
+          font-weight: bold;
+          padding: var(--space-3xs);
+          background: linear-gradient(to bottom, transparent, var(--muted) 60%);
+          height: 50%;
+        }
+        &:hover span {
+          display: flex;
+          align-items: end;
+          justify-content: center;
+        }
+      }
     }
-    & span {
-      display: none;
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      text-align: center;
-      font-weight: bold;
-      padding: var(--spacing-3xs);
-      background: linear-gradient(to bottom, transparent, var(--muted) 60%);
-      height: 50%;
-    }
-    &:hover span {
-      display: flex;
-      align-items: end;
-      justify-content: center;
-    }
+  }
+
+  h1:not(.sr-only) {
+    font-size: var(--text-lg);
+  }
+
+  #modal-title {
+    font-size: var(--text-md);
   }
 </style>
 

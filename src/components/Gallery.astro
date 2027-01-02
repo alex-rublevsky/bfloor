@@ -41,20 +41,21 @@ const cardImage = images[0]
   <div class="mainImageWrapper">
     {
       images.map((img, index) => (
-        <Image
-          width={2000}
-          height={2000}
-          data-pagefind-meta={
-            index === 0 ? "image[src], image_alt[alt]" : undefined
-          }
-          alt={`Фото товара`}
-          data-index={index}
-          id="mainImage"
-          src={BASE_IMAGE_URL + img}
-          loading="eager"
-          class="skeleton"
-          onload="this.classList.remove('skeleton')"
-        />
+        <div class="mainImage skeleton" hidden={index !== 0}>
+          <Image
+            width={2000}
+            height={2000}
+            data-pagefind-meta={
+              index === 0 ? "image[src], image_alt[alt]" : undefined
+            }
+            alt="Фото товара"
+            data-index={index}
+            src={BASE_IMAGE_URL + img}
+            loading="eager"
+            onload="this.parentElement.classList.remove('skeleton')"
+            onerror="this.parentElement.classList.remove('skeleton')"
+          />
+        </div>
       ))
     }
   </div>
@@ -62,49 +63,49 @@ const cardImage = images[0]
 
 <style>
   .gallery {
+    --image-height-limit: calc(100dvh - 6rem);
     position: sticky;
     top: 3.5rem;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
-    gap: var(--spacing-3xs);
+    gap: var(--space-3xs);
     width: fit-content;
+    max-width: 100%;
+    min-width: 0;
 
-    & img#mainImage {
-      display: none;
-      object-fit: contain;
-      object-position: top left;
-      max-height: calc(100dvh - 10rem);
-      aspect-ratio: auto;
+    .mainImage {
+      max-height: var(--image-height-limit);
 
       &.skeleton {
+        width: var(--image-height-limit);
+        max-width: 100%;
         aspect-ratio: 1;
-      }
 
-      &[data-index="0"] {
-        display: block;
-      }
-
-      /*on smaller screens the image gets full width to be centered by object-position property*/
-      @media (width >= 768px) {
-        &:not(.skeleton) {
-          width: fit-content;
+        img {
+          display: none;
         }
       }
-      /*this is to be synced with the 95rem media query in the product slug file.
-      makes the skelton into a square */
-      /*@media (width >= 95rem) {
-        &.skeleton {
-          width: calc(100dvh - 10rem);
-        }
-      }*/
+
+      img {
+        width: auto;
+        max-width: 100%;
+        object-fit: contain;
+        object-position: top left;
+        max-height: var(--image-height-limit);
+      }
+
       @media (width < 768px) {
-        object-position: top center;
-        max-height: calc(60dvh);
+        --image-height-limit: 60dvh;
+
+        img {
+          width: 100%;
+          object-position: top center;
+        }
       }
     }
 
-    & button {
+    button {
       position: relative;
       /*border-radius: var(--radius-sm);*/
       overflow: clip;
@@ -127,15 +128,14 @@ const cardImage = images[0]
 
     #previewRow {
       display: grid;
-      gap: var(--spacing-3xs);
-      & .previewButton {
+      gap: var(--space-3xs);
+      .previewButton {
         aspect-ratio: 1;
         width: clamp(4rem, 7vw, 5rem);
         scroll-snap-align: center;
-        & img#preview {
+        img#preview {
           object-fit: cover;
           height: 100%;
-          width: 100%;
         }
       }
     }
@@ -145,21 +145,30 @@ const cardImage = images[0]
       top: 0;
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: 1fr auto;
-      & #previewRow {
+      #previewRow {
         display: flex;
-        flex-direction: row;
         order: 1;
-        width: 100%;
+        contain: inline-size;
         overflow-x: scroll;
         scroll-behavior: smooth;
         scroll-snap-type: x proximity;
+      }
+      .previewButton {
+        flex-shrink: 0;
+      }
+    }
+
+    @media (width < 768px) {
+      width: 100%;
+      .mainImage.skeleton {
+        width: 100%;
       }
     }
   }
 </style>
 <script>
   const previewRow = document.getElementById("previewRow") as HTMLElement;
-  const mainImage = document.querySelectorAll<HTMLElement>("#mainImage");
+  const mainImages = document.querySelectorAll<HTMLElement>(".mainImage");
   const previews = document.querySelectorAll<HTMLElement>("#preview");
 
   previewRow.onclick = function (event) {
@@ -179,9 +188,8 @@ const cardImage = images[0]
         inline: "center",
       });
     }
-    mainImage.forEach((mainImage) => {
-      mainImage.style.display = "none";
+    mainImages.forEach((mainImage, index) => {
+      mainImage.hidden = index !== Number(preview.dataset.index);
     });
-    mainImage[Number(preview.dataset.index)].style.display = "block";
   };
 </script>

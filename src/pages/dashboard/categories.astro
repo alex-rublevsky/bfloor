@@ -20,7 +20,7 @@ const attributes = await getAllAttributes();
     {
       categories.length > 0 ? (
         // TODO: use autogrid here after i simplify it?
-        <section class="pt-xl bg-muted/30 autoGrid">
+        <section class="autoGrid">
           <h1 class="sr-only">Категории</h1>
 
           {categories.map((cat) => (
@@ -42,7 +42,7 @@ const attributes = await getAllAttributes();
                         src={BASE_IMAGE_URL + cat.image}
                         width={300}
                         height={300}
-                        class="skeleton size-full object-contain"
+                        class="skeleton categoryImage"
                         onload="this.closest('.skeleton')?.classList.remove('skeleton')"
                         alt={"Фото категории " + cat.name}
                       />
@@ -58,8 +58,8 @@ const attributes = await getAllAttributes();
           ))}
         </section>
       ) : (
-        <section class="h-screen grid place-items-center">
-          <h1 class="text-lg!">Категорий не найдено</h1>
+        <section class="empty-dashboard-page-state">
+          <h1>Категорий не найдено</h1>
         </section>
       )
     }
@@ -69,16 +69,17 @@ const attributes = await getAllAttributes();
       <input type="hidden" name="id" />
 
       <div class="dialogTitleCloseButtonRow">
-        <h2 class="text-md" id="modal-title"></h2>
+        <h2 id="modal-title"></h2>
 
         <Button
           command="close"
           commandfor="category-dialog"
           variant="tertiary"
           aria-label="Закрыть"
-          size="sm"
-          class="aspect-square">
-          {/* TODO: for all other icon buttons set aria hidden to true and aria label on the button itself */}
+          size="sm">
+          {
+            /* TODO: for all other icon buttons set aria hidden to true and aria label on the button itself */
+          }
           <Icon name="x" title="Закрыть" aria-hidden="true" />
         </Button>
       </div>
@@ -109,7 +110,9 @@ const attributes = await getAllAttributes();
             value={""}
           />
         </div>
-        {/* TODO: should aria-describedby also be implemented for the selectlistbox? select? */}
+        {
+          /* TODO: should aria-describedby also be implemented for the selectlistbox? select? */
+        }
         <SelectListBox
           name="hiddenAttributes"
           label="Спрятать атрибуты"
@@ -134,6 +137,16 @@ const attributes = await getAllAttributes();
 </DashboardLayout>
 
 <style>
+  .categoryImage {
+    height: 100%;
+    object-fit: contain;
+  }
+
+  section.autoGrid {
+    padding-top: var(--space-xl);
+    background-color: alpha(from var(--muted) / 30%);
+  }
+
   .entity {
     & button[data-mode="edit"],
     & .entityImageWrapper {
@@ -159,7 +172,7 @@ const attributes = await getAllAttributes();
       width: 100%;
       place-content: end;
       background: linear-gradient(to bottom, transparent, var(--muted) 60%);
-      padding: var(--spacing-xs);
+      padding: var(--space-xs);
       font-weight: bold;
       grid-area: 1/1;
     }
@@ -167,14 +180,22 @@ const attributes = await getAllAttributes();
       display: block;
     }
     & p {
-      padding: var(--spacing-2xs);
+      padding: var(--space-2xs);
       line-height: 105%;
     }
   }
 
   .dialogInputsBlock div:first-child {
     display: grid;
-    gap: var(--spacing-xs);
+    gap: var(--space-xs);
+  }
+
+  h1:not(.sr-only) {
+    font-size: var(--text-lg);
+  }
+
+  #modal-title {
+    font-size: var(--text-md);
   }
 </style>
 
