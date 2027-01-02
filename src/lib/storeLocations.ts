@@ -5,7 +5,7 @@ export const STORE_LOCATIONS = [
     shortAddress: `ТЦ "Виктория"`,
     label: "Пробковые покрытия",
     description: "ул. Бородинская 46/50",
-    phone: "8 914 321 37 65",
+    phone: "8 914 321 3765",
     openingHours: "Пн — Пт: 9 — 18\nВс: 11 — 17",
     mapsLink:
       "https://2gis.ru/vladivostok/directions/points/%7C131.935119%2C43.168119%3B70000001101118401",
