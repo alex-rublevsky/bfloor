@@ -59,7 +59,7 @@ const attributes = await getAllAttributes();
         </section>
       ) : (
         <section class="h-screen grid place-items-center">
-          <h1 class="text-lg!">Категорий не найдено</h1>
+          <h1>Категорий не найдено</h1>
         </section>
       )
     }
@@ -69,7 +69,7 @@ const attributes = await getAllAttributes();
       <input type="hidden" name="id" />
 
       <div class="dialogTitleCloseButtonRow">
-        <h2 class="text-md" id="modal-title"></h2>
+        <h2 id="modal-title"></h2>
 
         <Button
           command="close"
@@ -180,6 +180,14 @@ const attributes = await getAllAttributes();
   .dialogInputsBlock div:first-child {
     display: grid;
     gap: var(--space-xs);
+  }
+
+  h1:not(.sr-only) {
+    font-size: var(--text-lg);
+  }
+
+  #modal-title {
+    font-size: var(--text-md);
   }
 </style>
 

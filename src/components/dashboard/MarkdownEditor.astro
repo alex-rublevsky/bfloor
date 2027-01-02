@@ -12,7 +12,7 @@ const { content = "", name, label, lessButtons = false } = Astro.props as Props;
 ---
 
 <div class="editor-field">
-  {label && <label class="text-base">{label}</label>}
+  {label && <label>{label}</label>}
   <div class="tiptap-wrapper">
     <div class="tiptap-toolbar" role="toolbar" aria-label="Text formatting">
       <div class="tiptap-group">
@@ -320,5 +320,9 @@ const { content = "", name, label, lessButtons = false } = Astro.props as Props;
     height: 0;
     color: var(--muted-foreground);
     pointer-events: none;
+  }
+
+  .editor-field > label {
+    font-size: var(--text-base);
   }
 </style>

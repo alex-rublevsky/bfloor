@@ -286,7 +286,7 @@ considering that this is a native form? */
           </div>
           <div class="inputRowWrapper gap-x-(--space-md)! gap-y-(--space-sm)!">
             <fieldset class="storeLocations">
-              <legend class="text-base!">В наличии в магазинах</legend>
+              <legend>В наличии в магазинах</legend>
               <div class="flex flex-wrap shrink-0 gap-x-(--space-sm) gap-y-(--space-2xs)">
                 {
                   STORE_LOCATIONS.map((location) => (
@@ -494,7 +494,7 @@ considering that this is a native form? */
       <input type="hidden" name="id" />
       <input type="hidden" name="attributeId" />
       <div class="dialogTitleCloseButtonRow">
-        <h2 class="text-md" id="hide-attribute-title">Скрыть атрибут?</h2>
+        <h2 id="hide-attribute-title">Скрыть атрибут?</h2>
         <Button
           type="button"
           command="close"
@@ -525,7 +525,7 @@ considering that this is a native form? */
     <form id="create-attribute-value-form">
       <input type="hidden" name="attributeId" />
       <div class="dialogTitleCloseButtonRow">
-        <h2 class="text-md" id="create-attribute-value-title">
+        <h2 id="create-attribute-value-title">
           Добавить значение
         </h2>
         <Button
@@ -744,6 +744,15 @@ considering that this is a native form? */
         padding: 0.1rem;
       }
     }
+  }
+
+  .storeLocations > legend {
+    font-size: var(--text-base);
+  }
+
+  #hide-attribute-dialog h2,
+  #create-attribute-value-dialog h2 {
+    font-size: var(--text-md);
   }
 </style>
 

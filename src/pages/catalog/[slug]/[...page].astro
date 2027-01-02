@@ -54,7 +54,8 @@ const locationLabels = Object.fromEntries(
 );
 ---
 
-{/*
+{
+  /*
 TODO: is it possible to make the filters persistent between /catalog/ pages?
 currently they flash
 
@@ -65,7 +66,8 @@ TODO: add counts to filter blocks, e.g. 12 brands
 TODO: disable scroll while viewing filters on mobile
 
 TODO: add bottom padding to the mobile filters screen, make sure it is scrollable
- */}
+ */
+}
 <Layout title={category.name}>
   <main>
     <section
@@ -73,7 +75,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
       data-category={category.name}
       data-location-labels={JSON.stringify(locationLabels)}>
       <div class="titlePagination">
-        <h1 class="text-xl pb-0">{category.name}</h1>
+        <h1 class="pb-0">{category.name}</h1>
         <Pagination
           data-pagination
           length={page.lastPage}
@@ -129,16 +131,21 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
               <div class="filter-options"></div>
             </fieldset>
           </template>
-          {/* checkboxes are used instead of multiple select listbox for user experince:
+          {
+            /* checkboxes are used instead of multiple select listbox for user experince:
         for a listbox to select multiple options command needs to be pressed which
-        is not obvious */}
+        is not obvious */
+          }
           <template id="filter-option-template">
             <Checkbox><span class="filter-option-label"></span></Checkbox>
           </template>
         </aside>
-        {/* TODO: when there is only one row of products on desktop, their heights are full screen. fix */}
+        {
+          /* TODO: when there is only one row of products on desktop, their heights are full screen. fix */
+        }
         <div id="staticFeed" class="autoGrid">
-          {/* {
+          {
+            /* {
           products ? (
             products.length > 0 ? (
               products.map((product: any) => <ProductCard product={product} />)
@@ -148,7 +155,8 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
           ) : (
             <p>Товаров не найдено</p>
           )
-        } */}
+        } */
+          }
           {
             ((page as any).data || []).map((product: any) => (
               <ProductCard product={product} />
@@ -189,7 +197,7 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
                 <span data-card-unit class="currencyAndUnit"></span>
               </div>
 
-              <p class="productName text-sm" data-card-name></p>
+              <p class="productName" data-card-name></p>
             </a>
           </article>
         </template>
@@ -239,6 +247,10 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
   }
 
   .titlePagination {
+    > h1 {
+      font-size: var(--text-xl);
+    }
+
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -406,7 +418,9 @@ TODO: add bottom padding to the mobile filters screen, make sure it is scrollabl
   }
 </style>
 
-{/* TODO: add "load more" feature or make the filtration work with pagination */}
+{
+  /* TODO: add "load more" feature or make the filtration work with pagination */
+}
 
 <script>
   import { initCatalogFiltering } from "@/scripts/catalogFiltering";

@@ -73,7 +73,7 @@ const attributesWithValues = await getAllAttributesWithValues();
         </section>
       ) : (
         <section class="h-screen grid place-items-center">
-          <h1 class="text-lg!">Аттрибутов не найдено</h1>
+          <h1>Аттрибутов не найдено</h1>
         </section>
       )
     }
@@ -85,7 +85,7 @@ const attributesWithValues = await getAllAttributesWithValues();
         <input type="hidden" name="attributeId" />
 
         <div class="dialogTitleCloseButtonRow">
-          <h2 class="text-md" id="modal-title"></h2>
+          <h2 id="modal-title"></h2>
 
           <Button
             command="close"
@@ -171,6 +171,14 @@ const attributesWithValues = await getAllAttributesWithValues();
         }
       }
     }
+  }
+
+  h1:not(.sr-only) {
+    font-size: var(--text-lg);
+  }
+
+  #modal-title {
+    font-size: var(--text-md);
   }
 </style>
 

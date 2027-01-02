@@ -98,7 +98,7 @@ const brandsWithCollections = await getBrandsWithCollections();
         </section>
       ) : (
         <section class="h-screen grid place-items-center">
-          <h1 class="text-lg!">Производителей не найдено</h1>
+          <h1>Производителей не найдено</h1>
         </section>
       )
     }
@@ -108,7 +108,7 @@ const brandsWithCollections = await getBrandsWithCollections();
       <input type="hidden" name="id" />
 
       <div class="dialogTitleCloseButtonRow">
-        <h2 class="text-md" id="modal-title"></h2>
+        <h2 id="modal-title"></h2>
 
         <Button
           command="close"
@@ -225,6 +225,14 @@ const brandsWithCollections = await getBrandsWithCollections();
     padding: var(--space-xs);
     background: linear-gradient(to bottom, transparent, var(--muted) 60%);
     height: 50%;
+  }
+
+  h1:not(.sr-only) {
+    font-size: var(--text-lg);
+  }
+
+  #modal-title {
+    font-size: var(--text-md);
   }
 </style>
 

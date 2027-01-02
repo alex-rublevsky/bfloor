@@ -8,7 +8,7 @@ import Checkbox from "../shared/Checkbox.astro";
 <dialog id="file-picker-dialog" aria-labelledby="file-picker-title">
   <div class="dialogTitleCloseButtonRow">
     <div>
-      <h2 class="text-md" id="file-picker-title">Выбор файлов</h2>
+      <h2 id="file-picker-title">Выбор файлов</h2>
       <Button variant="primary" size="sm" id="upload-pdf"
         ><Icon name="plus" title="Добавить" /> Добавить файл</Button
       >
@@ -258,5 +258,9 @@ import Checkbox from "../shared/Checkbox.astro";
     to {
       stroke-dashoffset: 1;
     }
+  }
+
+  #file-picker-title {
+    font-size: var(--text-md);
   }
 </style>

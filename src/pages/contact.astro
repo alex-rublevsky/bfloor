@@ -50,7 +50,7 @@ const contactPhones = [
       </div>
       <div class="md:pt-(--space-sm)">
         <div>
-          <h2 class="text-lg leading-none">Контакты</h2>
+          <h2 class="leading-none">Контакты</h2>
 
           <div class="card">
             {
@@ -72,7 +72,7 @@ const contactPhones = [
           </div>
         </div>
         <div>
-          <h2 class="text-lg leading-none">Адреса</h2>
+          <h2 class="leading-none">Адреса</h2>
           {/* TODO: Add another data entry to the store locations since having a shopping mall name for the Yandex route button does not work properly so the shopping mall name should be kept for all use cases except for the button */}
           {
             STORE_LOCATIONS.map((location) => (
@@ -86,7 +86,7 @@ const contactPhones = [
                   <p>{location.address}</p>
 
                   {location.description && (
-                    <span class="text-sm leading-none">
+                    <span class="leading-none">
                       {location.description}
                     </span>
                   )}
@@ -144,6 +144,9 @@ const contactPhones = [
     white-space: nowrap;
     margin-bottom: var(--space-sm);
     & .locationInfo {
+      > span {
+        font-size: var(--text-sm);
+      }
       display: grid;
       gap: var(--space-2xs);
       margin-bottom: var(--space-2xs);
@@ -161,4 +164,9 @@ const contactPhones = [
   .label {
     font-weight: bold;
   }
+
+  h2 {
+    font-size: var(--text-lg);
+  }
+
 </style>
