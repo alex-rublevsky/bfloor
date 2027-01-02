@@ -98,6 +98,7 @@ import { Image } from "astro:assets";
         display: grid;
         grid-auto-flow: column;
         align-items: center;
+        gap: var(--space-3xs);
 
         a {
           padding: var(--space-3xs);
@@ -105,8 +106,8 @@ import { Image } from "astro:assets";
           border-radius: var(--radius-sm);
 
           &:hover {
-            background-color: var(--border);
-            border-color: var(--muted);
+            background-color: alpha(from var(--primary) / 7%);
+            border-color: var(--primary);
           }
           svg,
           img {
